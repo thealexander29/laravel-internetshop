@@ -12,16 +12,8 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+    const GENDER_MALE = 1;
+    const GENDER_FEMALE = 2;
 
     /**
      * The attributes that should be hidden for serialization.
@@ -32,6 +24,20 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+    protected $guarded = false;
+
+    static function getGenders(): array
+    {
+        return [
+            self::GENDER_MALE => 'Мужской',
+            self::GENDER_FEMALE => 'Женский',
+        ];
+    }
+
+    public function getGenderTitleAttribute(): string
+    {
+        return self::getGenders()[$this->gender] ?? 'Не указан';
+    }
 
     /**
      * Get the attributes that should be cast.
