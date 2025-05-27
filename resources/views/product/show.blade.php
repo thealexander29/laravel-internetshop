@@ -31,6 +31,69 @@
                             <td>Наименование</td>
                             <td>{{ $product->title }}</td>
                         </tr>
+                        <tr>
+                            <td>Описание</td>
+                            <td>{{ $product->description }}</td>
+                        </tr>
+                        <tr>
+                            <td>Контент</td>
+                            <td>{{ $product->content }}</td>
+                        </tr>
+                        <tr>
+                            <td>Цена</td>
+                            <td>{{ $product->price }}</td>
+                        </tr>
+                        <tr>
+                            <td>Количество на складе</td>
+                            <td>{{ $product->count }}</td>
+                        </tr>
+                        <tr>
+                            <td>Изображение</td>
+                            <td>
+                                @if($product->preview_image)
+                                    <img src="{{ asset("storage/{$product->preview_image}") }}"
+                                         alt="preview_image"
+                                         width="100px"
+                                    >
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Категория</td>
+                            @if ($product->category)
+                                <td>
+                                    <a href="{{ route('category.show', $product->category->id) }}">
+                                        {{ $product->category->title }}
+                                    </a>
+                                </td>
+                            @else
+                                <td>Не выбрана</td>
+                            @endif
+                        </tr>
+                        <tr>
+                            <td>Теги</td>
+                            <td>
+                                @foreach($product->tags as $tag)
+                                    <div>
+                                        <a href="{{ route('tag.show', $tag->id) }}">
+                                            {{ $tag->title }}
+                                        </a>
+                                    </div>
+                                @endforeach
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Цвета</td>
+                            <td>
+                                @foreach($product->colors as $color)
+                                    <div>
+                                        <a href="{{ route('color.show', $color->id) }}">
+                                            {{ $color->title }}
+                                        </a>
+                                    </div>
+                                @endforeach
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>

@@ -16,10 +16,10 @@ return new class extends Migration
             $table->string('title');
             $table->text('description');
             $table->text('content');
-            $table->string('preview_image');
-            $table->integer('price');
+            $table->string('preview_image')->nullable();
+            $table->integer('price')->nullable();
+            $table->integer('count')->nullable();
             $table->boolean('is_published')->default(true);
-            $table->foreignId('user_id')->nullable()->index()->constrained('users');
             $table->foreignId('category_id')->nullable()->index()->constrained('categories');
             $table->timestamps();
         });
