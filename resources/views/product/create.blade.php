@@ -99,6 +99,14 @@
             </select>
         </div>
         <div class="mb-3">
+            <select class="form-select" name="group_id">
+                <option selected="selected" disabled>Выберите группу</option>
+                @foreach($groups as $group)
+                    <option value="{{ $group->id }}">{{ $group->title }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="mb-3">
             <input type="submit" class="btn btn-primary" value="Добавить">
         </div>
     </form>

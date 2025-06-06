@@ -32,6 +32,7 @@ class StoreRequest extends FormRequest
             'category_id'    => 'nullable',
             'tags'           => 'nullable|array',
             'colors'         => 'nullable|array',
+            'group_id'       => 'nullable',
         ];
     }
 }

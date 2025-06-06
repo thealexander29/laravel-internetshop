@@ -238,6 +238,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('group.index') }}" class="nav-link">
+                            <i class="nav-icon bi bi-ui-checks-grid"></i>
+                            <p>Группы</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('category.index') }}" class="nav-link">
                             <i class="nav-icon bi bi-ui-checks-grid"></i>
                             <p>Категории</p>

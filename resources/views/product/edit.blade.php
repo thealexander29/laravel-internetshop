@@ -106,6 +106,16 @@
             </select>
         </div>
         <div class="mb-3">
+            <select class="form-select" name="group_id">
+                <option {{ empty($product->group_id) ? 'selected' : '' }} disabled>Выберите группу</option>
+                @foreach($groups as $group)
+                    <option value="{{ $group->id }}"
+                        {{ $group->id === $product->group_id ? 'selected' : '' }}
+                    >{{ $group->title }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="mb-3">
             <input type="submit" class="btn btn-primary" value="Редактировать">
         </div>
     </form>

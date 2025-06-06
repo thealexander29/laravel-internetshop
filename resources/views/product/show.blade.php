@@ -94,6 +94,18 @@
                                 @endforeach
                             </td>
                         </tr>
+                        <tr>
+                            <td>Группа</td>
+                            @if ($product->group)
+                                <td>
+                                    <a href="{{ route('group.show', $product->group->id) }}">
+                                        {{ $product->group->title }}
+                                    </a>
+                                </td>
+                            @else
+                                <td>Не выбрана</td>
+                            @endif
+                        </tr>
                     </tbody>
                 </table>
             </div>
