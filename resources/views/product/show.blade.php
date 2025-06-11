@@ -59,6 +59,19 @@
                             </td>
                         </tr>
                         <tr>
+                            <td>Изображения</td>
+                            <td>
+                                @if($product->productImages)
+                                    @foreach($product->productImages as $productImage)
+                                        <img src="{{ asset("storage/{$productImage->file_path}") }}"
+                                             alt="product_image"
+                                             width="100px"
+                                        >
+                                    @endforeach
+                                @endif
+                            </td>
+                        </tr>
+                        <tr>
                             <td>Категория</td>
                             @if ($product->category)
                                 <td>

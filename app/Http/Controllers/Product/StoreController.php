@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Product\StoreRequest;
 use App\Models\ColorProduct;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\ProductTag;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +21,8 @@ class StoreController extends Controller
         }
         $tagIds = $data['tags'] ?? [];
         $colorIds = $data['colors'] ?? [];
-        unset($data['tags'], $data['colors']);
+        $productImages = $data['product_images'] ?? [];
+        unset($data['tags'], $data['colors'], $data['product_images']);
         $product = Product::firstOrCreate([
             'title' => $data['title'],
         ], $data);
@@ -34,6 +36,13 @@ class StoreController extends Controller
             ColorProduct::firstOrCreate([
                 'product_id' => $product->id,
                 'color_id'   => $colorId,
+            ]);
+        }
+        foreach ($productImages as $productImage) {
+            $filePath = Storage::disk('public')->put('/images', $productImage);
+            ProductImage::create([
+                'file_path'    => $filePath,
+                'product_id'   => $product->id,
             ]);
         }
         return redirect()->route('product.index');

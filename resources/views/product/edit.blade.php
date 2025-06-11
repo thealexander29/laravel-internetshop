@@ -76,6 +76,18 @@
             @enderror
         </div>
         <div class="mb-3">
+            @for($i = 1; $i <= 3; ++$i)
+                <div class="input-group">
+                    <input type="file"
+                           class="form-control"
+                           id="product_images{{ $i }}"
+                           name="product_images[]"
+                    >
+                    <label class="input-group-text" for="product_images{{ $i }}">Изображение {{ $i }}</label>
+                </div>
+            @endfor
+        </div>
+        <div class="mb-3">
             <select class="form-select" name="category_id">
                 <option {{ empty($product->category_id) ? 'selected' : '' }} disabled>Выберите категорию</option>
                 @foreach($categories as $category)

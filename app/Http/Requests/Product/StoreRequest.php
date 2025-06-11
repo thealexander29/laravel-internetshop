@@ -33,6 +33,7 @@ class StoreRequest extends FormRequest
             'tags'           => 'nullable|array',
             'colors'         => 'nullable|array',
             'group_id'       => 'nullable',
+            'product_images' => 'nullable|array',
         ];
     }
 }

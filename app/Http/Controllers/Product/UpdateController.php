@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Product;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Product\UpdateRequest;
 use App\Models\Product;
+use App\Models\ProductImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,9 +21,20 @@ class UpdateController extends Controller
         }
         $tagIds = $data['tags'] ?? [];
         $colorIds = $data['colors'] ?? [];
-        unset($data['tags'], $data['colors']);
+        $productImages = $data['product_images'] ?? [];
+        unset($data['tags'], $data['colors'], $data['product_images']);
         $product->tags()->withTimeStamps()->sync($tagIds);
         $product->colors()->withTimeStamps()->sync($colorIds);
+        foreach ($product->productImages as $productImage) {
+            $productImage->delete();
+        }
+        foreach ($productImages as $productImage) {
+            $filePath = Storage::disk('public')->put('/images', $productImage);
+            ProductImage::create([
+                'file_path'    => $filePath,
+                'product_id'   => $product->id,
+            ]);
+        }
         $product->update($data);
         return redirect()->route('product.show', compact('product'));
     }
