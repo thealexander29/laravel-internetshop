@@ -15,7 +15,8 @@ class IndexController extends Controller
     {
         $data = $request->validated();
         $filter = app()->make(ProductFilter::class, ['queryParams' => array_filter($data)]);
-        $products = Product::filter($filter)->get();
+        $page = (int)($data['page'] ?? 1);
+        $products = Product::filter($filter)->paginate(12, ['*'], 'page', $page);
         return IndexProductResource::collection($products);
     }
 }
