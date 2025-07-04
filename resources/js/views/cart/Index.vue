@@ -168,6 +168,44 @@
                 </li>
               </ul>
             </div>
+            <div class="cart-check-out mt-30">
+              <h3>Контактные данные</h3>
+              <ul class="cart-check-out-list">
+                <li>
+                  <div class="left">
+                    <p>ФИО:</p>
+                  </div>
+                  <div class="right">
+                    <input type="text" v-model="contact_name">
+                  </div>
+                </li>
+                <li>
+                  <div class="left">
+                    <p>Email:</p>
+                  </div>
+                  <div class="right">
+                    <input type="text" v-model="contact_email">
+                  </div>
+                </li>
+                <li>
+                  <div class="left">
+                    <p>Адрес:</p>
+                  </div>
+                  <div class="right">
+                    <input type="text" v-model="contact_address">
+                  </div>
+                </li>
+                <li>
+                  <div class="left"></div>
+                  <div class="right">
+                    <button type="submit"
+                            class="btn--primary style2"
+                            @click.prevent="storeOrder()"
+                    >Оформить заказ</button>
+                  </div>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>
@@ -189,7 +227,10 @@ export default {
       products: [],
       subtotal: 0,
       delivery: 0,
-      total: 0
+      total: 0,
+      contact_name: '',
+      contact_email: '',
+      contact_address: '',
     }
   },
   methods: {
@@ -234,6 +275,21 @@ export default {
       this.getSubtotal();
       this.getDelivery();
       this.total = this.subtotal + this.delivery;
+    },
+    storeOrder() {
+      this.axios.post('/api/orders', {
+        'products': JSON.stringify(this.products),
+        'name': this.contact_name,
+        'email': this.contact_email,
+        'address': this.contact_address,
+        'total_price': this.total
+      })
+      .then( res => {
+        console.log(res);
+      })
+      .finally(v => {
+        $(document).trigger('changed');
+      })
     }
   }
 }
