@@ -83,6 +83,22 @@ Breadcrumbs::for('edit_group', function (BreadcrumbTrail $trail, Group $group) {
     $trail->push('Редактировать', route('group.edit', $group));
 });
 
+// Main > Orders
+Breadcrumbs::for('orders', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Заказы', route('order.index'));
+});
+// Main > Orders > [Order]
+Breadcrumbs::for('order', function (BreadcrumbTrail $trail, Order $order) {
+    $trail->parent('orders');
+    $trail->push("Заказ #{$order->id}", route('order.show', $order));
+});
+// Main > Orders > [Order] > Edit
+Breadcrumbs::for('edit_order', function (BreadcrumbTrail $trail, Order $order) {
+    $trail->parent('order', $order);
+    $trail->push('Редактировать', route('order.edit', $order));
+});
+
 // Main > Products
 Breadcrumbs::for('products', function (BreadcrumbTrail $trail) {
     $trail->parent('main');

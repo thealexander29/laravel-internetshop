@@ -31,6 +31,12 @@ Route::group(['prefix' => 'admin'], function () {
         Route::patch('/{group}', \App\Http\Controllers\Group\UpdateController::class)->name('group.update');
         Route::delete('/{group}', \App\Http\Controllers\Group\DeleteController::class)->name('group.delete');
     });
+    Route::group(['prefix' => 'orders'], function () {
+        Route::get('/', \App\Http\Controllers\Order\IndexController::class)->name('order.index');
+        Route::get('/{order}/edit', \App\Http\Controllers\Order\EditController::class)->name('order.edit');
+        Route::get('/{order}', \App\Http\Controllers\Order\ShowController::class)->name('order.show');
+        Route::patch('/{order}', \App\Http\Controllers\Order\UpdateController::class)->name('order.update');
+    });
     Route::group(['prefix' => 'products'], function () {
         Route::get('/', \App\Http\Controllers\Product\IndexController::class)->name('product.index');
         Route::get('/create', \App\Http\Controllers\Product\CreateController::class)->name('product.create');

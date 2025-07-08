@@ -29,7 +29,7 @@
                 ></path>
             </svg>
             <a
-                href="#"
+                href="{{ route('order.index') }}"
                 class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
             >
                 Подробнее <i class="bi bi-link-45deg"></i>
