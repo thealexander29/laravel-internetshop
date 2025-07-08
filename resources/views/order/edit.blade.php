@@ -9,13 +9,13 @@
 @endsection
 
 @section('content')
-    <form action="{{ route('tag.update', $order->id) }}" method="post">
+    <form action="{{ route('order.update', $order->id) }}" method="post">
         @csrf
         @method('patch')
         <div class="mb-3">
             <div>Статус оплаты</div>
             <input type="text"
-                   name="total_price"
+                   name="payment_status"
                    class="form-control"
                    placeholder="Статус оплаты"
                    value="{{ $order->payment_status }}"

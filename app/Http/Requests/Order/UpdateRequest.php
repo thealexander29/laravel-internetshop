@@ -22,9 +22,6 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'products'       => 'required|string',
-            'user_id'        => 'required|integer',
-            'total_price'    => 'required|integer',
             'payment_status' => 'required|integer',
         ];
     }
