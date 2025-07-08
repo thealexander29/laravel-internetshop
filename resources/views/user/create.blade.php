@@ -4,6 +4,10 @@
     Добавить пользователя
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('create_user') }}
+@endsection
+
 @section('content')
     <form action="{{ route('user.store') }}" method="post">
         @csrf

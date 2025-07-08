@@ -4,6 +4,10 @@
     Редактировать цвет
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('edit_color', $color) }}
+@endsection
+
 @section('content')
     <form action="{{ route('color.update', $color->id) }}" method="post">
         @csrf

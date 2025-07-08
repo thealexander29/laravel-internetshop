@@ -1,7 +1,11 @@
 @extends('layouts.main')
 
 @section('title')
-    Категория
+    {{ $category->title }}
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('category', $category) }}
 @endsection
 
 @section('content')

@@ -4,6 +4,10 @@
     Редактировать тег
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('edit_tag', $tag) }}
+@endsection
+
 @section('content')
     <form action="{{ route('tag.update', $tag->id) }}" method="post">
         @csrf

@@ -1,7 +1,11 @@
 @extends('layouts.main')
 
 @section('title')
-    Пользователь
+    Пользователь #{{ $user->id }}
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('user', $user) }}
 @endsection
 
 @section('content')

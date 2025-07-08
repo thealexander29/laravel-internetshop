@@ -4,6 +4,10 @@
     Категории
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('categories') }}
+@endsection
+
 @section('content')
     <div class="col-12">
         <div class="card">

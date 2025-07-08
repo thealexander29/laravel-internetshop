@@ -1,7 +1,11 @@
 @extends('layouts.main')
 
 @section('title')
-    Группа
+    {{ $group->title }}
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('group', $group) }}
 @endsection
 
 @section('content')

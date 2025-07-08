@@ -4,6 +4,10 @@
     Редактировать продукт
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('edit_product', $product) }}
+@endsection
+
 @section('content')
     <form action="{{ route('product.update', $product->id) }}" method="post" enctype="multipart/form-data">
         @csrf

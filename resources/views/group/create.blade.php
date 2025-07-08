@@ -4,6 +4,10 @@
     Добавить группу
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('create_group') }}
+@endsection
+
 @section('content')
     <form action="{{ route('group.store') }}" method="post">
         @csrf

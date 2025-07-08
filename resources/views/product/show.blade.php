@@ -1,7 +1,11 @@
 @extends('layouts.main')
 
 @section('title')
-    Продукт
+    {{ $product->title }}
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('product', $product) }}
 @endsection
 
 @section('content')

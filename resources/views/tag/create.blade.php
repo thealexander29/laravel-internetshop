@@ -4,6 +4,10 @@
     Добавить тег
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('create_tag') }}
+@endsection
+
 @section('content')
     <form action="{{ route('tag.store') }}" method="post">
         @csrf

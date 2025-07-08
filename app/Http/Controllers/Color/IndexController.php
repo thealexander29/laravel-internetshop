@@ -10,7 +10,7 @@ class IndexController extends Controller
 {
     public function __invoke(): View
     {
-        $categories = Color::all();
-        return view('color.index', compact('categories'));
+        $colors = Color::all();
+        return view('color.index', compact('colors'));
     }
 }

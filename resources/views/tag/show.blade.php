@@ -1,7 +1,11 @@
 @extends('layouts.main')
 
 @section('title')
-    Тег
+    {{ $tag->title }}
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('tag', $tag) }}
 @endsection
 
 @section('content')

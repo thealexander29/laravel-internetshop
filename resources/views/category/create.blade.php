@@ -4,6 +4,10 @@
     Добавить категорию
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('create_category') }}
+@endsection
+
 @section('content')
     <form action="{{ route('category.store') }}" method="post">
         @csrf

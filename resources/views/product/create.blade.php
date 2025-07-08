@@ -4,6 +4,10 @@
     Добавить продукт
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('create_product') }}
+@endsection
+
 @section('content')
     <form action="{{ route('product.store') }}" method="post" enctype="multipart/form-data">
         @csrf

@@ -4,6 +4,10 @@
     Цвета
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('colors') }}
+@endsection
+
 @section('content')
     <div class="col-12">
         <div class="card">
@@ -21,7 +25,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                        @foreach($categories as $color)
+                        @foreach($colors as $color)
                             <tr>
                                 <td>{{ $color->id }}</td>
                                 <td><a href="{{ route('color.show', $color->id) }}">{{ $color->title }}</a></td>

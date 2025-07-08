@@ -4,6 +4,10 @@
     Группы
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('groups') }}
+@endsection
+
 @section('content')
     <div class="col-12">
         <div class="card">

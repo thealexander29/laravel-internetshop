@@ -4,6 +4,10 @@
     Редактировать категорию
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('edit_category', $category) }}
+@endsection
+
 @section('content')
     <form action="{{ route('category.update', $category->id) }}" method="post">
         @csrf

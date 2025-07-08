@@ -4,6 +4,10 @@
     Редактировать пользователя
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('edit_user', $user) }}
+@endsection
+
 @section('content')
     <form action="{{ route('user.update', $user->id) }}" method="post">
         @csrf

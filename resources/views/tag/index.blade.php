@@ -4,6 +4,10 @@
     Теги
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('tags') }}
+@endsection
+
 @section('content')
     <div class="col-12">
         <div class="card">
@@ -20,7 +24,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                        @foreach($categories as $tag)
+                        @foreach($tags as $tag)
                             <tr>
                                 <td>{{ $tag->id }}</td>
                                 <td><a href="{{ route('tag.show', $tag->id) }}">{{ $tag->title }}</a></td>

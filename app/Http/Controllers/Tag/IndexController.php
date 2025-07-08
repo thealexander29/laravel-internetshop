@@ -10,7 +10,7 @@ class IndexController extends Controller
 {
     public function __invoke(): View
     {
-        $categories = Tag::all();
-        return view('tag.index', compact('categories'));
+        $tags = Tag::all();
+        return view('tag.index', compact('tags'));
     }
 }

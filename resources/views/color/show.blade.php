@@ -1,7 +1,11 @@
 @extends('layouts.main')
 
 @section('title')
-    Цвет
+    {{ $color->title }}
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('color', $color) }}
 @endsection
 
 @section('content')

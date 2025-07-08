@@ -4,6 +4,10 @@
     Добавить цвет
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('create_color') }}
+@endsection
+
 @section('content')
     <form action="{{ route('color.store') }}" method="post">
         @csrf

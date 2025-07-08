@@ -4,6 +4,10 @@
     Пользователи
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('users') }}
+@endsection
+
 @section('content')
     <div class="col-12">
         <div class="card">

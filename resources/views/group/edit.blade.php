@@ -4,6 +4,10 @@
     Редактировать группу
 @endsection
 
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('edit_group', $group) }}
+@endsection
+
 @section('content')
     <form action="{{ route('group.update', $group->id) }}" method="post">
         @csrf

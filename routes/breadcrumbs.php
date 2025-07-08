@@ -1,0 +1,147 @@
+<?php // routes/breadcrumbs.php
+
+// Note: Laravel will automatically resolve `Breadcrumbs::` without
+// this import. This is nice for IDE syntax and refactoring.
+use App\Models\Category;
+use App\Models\Color;
+use App\Models\Group;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Tag;
+use App\Models\User;
+use Diglactic\Breadcrumbs\Breadcrumbs;
+
+// This import is also not required, and you could replace `BreadcrumbTrail $trail`
+//  with `$trail`. This is nice for IDE type checking and completion.
+use Diglactic\Breadcrumbs\Generator as BreadcrumbTrail;
+
+// Main
+Breadcrumbs::for('main', function (BreadcrumbTrail $trail) {
+    $trail->push('Главная', route('main.index'));
+});
+
+// Main > Categories
+Breadcrumbs::for('categories', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Категории', route('category.index'));
+});
+// Main > Categories > Create
+Breadcrumbs::for('create_category', function (BreadcrumbTrail $trail) {
+    $trail->parent('categories');
+    $trail->push('Добавить', route('category.create'));
+});
+// Main > Categories > [Category]
+Breadcrumbs::for('category', function (BreadcrumbTrail $trail, Category $category) {
+    $trail->parent('categories');
+    $trail->push($category->title, route('category.show', $category));
+});
+// Main > Categories > [Category] > Edit
+Breadcrumbs::for('edit_category', function (BreadcrumbTrail $trail, Category $category) {
+    $trail->parent('category', $category);
+    $trail->push('Редактировать', route('category.edit', $category));
+});
+
+// Main > Colors
+Breadcrumbs::for('colors', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Цвета', route('color.index'));
+});
+// Main > Colors > Create
+Breadcrumbs::for('create_color', function (BreadcrumbTrail $trail) {
+    $trail->parent('colors');
+    $trail->push('Добавить', route('color.create'));
+});
+// Main > Colors > [Color]
+Breadcrumbs::for('color', function (BreadcrumbTrail $trail, Color $color) {
+    $trail->parent('colors');
+    $trail->push($color->title, route('color.show', $color));
+});
+// Main > Colors > [Color] > Edit
+Breadcrumbs::for('edit_color', function (BreadcrumbTrail $trail, Color $color) {
+    $trail->parent('color', $color);
+    $trail->push('Редактировать', route('color.edit', $color));
+});
+
+// Main > Groups
+Breadcrumbs::for('groups', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Группы', route('group.index'));
+});
+// Main > Groups > Create
+Breadcrumbs::for('create_group', function (BreadcrumbTrail $trail) {
+    $trail->parent('groups');
+    $trail->push('Добавить', route('group.create'));
+});
+// Main > Groups > [Group]
+Breadcrumbs::for('group', function (BreadcrumbTrail $trail, Group $group) {
+    $trail->parent('groups');
+    $trail->push($group->title, route('group.show', $group));
+});
+// Main > Groups > [Group] > Edit
+Breadcrumbs::for('edit_group', function (BreadcrumbTrail $trail, Group $group) {
+    $trail->parent('group', $group);
+    $trail->push('Редактировать', route('group.edit', $group));
+});
+
+// Main > Products
+Breadcrumbs::for('products', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Продукты', route('product.index'));
+});
+// Main > Products > Create
+Breadcrumbs::for('create_product', function (BreadcrumbTrail $trail) {
+    $trail->parent('products');
+    $trail->push('Добавить', route('product.create'));
+});
+// Main > Products > [Product]
+Breadcrumbs::for('product', function (BreadcrumbTrail $trail, Product $product) {
+    $trail->parent('products');
+    $trail->push($product->title, route('product.show', $product));
+});
+// Main > Products > [Product] > Edit
+Breadcrumbs::for('edit_product', function (BreadcrumbTrail $trail, Product $product) {
+    $trail->parent('product', $product);
+    $trail->push('Редактировать', route('product.edit', $product));
+});
+
+// Main > Tags
+Breadcrumbs::for('tags', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Теги', route('tag.index'));
+});
+// Main > Tags > Create
+Breadcrumbs::for('create_tag', function (BreadcrumbTrail $trail) {
+    $trail->parent('tags');
+    $trail->push('Добавить', route('tag.create'));
+});
+// Main > Tags > [Tag]
+Breadcrumbs::for('tag', function (BreadcrumbTrail $trail, Tag $tag) {
+    $trail->parent('tags');
+    $trail->push($tag->title, route('tag.show', $tag));
+});
+// Main > Tags > [Tag] > Edit
+Breadcrumbs::for('edit_tag', function (BreadcrumbTrail $trail, Tag $tag) {
+    $trail->parent('tag', $tag);
+    $trail->push('Редактировать', route('tag.edit', $tag));
+});
+
+// Main > Users
+Breadcrumbs::for('users', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Пользователи', route('user.index'));
+});
+// Main > Users > Create
+Breadcrumbs::for('create_user', function (BreadcrumbTrail $trail) {
+    $trail->parent('users');
+    $trail->push('Добавить', route('user.create'));
+});
+// Main > Users > [User]
+Breadcrumbs::for('user', function (BreadcrumbTrail $trail, User $user) {
+    $trail->parent('users');
+    $trail->push("Пользователь #{$user->id}", route('user.show', $user));
+});
+// Main > Users > [User] > Edit
+Breadcrumbs::for('edit_user', function (BreadcrumbTrail $trail, User $user) {
+    $trail->parent('user', $user);
+    $trail->push('Редактировать', route('user.edit', $user));
+});
