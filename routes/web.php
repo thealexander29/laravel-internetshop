@@ -1,8 +1,10 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'admin'], function () {
+    Auth::routes();
     Route::get('/', \App\Http\Controllers\Main\IndexController::class)->name('main.index');
     Route::group(['prefix' => 'categories'], function () {
         Route::get('/', \App\Http\Controllers\Category\IndexController::class)->name('category.index');

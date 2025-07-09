@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <!--begin::Head-->
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -70,6 +70,49 @@
                 </li>
             </ul>
             <!--end::Start Navbar Links-->
+            <!--begin::End Navbar Links-->
+            <ul class="navbar-nav ms-auto">
+                <!--begin::User Menu Dropdown-->
+                @if (Route::has('login'))
+                    @auth
+                        <li class="nav-item dropdown user-menu">
+                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
+                                <span class="d-none d-md-inline">{{ auth()->user()->name }}</span>
+                            </a>
+                            <form action="{{ route('logout') }}" method="post">
+                                @csrf
+                                <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
+                                    <!--begin::Menu Body-->
+                                    <li>
+                                        <!--begin::Row-->
+                                        <div class="row">
+                                            <a href="{{ route('user.show', auth()->user()->id) }}"
+                                               class="btn btn-default btn-flat"
+                                            >Профиль</a>
+                                            <input type="submit" class="btn btn-default btn-flat float-end" value="Выйти">
+                                        </div>
+                                        <!--end::Row-->
+                                    </li>
+                                    <!--end::Menu Body-->
+                                </ul>
+                            </form>
+                        </li>
+                    @else
+                        <li class="nav-item dropdown user-menu">
+                            <a href="{{ route('login') }}" class="nav-link">
+                                <span class="d-none d-md-inline">Авторизация</span>
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown user-menu">
+                            <a href="{{ route('register') }}" class="nav-link">
+                                <span class="d-none d-md-inline">Регистрация</span>
+                            </a>
+                        </li>
+                    @endauth
+                @endif
+                <!--end::User Menu Dropdown-->
+            </ul>
+            <!--end::End Navbar Links-->
         </div>
         <!--end::Container-->
     </nav>
