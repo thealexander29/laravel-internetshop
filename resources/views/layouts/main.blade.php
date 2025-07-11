@@ -178,7 +178,7 @@
                             <p>Цвета</p>
                         </a>
                     </li>
-                    @can('viewAny', auth()->user())
+                    @can('viewAny', \App\Models\User::class)
                         <li class="nav-item">
                             <a href="{{ route('user.index') }}" class="nav-link">
                                 <i class="nav-icon bi bi-hand-thumbs-up-fill"></i>

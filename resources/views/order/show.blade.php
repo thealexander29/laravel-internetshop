@@ -29,7 +29,7 @@
                         <tr>
                             <td>Пользователь</td>
                             <td>
-                                @can('viewAny', auth()->user())
+                                @can('viewAny', \App\Models\User::class)
                                     <table class="table">
                                         <tbody>
                                         <thead>

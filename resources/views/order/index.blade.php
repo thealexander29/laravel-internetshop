@@ -28,7 +28,7 @@
                             <tr>
                                 <td><a href="{{ route('order.show', $order->id) }}">{{ $order->id }}</a></td>
                                 <td>
-                                    @can('viewAny', auth()->user())
+                                    @can('viewAny', \App\Models\User::class)
                                         <table class="table">
                                             <tbody>
                                             <thead>
