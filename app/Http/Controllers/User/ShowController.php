@@ -8,8 +8,10 @@ use Illuminate\View\View;
 
 class ShowController extends Controller
 {
+
     public function __invoke(User $user): View
     {
+        $this->authorize('view', $user);
         return view('user.show', compact('user'));
     }
 }

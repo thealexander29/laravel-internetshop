@@ -28,26 +28,30 @@
                             <tr>
                                 <td><a href="{{ route('order.show', $order->id) }}">{{ $order->id }}</a></td>
                                 <td>
-                                    <table class="table">
-                                        <tbody>
-                                        <thead>
-                                        <tr>
-                                            <th scope="col">ID</th>
-                                            <th scope="col">Имя</th>
-                                            <th scope="col">Email</th>
-                                            <th scope="col">Адрес</th>
-                                        </tr>
-                                        </thead>
-                                        <tr>
-                                            <td>
-                                                <a href="{{ route('user.show', $order->user->id) }}">{{ $order->user->id }}</a>
-                                            </td>
-                                            <td>{{ $order->user->name }}</td>
-                                            <td>{{ $order->user->email }}</td>
-                                            <td>{{ $order->user->address }}</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
+                                    @can('viewAny', auth()->user())
+                                        <table class="table">
+                                            <tbody>
+                                            <thead>
+                                            <tr>
+                                                <th scope="col">ID</th>
+                                                <th scope="col">Имя</th>
+                                                <th scope="col">Email</th>
+                                                <th scope="col">Адрес</th>
+                                            </tr>
+                                            </thead>
+                                            <tr>
+                                                <td>
+                                                    <a href="{{ route('user.show', $order->user->id) }}">{{ $order->user->id }}</a>
+                                                </td>
+                                                <td>{{ $order->user->name }}</td>
+                                                <td>{{ $order->user->email }}</td>
+                                                <td>{{ $order->user->address }}</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    @else
+                                        {{ $order->user->id }}
+                                    @endcan
                                 </td>
                                 <td>
                                     <table class="table">

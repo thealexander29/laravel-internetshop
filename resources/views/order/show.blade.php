@@ -11,11 +11,13 @@
 @section('content')
     <div class="col-12">
         <div class="card">
-            <div class="card-header d-flex p-3">
-                <div class="me-3">
-                    <a href="{{ route('order.edit', $order->id) }}" class="btn btn-primary">Редактировать</a>
+            @can('update', $order)
+                <div class="card-header d-flex p-3">
+                    <div class="me-3">
+                        <a href="{{ route('order.edit', $order->id) }}" class="btn btn-primary">Редактировать</a>
+                    </div>
                 </div>
-            </div>
+            @endcan
             <!-- /.card-header -->
             <div class="card-body table-responsive p-0">
                 <table class="table table-hover text-nowrap">
@@ -27,26 +29,30 @@
                         <tr>
                             <td>Пользователь</td>
                             <td>
-                                <table class="table">
-                                    <tbody>
-                                    <thead>
-                                    <tr>
-                                        <th scope="col">ID</th>
-                                        <th scope="col">Имя</th>
-                                        <th scope="col">Email</th>
-                                        <th scope="col">Адрес</th>
-                                    </tr>
-                                    </thead>
-                                    <tr>
-                                        <td>
-                                            <a href="{{ route('user.show', $order->user->id) }}">{{ $order->user->id }}</a>
-                                        </td>
-                                        <td>{{ $order->user->name }}</td>
-                                        <td>{{ $order->user->email }}</td>
-                                        <td>{{ $order->user->address }}</td>
-                                    </tr>
-                                    </tbody>
-                                </table>
+                                @can('viewAny', auth()->user())
+                                    <table class="table">
+                                        <tbody>
+                                        <thead>
+                                        <tr>
+                                            <th scope="col">ID</th>
+                                            <th scope="col">Имя</th>
+                                            <th scope="col">Email</th>
+                                            <th scope="col">Адрес</th>
+                                        </tr>
+                                        </thead>
+                                        <tr>
+                                            <td>
+                                                <a href="{{ route('user.show', $order->user->id) }}">{{ $order->user->id }}</a>
+                                            </td>
+                                            <td>{{ $order->user->name }}</td>
+                                            <td>{{ $order->user->email }}</td>
+                                            <td>{{ $order->user->address }}</td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                @else
+                                    {{ $order->user->id }}
+                                @endcan
                             </td>
                         </tr>
                         <tr>

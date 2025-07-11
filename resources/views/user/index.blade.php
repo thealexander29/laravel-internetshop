@@ -11,9 +11,11 @@
 @section('content')
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
-                <a href="{{ route('user.create') }}" class="btn btn-primary">Добавить</a>
-            </div>
+            @can('create', auth()->user())
+                <div class="card-header">
+                    <a href="{{ route('user.create') }}" class="btn btn-primary">Добавить</a>
+                </div>
+            @endcan
             <!-- /.card-header -->
             <div class="card-body table-responsive p-0">
                 <table class="table table-hover text-nowrap">
@@ -27,6 +29,7 @@
                         <th>Возраст</th>
                         <th>Пол</th>
                         <th>Адрес</th>
+                        <th>Роль</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -40,6 +43,7 @@
                                 <td>{{ $user->age }}</td>
                                 <td>{{ $user->genderTitle }}</td>
                                 <td>{{ $user->address }}</td>
+                                <td>{{ $user->role }}</td>
                             </tr>
                         @endforeach
                     </tbody>

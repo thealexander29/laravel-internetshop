@@ -10,6 +10,7 @@ class ShowController extends Controller
 {
     public function __invoke(Order $order): View
     {
+        $this->authorize('view', $order);
         return view('order.show', compact('order'));
     }
 }

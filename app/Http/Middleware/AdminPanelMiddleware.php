@@ -18,7 +18,7 @@ class AdminPanelMiddleware
         if (empty(auth()->user())) {
             return redirect()->route('login');
         }
-        if (auth()->user()->role !== 'admin') {
+        if (auth()->user()->isManager() === false) {
             auth()->logout();
             return redirect()->route('login');
 

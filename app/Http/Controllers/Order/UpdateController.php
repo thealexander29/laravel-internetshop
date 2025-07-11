@@ -11,6 +11,7 @@ class UpdateController extends Controller
 {
     public function __invoke(UpdateRequest $request, Order $order): RedirectResponse
     {
+        $this->authorize('update', $order);
         $data = $request->validated();
         $order->update($data);
         return redirect()->route('order.show', compact('order'));

@@ -58,10 +58,26 @@
                     id="gender"
             >
                 <option disabled selected>Пол</option>
-                <option {{ $user->gender === 1 || (int)old('gender') === 1 ? 'selected' : '' }} value="1">Мужской</option>
-                <option {{ $user->gender === 2 || (int)old('gender') === 2 ? 'selected' : '' }} value="2">Женский</option>
+                @foreach($user->getGenders() as $genderKey => $genderTitle)
+                    <option {{ $user->gender === $genderKey || (int)old('gender') === $genderKey ? 'selected' : '' }}
+                            value="{{ $genderKey }}"
+                    >{{ $genderTitle }}</option>
+                @endforeach
             </select>
         </div>
+        @can('canSetRole', auth()->user())
+            <div class="mb-3">
+                <select name="role"
+                        class="custom-select form-control-border"
+                        id="role"
+                >
+                    <option disabled selected>Роль</option>
+                    @foreach($user->getRoles() as $role)
+                        <option {{ $user->role === $role ? 'selected' : '' }} value="{{ $role }}">{{ $role }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @endcan
         <div class="mb-3">
             <input type="submit" class="btn btn-primary" value="Редактировать">
         </div>

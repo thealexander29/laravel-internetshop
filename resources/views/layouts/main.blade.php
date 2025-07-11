@@ -86,9 +86,11 @@
                                     <li>
                                         <!--begin::Row-->
                                         <div class="row">
-                                            <a href="{{ route('user.show', auth()->user()->id) }}"
-                                               class="btn btn-default btn-flat"
-                                            >Профиль</a>
+                                            @can('view', auth()->user())
+                                                <a href="{{ route('user.show', auth()->user()->id) }}"
+                                                   class="btn btn-default btn-flat"
+                                                >Профиль</a>
+                                            @endcan
                                             <input type="submit" class="btn btn-default btn-flat float-end" value="Выйти">
                                         </div>
                                         <!--end::Row-->
@@ -176,12 +178,14 @@
                             <p>Цвета</p>
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a href="{{ route('user.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-hand-thumbs-up-fill"></i>
-                            <p>Пользователи</p>
-                        </a>
-                    </li>
+                    @can('viewAny', auth()->user())
+                        <li class="nav-item">
+                            <a href="{{ route('user.index') }}" class="nav-link">
+                                <i class="nav-icon bi bi-hand-thumbs-up-fill"></i>
+                                <p>Пользователи</p>
+                            </a>
+                        </li>
+                    @endcan
                 </ul>
                 <!--end::Sidebar Menu-->
             </nav>

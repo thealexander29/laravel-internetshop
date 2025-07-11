@@ -14,6 +14,10 @@ class User extends Authenticatable
 
     const GENDER_MALE = 1;
     const GENDER_FEMALE = 2;
+    const ROLE_USER = 'user';
+    const ROLE_MANAGER = 'manager';
+    const ROLE_ADMIN = 'admin';
+    const ROLE_SUPERADMIN = 'superadmin';
 
     /**
      * The attributes that should be hidden for serialization.
@@ -26,7 +30,7 @@ class User extends Authenticatable
     ];
     protected $guarded = false;
 
-    static function getGenders(): array
+    public function getGenders(): array
     {
         return [
             self::GENDER_MALE => 'Мужской',
@@ -36,7 +40,32 @@ class User extends Authenticatable
 
     public function getGenderTitleAttribute(): string
     {
-        return self::getGenders()[$this->gender] ?? 'Не указан';
+        return $this->getGenders()[$this->gender] ?? 'Не указан';
+    }
+
+    public function getRoles(): array
+    {
+        return [
+            self::ROLE_USER,
+            self::ROLE_MANAGER,
+            self::ROLE_ADMIN,
+            self::ROLE_SUPERADMIN,
+        ];
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::ROLE_SUPERADMIN;
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, [self::ROLE_ADMIN, self::ROLE_SUPERADMIN], true) !== false;
+    }
+
+    public function isManager(): bool
+    {
+        return in_array($this->role, [self::ROLE_MANAGER, self::ROLE_ADMIN, self::ROLE_SUPERADMIN], true) !== false;
     }
 
     /**

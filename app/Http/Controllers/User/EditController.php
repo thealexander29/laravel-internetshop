@@ -10,6 +10,7 @@ class EditController extends Controller
 {
     public function __invoke(User $user): View
     {
+        $this->authorize('update', $user);
         return view('user.edit', compact('user'));
     }
 }

@@ -11,6 +11,7 @@ class StoreController extends Controller
 {
     public function __invoke(StoreRequest $request): RedirectResponse
     {
+        $this->authorize('create', User::class);
         $data = $request->validated();
         User::firstOrCreate([
             'email' => $data['email'],

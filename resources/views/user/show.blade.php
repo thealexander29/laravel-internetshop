@@ -11,18 +11,22 @@
 @section('content')
     <div class="col-12">
         <div class="card">
-            <div class="card-header d-flex p-3">
-                <div class="me-3">
-                    <a href="{{ route('user.edit', $user->id) }}" class="btn btn-primary">Редактировать</a>
+            @can('update', $user)
+                <div class="card-header d-flex p-3">
+                    <div class="me-3">
+                        <a href="{{ route('user.edit', $user->id) }}" class="btn btn-primary">Редактировать</a>
+                    </div>
+                    @can('delete', $user)
+                        <div>
+                            <form action="{{ route('user.delete', $user->id) }}" method="post">
+                                @csrf
+                                @method('delete')
+                                <input type="submit" class="btn btn-danger" value="Удалить">
+                            </form>
+                        </div>
+                    @endcan
                 </div>
-                <div>
-                    <form action="{{ route('user.delete', $user->id) }}" method="post">
-                        @csrf
-                        @method('delete')
-                        <input type="submit" class="btn btn-danger" value="Удалить">
-                    </form>
-                </div>
-            </div>
+            @endcan
             <!-- /.card-header -->
             <div class="card-body table-responsive p-0">
                 <table class="table table-hover text-nowrap">
@@ -58,6 +62,10 @@
                         <tr>
                             <td>Адрес</td>
                             <td>{{ $user->address }}</td>
+                        </tr>
+                        <tr>
+                            <td>Роль</td>
+                            <td>{{ $user->role }}</td>
                         </tr>
                     </tbody>
                 </table>
