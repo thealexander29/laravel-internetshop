@@ -19,7 +19,7 @@ class UserPolicy
      */
     public function view(User $user, User $model): bool
     {
-        return $user->isAdmin() || $this->isYourUser($user, $model);
+        return $user->isAdmin() || $this->isAuthorizedUser($user, $model);
     }
 
     /**
@@ -35,7 +35,7 @@ class UserPolicy
      */
     public function update(User $user, User $model): bool
     {
-        return $user->isSuperAdmin() || $this->isYourUser($user, $model);
+        return $user->isSuperAdmin() || $this->isAuthorizedUser($user, $model);
     }
 
     /**
@@ -43,7 +43,7 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
-        return $user->isSuperAdmin() || $this->isYourUser($user, $model);
+        return $user->isSuperAdmin() || $this->isAuthorizedUser($user, $model);
     }
 
     /**
@@ -51,7 +51,7 @@ class UserPolicy
      */
     public function restore(User $user, User $model): bool
     {
-        return $user->isSuperAdmin() || $this->isYourUser($user, $model);
+        return $user->isSuperAdmin() || $this->isAuthorizedUser($user, $model);
     }
 
     /**
@@ -59,7 +59,7 @@ class UserPolicy
      */
     public function forceDelete(User $user, User $model): bool
     {
-        return $user->isSuperAdmin() || $this->isYourUser($user, $model);
+        return $user->isSuperAdmin() || $this->isAuthorizedUser($user, $model);
     }
 
     public function canSetRole(User $user, User $model): bool
@@ -67,7 +67,7 @@ class UserPolicy
         return $user->isSuperAdmin();
     }
 
-    private function isYourUser(User $user, User $model): bool
+    private function isAuthorizedUser(User $user, User $model): bool
     {
         return $user->id === $model->id;
     }

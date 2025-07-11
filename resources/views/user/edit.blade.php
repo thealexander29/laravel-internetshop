@@ -19,6 +19,9 @@
                    class="form-control"
                    placeholder="Имя"
             >
+            @error('name')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="text"
@@ -27,6 +30,9 @@
                    class="form-control"
                    placeholder="Фамилия"
             >
+            @error('surname')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="text"
@@ -35,6 +41,9 @@
                    class="form-control"
                    placeholder="Отчество"
             >
+            @error('patronymic')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="text"
@@ -43,6 +52,9 @@
                    class="form-control"
                    placeholder="Возраст"
             >
+            @error('age')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="text"
@@ -51,6 +63,9 @@
                    class="form-control"
                    placeholder="Адрес"
             >
+            @error('address')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <select name="gender"
@@ -58,12 +73,15 @@
                     id="gender"
             >
                 <option disabled selected>Пол</option>
-                @foreach($user->getGenders() as $genderKey => $genderTitle)
+                @foreach(\App\Models\User::getGenders() as $genderKey => $genderTitle)
                     <option {{ $user->gender === $genderKey || (int)old('gender') === $genderKey ? 'selected' : '' }}
                             value="{{ $genderKey }}"
                     >{{ $genderTitle }}</option>
                 @endforeach
             </select>
+            @error('gender')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         @can('canSetRole', auth()->user())
             <div class="mb-3">
@@ -72,10 +90,13 @@
                         id="role"
                 >
                     <option disabled selected>Роль</option>
-                    @foreach($user->getRoles() as $role)
+                    @foreach(\App\Models\User::getRoles() as $role)
                         <option {{ $user->role === $role ? 'selected' : '' }} value="{{ $role }}">{{ $role }}</option>
                     @endforeach
                 </select>
+                @error('role')
+                    <p class="text-danger">{{ $message }}</p>
+                @enderror
             </div>
         @endcan
         <div class="mb-3">

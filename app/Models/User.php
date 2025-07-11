@@ -30,20 +30,20 @@ class User extends Authenticatable
     ];
     protected $guarded = false;
 
-    public function getGenders(): array
+    static function getGenders(): array
     {
         return [
-            self::GENDER_MALE => 'Мужской',
+            self::GENDER_MALE   => 'Мужской',
             self::GENDER_FEMALE => 'Женский',
         ];
     }
 
     public function getGenderTitleAttribute(): string
     {
-        return $this->getGenders()[$this->gender] ?? 'Не указан';
+        return self::getGenders()[$this->gender] ?? 'Не указан';
     }
 
-    public function getRoles(): array
+    static function getRoles(): array
     {
         return [
             self::ROLE_USER,

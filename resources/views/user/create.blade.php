@@ -18,6 +18,9 @@
                    class="form-control"
                    placeholder="Имя"
             >
+            @error('name')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="email"
@@ -26,6 +29,9 @@
                    class="form-control"
                    placeholder="Email"
             >
+            @error('email')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="password"
@@ -34,6 +40,9 @@
                    class="form-control"
                    placeholder="Пароль"
             >
+            @error('password')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="password"
@@ -50,6 +59,9 @@
                    class="form-control"
                    placeholder="Фамилия"
             >
+            @error('surname')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="text"
@@ -58,6 +70,9 @@
                    class="form-control"
                    placeholder="Отчество"
             >
+            @error('patronymic')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="text"
@@ -66,6 +81,9 @@
                    class="form-control"
                    placeholder="Возраст"
             >
+            @error('age')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <input type="text"
@@ -74,6 +92,9 @@
                    class="form-control"
                    placeholder="Адрес"
             >
+            @error('address')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
         <div class="mb-3">
             <select name="gender"
@@ -81,10 +102,32 @@
                     id="gender"
             >
                 <option disabled selected>Пол</option>
-                <option {{ (int)old('gender') === 1 ? 'selected' : '' }} value="1">Мужской</option>
-                <option {{ (int)old('gender') === 2 ? 'selected' : '' }} value="2">Женский</option>
+                @foreach(\App\Models\User::getGenders() as $genderKey => $genderTitle)
+                    <option {{ (int)old('gender') === $genderKey ? 'selected' : '' }}
+                            value="{{ $genderKey }}"
+                    >{{ $genderTitle }}</option>
+                @endforeach
             </select>
+            @error('gender')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
         </div>
+        @can('canSetRole', auth()->user())
+            <div class="mb-3">
+                <select name="role"
+                        class="custom-select form-control-border"
+                        id="role"
+                >
+                    <option disabled selected>Роль</option>
+                    @foreach(\App\Models\User::getRoles() as $role)
+                        <option value="{{ $role }}">{{ $role }}</option>
+                    @endforeach
+                </select>
+                @error('role')
+                    <p class="text-danger">{{ $message }}</p>
+                @enderror
+            </div>
+        @endcan
         <div class="mb-3">
             <input type="submit" class="btn btn-primary" value="Добавить">
         </div>

@@ -67,9 +67,6 @@
                 </div>
                 <!--end::Row-->
             </form>
-            <p class="mb-0">
-                <a href="{{ route('register') }}" class="text-center">Зарегистрироваться</a>
-            </p>
         </div>
         <!-- /.login-card-body -->
     </div>
