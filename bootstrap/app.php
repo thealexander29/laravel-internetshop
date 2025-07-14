@@ -15,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->appendToGroup('admin', AdminPanelMiddleware::class);
-        $middleware->append(StartSession::class);
+        $middleware->appendToGroup('api',StartSession::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
