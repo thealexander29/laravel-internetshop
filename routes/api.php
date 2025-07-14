@@ -1,6 +1,13 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+Auth::routes();
+
+Route::group(['middleware' => 'auth:sanctum'], function () {
+    Route::get('/profile', \App\Http\Controllers\API\User\ShowController::class);
+});
 
 Route::post('/products', \App\Http\Controllers\API\Product\IndexController::class);
 Route::get('/products/filters', \App\Http\Controllers\API\Product\FilterListController::class);
