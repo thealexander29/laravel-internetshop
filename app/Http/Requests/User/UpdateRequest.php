@@ -3,6 +3,7 @@
 namespace App\Http\Requests\User;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {
@@ -23,6 +24,11 @@ class UpdateRequest extends FormRequest
     {
         return [
             'name'       => 'required|string',
+            'email'      => [
+                'required',
+                Rule::unique('users')->ignore($this->user_id),
+            ],
+            'password'   => 'nullable|string|confirmed',
             'surname'    => 'nullable|string',
             'patronymic' => 'nullable|string',
             'age'        => 'nullable|integer',

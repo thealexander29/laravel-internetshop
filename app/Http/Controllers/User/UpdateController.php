@@ -13,6 +13,9 @@ class UpdateController extends Controller
     {
         $this->authorize('update', $user);
         $data = $request->validated();
+        if (empty($data['password'])) {
+            $data['password'] = $user->password;
+        }
         $user->update($data);
         return redirect()->route('user.show', compact('user'));
     }

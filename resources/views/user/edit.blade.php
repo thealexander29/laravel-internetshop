@@ -12,10 +12,11 @@
     <form action="{{ route('user.update', $user->id) }}" method="post">
         @csrf
         @method('patch')
+        <input type="hidden" name="user_id" value="{{ $user->id }}">
         <div class="mb-3">
             <input type="text"
                    name="name"
-                   value="{{ $user->name ?? old('name') }}"
+                   value="{{  old('name') ?? $user->name }}"
                    class="form-control"
                    placeholder="Имя"
             >
@@ -24,9 +25,39 @@
             @enderror
         </div>
         <div class="mb-3">
+            <input type="email"
+                   name="email"
+                   value="{{ old('email') ?? $user->email }}"
+                   class="form-control"
+                   placeholder="Email"
+            >
+            @error('email')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
+        </div>
+        <div class="mb-3">
+            <input type="password"
+                   name="password"
+                   value="{{ old('password') }}"
+                   class="form-control"
+                   placeholder="Новый пароль"
+            >
+            @error('password')
+                <p class="text-danger">{{ $message }}</p>
+            @enderror
+        </div>
+        <div class="mb-3">
+            <input type="password"
+                   name="password_confirmation"
+                   value="{{ old('password_confirmation') }}"
+                   class="form-control"
+                   placeholder="Подтверждение пароля"
+            >
+        </div>
+        <div class="mb-3">
             <input type="text"
                    name="surname"
-                   value="{{ $user->surname ?? old('surname') }}"
+                   value="{{ old('surname') ?? $user->surname }}"
                    class="form-control"
                    placeholder="Фамилия"
             >
@@ -37,7 +68,7 @@
         <div class="mb-3">
             <input type="text"
                    name="patronymic"
-                   value="{{ $user->patronymic ?? old('patronymic') }}"
+                   value="{{ old('patronymic') ?? $user->patronymic }}"
                    class="form-control"
                    placeholder="Отчество"
             >
@@ -59,7 +90,7 @@
         <div class="mb-3">
             <input type="text"
                    name="address"
-                   value="{{ $user->address ?? old('address') }}"
+                   value="{{ old('address') ?? $user->address }}"
                    class="form-control"
                    placeholder="Адрес"
             >
