@@ -31,17 +31,7 @@
                 <h2>Авторизация</h2>
                 <p>Нет аккаунта? <router-link :to="{name: 'auth.register'}">Зарегистрироваться</router-link></p>
               </div>
-              <form class="common-form">
-                <div class="form-group">
-                  <input v-model="email" type="email" class="form-control" placeholder="Email">
-                </div>
-                <div class="form-group eye">
-                  <div class="icon icon-1"> <i class="flaticon-hidden"></i></div>
-                  <input v-model="password" type="password" id="password-field" class="form-control" placeholder="Пароль">
-                  <div class="icon icon-2 "><i class="flaticon-visibility"></i> </div>
-                </div>
-                <button @click.prevent="login" type="submit" class="btn--primary style2">Войти</button>
-              </form>
+              <LoginComponent></LoginComponent>
             </div>
           </div>
         </div>
@@ -52,30 +42,13 @@
 </template>
 
 <script>
-import router from "@/router";
+import LoginComponent from "@/components/Login.vue";
+
 export default {
-  name: 'Login',
+  name: 'LoginView',
+  components: {LoginComponent},
   mounted() {
     $(document).trigger('changed');
-  },
-  data() {
-    return {
-      email: null,
-      password: null,
-    }
-  },
-  methods: {
-    login() {
-      axios.get('/sanctum/csrf-cookie')
-      .then( resCsrf => {
-        console.log(resCsrf);
-        axios.post('/api/login', {'email': this.email, 'password': this.password})
-        .then( res => {
-          console.log(res);
-          router.push({'name': 'personal.index'});
-        })
-      })
-    }
   }
 }
 </script>
