@@ -62,7 +62,8 @@
                           <option>ENGLISH </option>
                           <option value="1">GERMAN</option>
                           <option value="4">FRENCH</option>
-                        </select> </div> <a href="login.html"> Sign In / Register </a>
+                        </select> </div>
+                        <router-link :to="{name: 'auth.login'}">Авторизоваться</router-link>
                       </div>
                     </div>
                   </div>
@@ -315,7 +316,6 @@
                 </div>
                 <ul class="footer-links">
                   <li><a href="my-account.html">Account</a></li>
-                  <li><a href="login.html">Sign In</a></li>
                   <li><a href="cart.html">View Cart</a></li>
                   <li><a href="wishlist.html">My WishList</a></li>
                   <li><a href="compare.html">Compare Products</a></li>

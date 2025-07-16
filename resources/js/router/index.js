@@ -22,6 +22,16 @@ const router = createRouter({
       path: '/cart',
       name: 'cart.index',
       component: () => import('../views/cart/Index.vue'),
+    },
+    {
+      path: '/personal',
+      name: 'personal.index',
+      component: () => import('../views/personal/Index.vue'),
+    },
+    {
+      path: '/login',
+      name: 'auth.login',
+      component: () => import('../views/auth/Login.vue'),
     }
   ]
 })
