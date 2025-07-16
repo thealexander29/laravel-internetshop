@@ -29,7 +29,7 @@
                  style="background-image: url('http://laravel-internetshop/assets/images/inner-pages/login-bg.png');">
               <div class="top-title text-center ">
                 <h2>Авторизация</h2>
-                <p>Нет аккаунта? <a href="register.html">Зарегистрироваться</a></p>
+                <p>Нет аккаунта? <router-link :to="{name: 'auth.register'}">Зарегистрироваться</router-link></p>
               </div>
               <form class="common-form">
                 <div class="form-group">
@@ -37,7 +37,7 @@
                 </div>
                 <div class="form-group eye">
                   <div class="icon icon-1"> <i class="flaticon-hidden"></i></div>
-                  <input v-model="password" type="password" id="password-field" class="form-control" placeholder="Password">
+                  <input v-model="password" type="password" id="password-field" class="form-control" placeholder="Пароль">
                   <div class="icon icon-2 "><i class="flaticon-visibility"></i> </div>
                 </div>
                 <button @click.prevent="login" type="submit" class="btn--primary style2">Войти</button>
