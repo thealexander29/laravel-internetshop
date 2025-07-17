@@ -15,13 +15,13 @@
             <div class="card-body table-responsive p-0">
                 <table class="table table-hover text-nowrap">
                     <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Пользователь</th>
-                        <th>Продукты</th>
-                        <th>Стоимость заказа</th>
-                        <th>Статус оплаты</th>
-                    </tr>
+                        <tr>
+                            <th>ID</th>
+                            <th>Пользователь</th>
+                            <th>Продукты</th>
+                            <th>Стоимость заказа</th>
+                            <th>Статус оплаты</th>
+                        </tr>
                     </thead>
                     <tbody>
                         @foreach($orders as $order)
@@ -30,23 +30,23 @@
                                 <td>
                                     @can('viewAny', \App\Models\User::class)
                                         <table class="table">
-                                            <tbody>
                                             <thead>
-                                            <tr>
-                                                <th scope="col">ID</th>
-                                                <th scope="col">Имя</th>
-                                                <th scope="col">Email</th>
-                                                <th scope="col">Адрес</th>
-                                            </tr>
+                                                <tr>
+                                                    <th scope="col">ID</th>
+                                                    <th scope="col">Имя</th>
+                                                    <th scope="col">Email</th>
+                                                    <th scope="col">Адрес</th>
+                                                </tr>
                                             </thead>
-                                            <tr>
-                                                <td>
-                                                    <a href="{{ route('user.show', $order->user->id) }}">{{ $order->user->id }}</a>
-                                                </td>
-                                                <td>{{ $order->user->name }}</td>
-                                                <td>{{ $order->user->email }}</td>
-                                                <td>{{ $order->user->address }}</td>
-                                            </tr>
+                                            <tbody>
+                                                <tr>
+                                                    <td>
+                                                        <a href="{{ route('user.show', $order->user->id) }}">{{ $order->user->id }}</a>
+                                                    </td>
+                                                    <td>{{ $order->user->name }}</td>
+                                                    <td>{{ $order->user->email }}</td>
+                                                    <td>{{ $order->user->address }}</td>
+                                                </tr>
                                             </tbody>
                                         </table>
                                     @else
@@ -55,15 +55,15 @@
                                 </td>
                                 <td>
                                     <table class="table">
-                                        <tbody>
-                                            <thead>
+                                        <thead>
                                             <tr>
                                                 <th scope="col">ID</th>
                                                 <th scope="col">Название</th>
                                                 <th scope="col">Цена</th>
                                                 <th scope="col">Количество</th>
                                             </tr>
-                                            </thead>
+                                        </thead>
+                                        <tbody>
                                             @foreach($order->getOrderProducts() as $orderProduct)
                                                 <tr>
                                                     <td>
