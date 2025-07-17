@@ -11,11 +11,6 @@ class ShowController extends Controller
 
     public function __invoke(): JsonResponse|UserResource
     {
-        if (empty(auth()->user())) {
-            return response()->json([
-                'message' => 'Unauthenticated.'
-            ], 401);
-        }
         return new UserResource(auth()->user());
     }
 }

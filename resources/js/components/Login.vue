@@ -41,6 +41,7 @@ export default {
         axios.post('/api/login', {'email': this.email, 'password': this.password})
         .then( res => {
           console.log(res);
+          localStorage.setItem('access_token', res.data.token);
           router.push({'name': 'personal.index'});
         })
         .catch(err => {

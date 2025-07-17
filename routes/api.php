@@ -1,12 +1,19 @@
 <?php
 
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Auth::routes();
+Route::group(['namespace' => 'App\Http\Controllers\API'], function () {
+    Route::post('register', 'AuthenticationController@register')->name('register');
+    Route::post('login', 'AuthenticationController@login')->name('login');
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('logout', 'AuthenticationController@logOut')->name('logout');
+    });
+});
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/personal', \App\Http\Controllers\API\User\ShowController::class);
+    Route::patch('/personal', \App\Http\Controllers\API\User\UpdateController::class);
+    Route::get('/orders', \App\Http\Controllers\API\Order\IndexController::class);
 });
 
 Route::post('/products', \App\Http\Controllers\API\Product\IndexController::class);
