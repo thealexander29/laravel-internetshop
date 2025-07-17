@@ -27,70 +27,70 @@
           <!--Start My Account Page Menu-->
           <div class="col-xl-3 col-lg-4">
             <div class="d-flex align-items-start">
-              <div class="nav my-account-page__menu flex-column nav-pills me-3" id="v-pills-tab"
-                   role="tablist" aria-orientation="vertical"> <button class="nav-link active"
-                                                                       id="v-pills-dashboard-tab" data-bs-toggle="pill" data-bs-target="#v-pills-dashboard"
-                                                                       type="button" role="tab" aria-controls="v-pills-dashboard" aria-selected="true">
-                <span> Dashboard</span> </button> <button class="nav-link" id="v-pills-orders-tab"
-                                                          data-bs-toggle="pill" data-bs-target="#v-pills-orders" type="button" role="tab"
-                                                          aria-controls="v-pills-orders" aria-selected="false"> <span> Orders</span> </button>
-                <button class="nav-link" id="v-pills-downloads-tab" data-bs-toggle="pill"
-                        data-bs-target="#v-pills-downloads" type="button" role="tab"
-                        aria-controls="v-pills-downloads" aria-selected="false"> <span> Downloads</span>
-                </button> <button class="nav-link" id="v-pills-address-tab" data-bs-toggle="pill"
-                                  data-bs-target="#v-pills-address" type="button" role="tab"
-                                  aria-controls="v-pills-address" aria-selected="false"> <span> Address</span>
-                </button> <button class="nav-link" id="v-pills-account-tab" data-bs-toggle="pill"
-                                  data-bs-target="#v-pills-account" type="button" role="tab"
-                                  aria-controls="v-pills-account" aria-selected="false"> <span> Account Details</span>
-                </button> <button class="nav-link"> <span> Logout </span> </button> </div>
+              <div class="nav my-account-page__menu flex-column nav-pills me-3"
+                   id="v-pills-tab"
+                   role="tablist"
+                   aria-orientation="vertical"
+              >
+                <button class="nav-link active"
+                        id="v-pills-dashboard-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#v-pills-dashboard"
+                        type="button"
+                        role="tab"
+                        aria-controls="v-pills-dashboard"
+                        aria-selected="true"
+                ><span>Информация</span></button>
+                <button class="nav-link"
+                        id="v-pills-orders-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#v-pills-orders"
+                        type="button"
+                        role="tab"
+                        aria-controls="v-pills-orders"
+                        aria-selected="false"
+                ><span>Заказы</span></button>
+                <button class="nav-link"
+                        id="v-pills-account-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#v-pills-account"
+                        type="button"
+                        role="tab"
+                        aria-controls="v-pills-account"
+                        aria-selected="false"
+                ><span>Профиль</span>
+                </button>
+                <LogoutComponent></LogoutComponent>
+              </div>
             </div>
           </div>
           <div class="col-lg-7">
             <div class="tab-content " id="v-pills-tabContent">
-              <div class="tab-pane fade show active" id="v-pills-dashboard" role="tabpanel"
-                   aria-labelledby="v-pills-dashboard-tab">
+              <div class="tab-pane fade show active"
+                   id="v-pills-dashboard"
+                   role="tabpanel"
+                   aria-labelledby="v-pills-dashboard-tab"
+              >
                 <div class="tabs-content__single">
-                  <h4><span>Hello Admin</span> (Not Admin? Logout)</h4>
-                  <h5>From your account dashboard you can view your <span>Recent Orders, manage your
-                                            shipping</span> and <span>billing addresses,</span> and edit your
-                    <span>Password and account details</span></h5>
+                  <UserShowComponent></UserShowComponent>
                 </div>
               </div>
-              <div class="tab-pane fade" id="v-pills-orders" role="tabpanel"
-                   aria-labelledby="v-pills-orders-tab">
+              <div class="tab-pane fade"
+                   id="v-pills-orders"
+                   role="tabpanel"
+                   aria-labelledby="v-pills-orders-tab"
+              >
                 <div class="tabs-content__single">
-                  <h4><span>Hello Admin</span> (Not Admin? Logout)</h4>
-                  <h5>From your account dashboard you can view your <span>Recent Orders, manage your
-                                            shipping</span> and <span>billing addresses,</span> and edit your
-                    <span>Password and account details</span></h5>
+                  <OrderIndexComponent></OrderIndexComponent>
                 </div>
               </div>
-              <div class="tab-pane fade" id="v-pills-downloads" role="tabpanel"
-                   aria-labelledby="v-pills-downloads-tab">
+              <div class="tab-pane fade"
+                   id="v-pills-account"
+                   role="tabpanel"
+                   aria-labelledby="v-pills-account-tab"
+              >
                 <div class="tabs-content__single">
-                  <h4><span>Hello Admin</span> (Not Admin? Logout)</h4>
-                  <h5>From your account dashboard you can view your <span>Recent Orders, manage your
-                                            shipping</span> and <span>billing addresses,</span> and edit your
-                    <span>Password and account details</span></h5>
-                </div>
-              </div>
-              <div class="tab-pane fade" id="v-pills-address" role="tabpanel"
-                   aria-labelledby="v-pills-address-tab">
-                <div class="tabs-content__single">
-                  <h4><span>Hello Admin</span> (Not Admin? Logout)</h4>
-                  <h5>From your account dashboard you can view your <span>Recent Orders, manage your
-                                            shipping</span> and <span>billing addresses,</span> and edit your
-                    <span>Password and account details</span></h5>
-                </div>
-              </div>
-              <div class="tab-pane fade" id="v-pills-account" role="tabpanel"
-                   aria-labelledby="v-pills-account-tab">
-                <div class="tabs-content__single">
-                  <h4><span>Hello Admin</span> (Not Admin? Logout)</h4>
-                  <h5>From your account dashboard you can view your <span>Recent Orders, manage your
-                                            shipping</span> and <span>billing addresses,</span> and edit your
-                    <span>Password and account details</span></h5>
+                  <UserEditComponent></UserEditComponent>
                 </div>
               </div>
             </div>
@@ -103,24 +103,16 @@
 </template>
 
 <script>
-import User from "@/components/User.vue";
+import UserShowComponent from "@/components/User/Show.vue";
+import OrderIndexComponent from "@/components/Order/Index.vue";
+import UserEditComponent from "@/components/User/Edit.vue";
+import LogoutComponent from "@/components/Logout.vue";
 
 export default {
-  name: 'Personal',
-  components: {User},
+  name: 'PersonalView',
+  components: {UserShowComponent, OrderIndexComponent, UserEditComponent, LogoutComponent},
   mounted() {
-    this.getUser();
     $(document).trigger('changed');
-  },
-  data() {
-    return {
-      user: [],
-    }
-  },
-  methods: {
-    getUser() {
-      this.user = User.methods.getUser();
-    }
   }
 }
 </script>
