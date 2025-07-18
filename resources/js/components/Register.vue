@@ -3,32 +3,28 @@
     <div class="form-group">
       <input v-model="name" type="text" class="form-control" placeholder="Имя">
       <span v-if="errors.name" class="invalid-feedback" role="alert" style="display: block;">
-        <strong>{{ errors.name[0] }}</strong>
+        <strong v-for="error in errors.name">{{ error }}</strong>
       </span>
     </div>
     <div class="form-group">
       <input v-model="email" type="email" class="form-control" placeholder="Email">
       <span v-if="errors.email" class="invalid-feedback" role="alert" style="display: block;">
-        <strong>{{ errors.email[0] }}</strong>
+        <strong v-for="error in errors.email">{{ error }}</strong>
       </span>
     </div>
-    <div class="form-group eye">
-      <div class="icon icon-1"> <i class="flaticon-hidden"></i></div>
+    <div class="form-group">
       <input v-model="password" type="password" id="password-field" class="form-control" placeholder="Пароль">
-      <div class="icon icon-2 "><i class="flaticon-visibility"></i></div>
       <span v-if="errors.password" class="invalid-feedback" role="alert" style="display: block;">
-        <strong>{{ errors.password[0] }}</strong>
+        <strong v-for="error in errors.password">{{ error }}</strong>
       </span>
     </div>
-    <div class="form-group eye">
-      <div class="icon icon-1"> <i class="flaticon-hidden"></i></div>
+    <div class="form-group">
       <input v-model="password_confirmation"
              type="password"
              id="password-confirmation-field"
              class="form-control"
              placeholder="Подтверждение пароля"
       >
-      <div class="icon icon-2 "><i class="flaticon-visibility"></i></div>
     </div>
     <div class="checkk ">
       <div class="form-check p-0 m-0">

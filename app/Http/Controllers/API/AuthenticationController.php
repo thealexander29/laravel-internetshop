@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -15,13 +16,13 @@ class AuthenticationController extends Controller
     /**
      * Register a new account.
      */
-    public function register(Request $request)
+    public function register(Request $request): JsonResponse
     {
         try {
             $validated = $request->validate([
-                'name'     => 'required|string|min:4',
-                'email'    => 'required|string|email|max:255|unique:users',
-                'password' => 'required|string|min:8',
+                'name'     => 'required|string',
+                'email'    => 'required|string|email|max:255|unique:users,email',
+                'password' => 'required|string|min:8|confirmed',
             ]);
             $user = User::create([
                 'name'     => $validated['name'],
@@ -45,7 +46,6 @@ class AuthenticationController extends Controller
             ], 422);
         } catch (\Exception $e) {
             Log::error('Registration Error: ' . $e->getMessage());
-
             return response()->json([
                 'response_code' => 500,
                 'status'        => 'error',
@@ -57,7 +57,7 @@ class AuthenticationController extends Controller
     /**
      * Login and return auth token.
      */
-    public function login(Request $request)
+    public function login(Request $request): JsonResponse
     {
         try {
             $credentials = $request->validate([
@@ -72,10 +72,8 @@ class AuthenticationController extends Controller
                     'message'       => 'Unauthorized',
                 ], 401);
             }
-
             $user = Auth::user();
             $token = $user->createToken('authToken')->plainTextToken;
-
             return response()->json([
                 'response_code' => 200,
                 'status'        => 'success',
@@ -85,8 +83,8 @@ class AuthenticationController extends Controller
                     'name'  => $user->name,
                     'email' => $user->email,
                 ],
-                'token'       => $token,
-                'token_type'  => 'Bearer',
+                'token'         => $token,
+                'token_type'    => 'Bearer',
             ]);
         } catch (ValidationException $e) {
             return response()->json([
@@ -107,48 +105,20 @@ class AuthenticationController extends Controller
     }
 
     /**
-     * Get list of users (paginated) — protected route.
-     */
-    public function userInfo()
-    {
-        try {
-            $users = User::latest()->paginate(10);
-
-            return response()->json([
-                'response_code'  => 200,
-                'status'         => 'success',
-                'message'        => 'Fetched user list successfully',
-                'data_user_list' => $users,
-            ]);
-        } catch (\Exception $e) {
-            Log::error('User List Error: ' . $e->getMessage());
-
-            return response()->json([
-                'response_code' => 500,
-                'status'        => 'error',
-                'message'       => 'Failed to fetch user list',
-            ], 500);
-        }
-    }
-
-    /**
      * Logout user and revoke tokens — protected route.
      */
-    public function logOut(Request $request)
+    public function logout(Request $request): JsonResponse
     {
         try {
             $user = $request->user();
-
             if ($user) {
                 $user->tokens()->delete();
-
                 return response()->json([
                     'response_code' => 200,
                     'status'        => 'success',
                     'message'       => 'Successfully logged out',
                 ]);
             }
-
             return response()->json([
                 'response_code' => 401,
                 'status'        => 'error',
@@ -156,7 +126,6 @@ class AuthenticationController extends Controller
             ], 401);
         } catch (\Exception $e) {
             Log::error('Logout Error: ' . $e->getMessage());
-
             return response()->json([
                 'response_code' => 500,
                 'status'        => 'error',

@@ -41,10 +41,10 @@
                   <tr v-for="product in products">
                     <td>
                       <div class="thumb-box">
-                        <router-link :to="{name: 'products.show', params: {id: product.id}}" class="thumb">
+                        <router-link :to="{name: 'product.show', params: {id: product.id}}" class="thumb">
                           <img :src="product.image_url" :alt="product.title">
                         </router-link>
-                        <router-link :to="{name: 'products.show', params: {id: product.id}}" class="title">
+                        <router-link :to="{name: 'product.show', params: {id: product.id}}" class="title">
                           <h5>{{ product.title }}</h5>
                         </router-link>
                       </div>

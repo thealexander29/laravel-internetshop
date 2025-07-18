@@ -18,7 +18,7 @@ class UpdateController extends Controller
         } elseif (Hash::check($data['old_password'], auth()->user()->password) === false) {
             return response()->json([
                 'errors' => [
-                    'password' => 'Неверный пароль',
+                    'old_password' => ['Неверный пароль'],
                 ],
                 'message' => 'Неверный пароль',
             ], 422);

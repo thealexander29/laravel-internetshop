@@ -1,6 +1,6 @@
 <template>
   <template v-if="orders && orders.length > 0">
-    <h4><span>Заказы</span></h4>
+    <h4><span>Заказы<template v-if="user"> пользователя {{ user.name }}</template></span></h4>
     <table class="table table-striped">
       <thead>
         <tr>
@@ -39,7 +39,10 @@
       </tbody>
     </table>
   </template>
-  <h4 v-else><span>У Вас пока нет заказов</span></h4>
+  <template v-else>
+    <h4><span>У Вас пока нет заказов</span></h4>
+    <h5>Перейти в <router-link :to="{name: 'product.index'}"><span>каталог</span></router-link></h5>
+  </template>
 </template>
 
 <script>
@@ -50,9 +53,11 @@ export default {
       orders: [],
     }
   },
+  props: [
+    'user'
+  ],
   mounted() {
     this.getOrders();
-
   },
   methods: {
     getOrders() {

@@ -9,31 +9,11 @@
   export default {
     'name': 'UserShowComponent',
     data() {
-      return {
-        user: null,
-      }
+      return {}
     },
-    mounted() {
-      this.getUser();
-    },
-    methods: {
-      getUser() {
-        this.getUserFromApi().then(result => this.user = result);
-      },
-      getUserFromApi() {
-        const token = localStorage.getItem('access_token');
-        return axios.get('/api/personal', {
-          headers: {"Authorization" : `Bearer ${token}`}
-        })
-        .then( res => {
-          console.log(res);
-          return res.data.data;
-        })
-        .catch(err => {
-          console.log(err.response);
-        });
-      }
-    }
+    props: [
+      'user'
+    ]
   }
 </script>
 

@@ -7,7 +7,7 @@
           <div class="col-xl-12">
             <div class="shop-details-inner">
               <ul class="shop-details-menu">
-                <li><router-link to="/">Home</router-link></li>
+                <li><router-link :to="{name: 'main.index'}">Home</router-link></li>
                 <li class="active">{{ product.title }}</li>
               </ul>
             </div>

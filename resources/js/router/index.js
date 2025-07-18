@@ -5,17 +5,17 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      name: 'main',
+      name: 'main.index',
       component: () => import('../views/main/Index.vue'),
     },
     {
       path: '/products',
-      name: 'products.index',
+      name: 'product.index',
       component: () => import('../views/product/Index.vue'),
     },
     {
       path: '/products/:id',
-      name: 'products.show',
+      name: 'product.show',
       component: () => import('../views/product/Show.vue'),
     },
     {

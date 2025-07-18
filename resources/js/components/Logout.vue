@@ -17,7 +17,7 @@ export default {
         if (localStorage.getItem('access_token')) {
           localStorage.removeItem('access_token');
         }
-        router.push({'name': 'main'});
+        router.push({'name': 'main.index'});
       })
       .catch(err => {
         console.log(err.response);

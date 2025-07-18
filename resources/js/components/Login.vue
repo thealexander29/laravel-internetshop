@@ -3,7 +3,7 @@
     <div class="form-group">
       <input v-model="email" type="email" class="form-control" placeholder="Email">
       <span v-if="errors.email" class="invalid-feedback" role="alert" style="display: block;">
-        <strong>{{ errors.email[0] }}</strong>
+        <strong v-for="error in errors.email">{{ error }}</strong>
       </span>
     </div>
     <div class="form-group eye">
@@ -11,7 +11,7 @@
       <input v-model="password" type="password" id="password-field" class="form-control" placeholder="Пароль">
       <div class="icon icon-2 "><i class="flaticon-visibility"></i> </div>
       <span v-if="errors.password" class="invalid-feedback" role="alert" style="display: block;">
-        <strong>{{ errors.password[0] }}</strong>
+        <strong v-for="error in errors.password">{{ error }}</strong>
       </span>
     </div>
     <span v-if="errors.token" class="invalid-feedback" role="alert" style="display: block;">

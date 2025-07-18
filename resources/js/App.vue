@@ -34,8 +34,12 @@
                   </form>
                 </div>
                 <ul class="page-dropdown-menu">
-                  <li class="dropdown-list"> <router-link to="/"> <span>Home </span></router-link></li>
-                  <li class="dropdown-list"> <router-link to="/products"> <span>Продукты </span></router-link></li>
+                  <li class="dropdown-list">
+                    <router-link :to="{name: 'main.index'}"><span>Главная</span></router-link>
+                  </li>
+                  <li class="dropdown-list">
+                    <router-link :to="{name: 'product.index'}"><span>Продукты</span></router-link>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -74,14 +78,15 @@
                     <div class="mega-menu-default mega-menu d-lg-block d-none">
                       <div class=" d-flex align-items-center justify-content-between ">
                         <nav>
-                          <ul
-                              class="page-dropdown-menu d-flex align-items-center justify-content-center">
-                            <li class="dropdown-list"> <router-link to="/"> <span>Home</span></router-link></li>
-                            <li class="dropdown-list"> <router-link to="/products"> <span>Продукты </span></router-link></li>
+                          <ul class="page-dropdown-menu d-flex align-items-center justify-content-center">
+                            <li class="dropdown-list">
+                              <router-link :to="{name: 'main.index'}"><span>Главная</span></router-link>
+                            </li>
+                            <li class="dropdown-list">
+                              <router-link :to="{name: 'product.index'}"><span>Продукты</span></router-link>
+                            </li>
                           </ul>
                         </nav>
-
-
                         <div class="right d-flex align-items-center justify-content-end">
                           <ul class="main-menu__widge-box d-flex align-items-center ">
                             <li class="d-lg-block d-none"><a href="my-account.html"><i
@@ -132,10 +137,13 @@
               <div class="container ">
                 <div class="row">
                   <nav>
-                    <ul
-                        class="page-dropdown-menu d-flex align-items-center justify-content-center">
-                      <li class="dropdown-list"> <router-link to="/"> <span>Home</span></router-link></li>
-                      <li class="dropdown-list"> <router-link to="/products"> <span>Продукты </span></router-link></li>
+                    <ul class="page-dropdown-menu d-flex align-items-center justify-content-center">
+                      <li class="dropdown-list">
+                        <router-link :to="{name: 'main.index'}"><span>Главная</span></router-link>
+                      </li>
+                      <li class="dropdown-list">
+                        <router-link :to="{name: 'product.index'}"><span>Продукты</span></router-link>
+                      </li>
                     </ul>
                   </nav>
 
@@ -216,8 +224,7 @@
             <h6 class="ammount text-uppercase">$850.00</h6>
           </div>
           <div class="button-box d-flex justify-content-between">
-            <router-link to="/cart" class="btn_black"> View Cart</router-link>
-            <a href="cart.html" class="button-2 btn_theme"> Chekout </a>
+            <router-link :to="{name: 'cart.index'}" class="btn_black">Оформить заказ</router-link>
           </div>
         </div>
       </div>

@@ -208,7 +208,7 @@
                       <div v-for="product in products" class="col-xl-4 col-lg-6 col-6 ">
                         <div class="products-three-single w-100  mt-30">
                           <div class="products-three-single-img">
-                            <router-link :to="{name: 'products.show', params: {id: product.id}}" class="d-block">
+                            <router-link :to="{name: 'product.show', params: {id: product.id}}" class="d-block">
                               <img :src="product.image_url"
                                    class="first-img" alt=""
                               />
@@ -244,7 +244,7 @@
                           </div>
                           <div class="products-three-single-content text-center"> <span>{{ product.category?.title }}</span>
                             <h5>
-                              <router-link :to="{name: 'products.show', params: {id: product.id}}">
+                              <router-link :to="{name: 'product.show', params: {id: product.id}}">
                                 {{ product.title }}
                               </router-link>
                             </h5>
@@ -260,7 +260,7 @@
                       <div class="col-12" v-for="product in products">
                         <div class="product-grid-two list mt-30 ">
                           <div class="product-grid-two__img">
-                            <router-link :to="{name: 'products.show', params: {id: product.id}}" class="d-block">
+                            <router-link :to="{name: 'product.show', params: {id: product.id}}" class="d-block">
                               <img :src="product.image_url"
                                    class="first-img" alt=""
                               />
@@ -274,7 +274,7 @@
                           <div class="product-grid-two-content text-center">
                             <span>Modern</span>
                             <h5>
-                              <router-link :to="{name: 'products.show', params: {id: product.id}}">
+                              <router-link :to="{name: 'product.show', params: {id: product.id}}">
                                 {{ product.title }}
                               </router-link>
                             </h5>

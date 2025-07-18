@@ -5,20 +5,20 @@
       <div class="form-group">
         <input v-model="user.name" type="text" class="form-control" placeholder="Имя">
         <span v-if="errors.name" class="invalid-feedback" role="alert" style="display: block;">
-        <strong>{{ errors.name[0] }}</strong>
-      </span>
+          <strong v-for="error in errors.name">{{ error }}</strong>
+        </span>
       </div>
       <div class="form-group">
         <input v-model="user.email" type="email" class="form-control" placeholder="Email">
         <span v-if="errors.email" class="invalid-feedback" role="alert" style="display: block;">
-        <strong>{{ errors.email[0] }}</strong>
-      </span>
+          <strong v-for="error in errors.email">{{ error }}</strong>
+        </span>
       </div>
       <div class="form-group">
         <input v-model="password" type="password" id="password-field" class="form-control" placeholder="Новый пароль">
         <span v-if="errors.password" class="invalid-feedback" role="alert" style="display: block;">
-        <strong>{{ errors.password[0] }}</strong>
-      </span>
+          <strong v-for="error in errors.password">{{ error }}</strong>
+        </span>
       </div>
       <div class="form-group">
         <input v-model="password_confirmation"
@@ -35,6 +35,9 @@
                class="form-control"
                placeholder="Текущий пароль"
         >
+        <span v-if="errors.old_password" class="invalid-feedback" role="alert" style="display: block;">
+          <strong v-for="error in errors.old_password">{{ error }}</strong>
+        </span>
       </div>
       <button @click.prevent="updateUser" type="submit" class="btn--primary style2">Редактировать</button>
     </form>
@@ -42,28 +45,20 @@
 </template>
 
 <script>
-  import UserShowComponent from "@/components/User/Show.vue";
-  import router from "@/router";
-
   export default {
     'name': 'UserEditComponent',
-    components: {UserShowComponent},
     data() {
       return {
-        user: null,
         password: null,
         password_confirmation: null,
         old_password: null,
         errors: {},
       }
     },
-    mounted() {
-      this.getUser();
-    },
+    props: [
+      'user'
+    ],
     methods: {
-      getUser() {
-        UserShowComponent.methods.getUserFromApi().then(result => this.user = result);
-      },
       updateUser() {
         const token = localStorage.getItem('access_token');
         axios.patch('/api/personal', {
@@ -77,10 +72,16 @@
         })
         .then( res => {
           console.log(res);
-          this.getUser();
+          this.$parent.user = res.data.data;
+          this.password = null;
+          this.password_confirmation = null;
+          this.old_password = null;
+          this.errors = {};
+          alert('Данные пользователя успешно изменены');
         })
         .catch(err => {
           console.log(err.response);
+          this.errors = err.response.data.errors;
         })
         .finally(v => {
           $(document).trigger('changed');
