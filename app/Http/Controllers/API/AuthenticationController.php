@@ -67,10 +67,13 @@ class AuthenticationController extends Controller
 
             if (!Auth::attempt($credentials)) {
                 return response()->json([
-                    'response_code' => 401,
+                    'response_code' => 422,
                     'status'        => 'error',
-                    'message'       => 'Unauthorized',
-                ], 401);
+                    'message'       => 'Неверный email или пароль',
+                    'errors'        => [
+                        'password' => ['Неверный email или пароль'],
+                    ],
+                ], 422);
             }
             $user = Auth::user();
             $token = $user->createToken('authToken')->plainTextToken;

@@ -17,10 +17,12 @@ class UpdateController extends Controller
             $data['password'] = auth()->user()->password;
         } elseif (Hash::check($data['old_password'], auth()->user()->password) === false) {
             return response()->json([
-                'errors' => [
+                'response_code' => 422,
+                'status'        => 'error',
+                'message'       => 'Неверный пароль',
+                'errors'        => [
                     'old_password' => ['Неверный пароль'],
                 ],
-                'message' => 'Неверный пароль',
             ], 422);
         }
         unset($data['old_password']);

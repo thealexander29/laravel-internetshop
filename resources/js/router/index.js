@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import App from "@/App.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -39,6 +40,25 @@ const router = createRouter({
           component: () => import('../views/auth/Register.vue'),
       }
   ]
-})
+});
+
+const authRoutes = [
+    'personal.index'
+];
+const noAuthRoutes = [
+    'auth.login',
+    'auth.register'
+];
+
+router.beforeEach((to, from, next) => {
+    const token = App.methods.getToken();
+    if (token && noAuthRoutes.includes(to.name)) {
+        return next({name: 'personal.index'});
+    }
+    if (!token && authRoutes.includes(to.name)) {
+        return next({name: 'auth.login'});
+    }
+    return next();
+});
 
 export default router

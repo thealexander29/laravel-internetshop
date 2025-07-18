@@ -60,15 +60,12 @@
     ],
     methods: {
       updateUser() {
-        const token = localStorage.getItem('access_token');
         axios.patch('/api/personal', {
           'name': this.user.name,
           'email': this.user.email,
           'password': this.password,
           'password_confirmation': this.password_confirmation,
           'old_password': this.old_password,
-        }, {
-          headers: {"Authorization" : `Bearer ${token}`}
         })
         .then( res => {
           console.log(res);

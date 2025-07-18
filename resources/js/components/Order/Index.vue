@@ -61,10 +61,7 @@ export default {
   },
   methods: {
     getOrders() {
-      const token = localStorage.getItem('access_token');
-      axios.get('/api/orders', {
-        headers: {"Authorization" : `Bearer ${token}`}
-      })
+      axios.get('/api/orders')
       .then( res => {
         console.log(res);
         this.orders = res.data.data;

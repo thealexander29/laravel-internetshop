@@ -4,19 +4,16 @@
 
 <script>
 import router from "@/router";
+import App from "@/App.vue";
 export default {
   'name': 'LogoutComponent',
+  components: {App},
   methods: {
     logout() {
-      const token = localStorage.getItem('access_token');
-      axios.post('/api/logout', {}, {
-        headers: {"Authorization" : `Bearer ${token}`}
-      })
+      axios.post('/api/logout', {})
       .then( res => {
         console.log(res);
-        if (localStorage.getItem('access_token')) {
-          localStorage.removeItem('access_token');
-        }
+        App.methods.removeToken();
         router.push({'name': 'main.index'});
       })
       .catch(err => {

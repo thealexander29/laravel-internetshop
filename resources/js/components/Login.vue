@@ -23,8 +23,10 @@
 
 <script>
 import router from "@/router";
+import App from "@/App.vue";
 export default {
   'name': 'LoginComponent',
+  components: {App},
   data() {
     return {
       email: null,
@@ -41,7 +43,7 @@ export default {
         axios.post('/api/login', {'email': this.email, 'password': this.password})
         .then( res => {
           console.log(res);
-          localStorage.setItem('access_token', res.data.token);
+          App.methods.setToken(res.data.token);
           router.push({'name': 'personal.index'});
         })
         .catch(err => {

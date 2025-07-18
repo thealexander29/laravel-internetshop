@@ -44,8 +44,10 @@
 
 <script>
 import router from "@/router";
+import App from "@/App.vue";
 export default {
   'name': 'RegisterComponent',
+  components: {App},
   data() {
     return {
       name: null,
@@ -74,7 +76,7 @@ export default {
         })
         .then( res => {
           console.log(res);
-          localStorage.setItem('access_token', res.data.token);
+          App.methods.setToken(res.data.token);
           router.push({'name': 'personal.index'});
         })
         .catch(err => {

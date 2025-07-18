@@ -122,10 +122,7 @@ export default {
   },
   methods: {
     getUser() {
-      const token = localStorage.getItem('access_token');
-      return axios.get('/api/personal', {
-        headers: {"Authorization" : `Bearer ${token}`}
-      })
+      return axios.get('/api/personal')
       .then( res => {
         console.log(res);
         this.user = res.data.data;

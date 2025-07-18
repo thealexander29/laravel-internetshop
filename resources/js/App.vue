@@ -67,7 +67,8 @@
                           <option value="1">GERMAN</option>
                           <option value="4">FRENCH</option>
                         </select> </div>
-                        <router-link :to="{name: 'auth.login'}">Авторизоваться</router-link>
+                        <router-link v-if="token" :to="{name: 'personal.index'}">Профиль</router-link>
+                        <router-link v-else :to="{name: 'auth.login'}">Авторизоваться</router-link>
                       </div>
                     </div>
                   </div>
@@ -288,7 +289,7 @@
 
     </header>
 
-    <router-view></router-view>
+    <router-view :key="$route.fullPath"></router-view>
 
     <!--  Footer Three start -->
     <footer class="footer-default footer-3 ">
@@ -399,8 +400,33 @@
 <script>
 export default {
   name: 'App',
+  data() {
+    return {
+      token: null,
+    }
+  },
   mounted() {
+    this.getToken();
     $(document).trigger('changed');
+  },
+  updated() {
+    this.getToken();
+  },
+  methods: {
+    getToken() {
+      this.token = localStorage.getItem('access_token');
+      return this.token;
+    },
+    setToken(token) {
+      localStorage.setItem('access_token', token);
+      this.token = token;
+    },
+    removeToken() {
+      if (localStorage.getItem('access_token')) {
+        localStorage.removeItem('access_token');
+      }
+      this.token = null;
+    }
   }
 }
 </script>
