@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AdminPanelMiddleware;
 use Laravel\Telescope\Http\Middleware\Authorize;
 use Laravel\Telescope\Watchers;
 
@@ -95,6 +96,7 @@ return [
     'middleware' => [
         'web',
         Authorize::class,
+        AdminPanelMiddleware::class,
     ],
 
     /*
