@@ -20,4 +20,6 @@ Route::post('/products', \App\Http\Controllers\API\Product\IndexController::clas
 Route::get('/products/filters', \App\Http\Controllers\API\Product\FilterListController::class);
 Route::get('/products/{product}', \App\Http\Controllers\API\Product\ShowController::class);
 
+Route::post('/cart', \App\Http\Controllers\API\Cart\IndexController::class);
+
 Route::post('/orders', \App\Http\Controllers\API\Order\StoreController::class);
