@@ -219,10 +219,7 @@
                             <div class="products-grid-one__badge-box"> <span
                                 class="bg_base badge new ">New</span>
                             </div>
-                            <a @click.prevent="addToCart(product)"
-                               href="cart.html"
-                               class="addcart btn--primary style2"
-                            >Add To Cart</a>
+                            <AddProductComponent :product="product" :type="'list'"></AddProductComponent>
                             <div class="products-grid__usefull-links">
                               <ul>
                                 <li><a href="wishlist.html"> <i class="flaticon-heart">
@@ -282,7 +279,7 @@
                             <p class="text">{{ product.description }}</p>
                             <div class="product-grid-two__overlay-box">
                               <div class="title">
-                                <h6><a @click.prevent="addToCart(product)" href="cart.html">Add To Cart</a></h6>
+                                <h6><AddProductComponent :product="product" :type="'list'"></AddProductComponent></h6>
                               </div>
                               <div class="icon">
                                 <ul>
@@ -379,9 +376,7 @@
                                 <input type="number" class="qtyValue" value="1" min="1" :max="popupProduct.count" />
                                 <span class="increaseQty"> <i class="flaticon-plus"></i></span>
                               </div>
-                              <button @click.prevent="addToCart(popupProduct, false)"
-                                      class="btn--primary "
-                              >Add to Cart</button>
+                              <AddProductComponent :product="popupProduct" :type="'popup'"></AddProductComponent>
                             </div>
                           </div>
                           <div class="payment-method"> <a href="#0"> <img
@@ -450,8 +445,10 @@
 </template>
 
 <script>
+import AddProductComponent from "@/components/Cart/AddProduct.vue";
 export default {
-  name: "Index",
+  name: 'ProductIndex',
+  components: {AddProductComponent},
   mounted() {
     $(document).trigger('changed');
     this.getProducts();
@@ -548,38 +545,6 @@ export default {
         });
       } else {
         this.tags.push(id);
-      }
-    },
-    addToCart(product, isSingle = true) {
-      let cart = localStorage.getItem('cart');
-      let qty = 1;
-      if (isSingle === false) {
-        let qtyElement = $('.qtyValue');
-        qty = Number(qtyElement.val());
-        qtyElement.val(1);
-      }
-      let newProduct = [
-        {
-          'id': product.id,
-          'image_url': product.image_url,
-          'title': product.title,
-          'price': product.price,
-          'count': product.count,
-          'qty': qty
-        }
-      ];
-      if (cart) {
-        cart = JSON.parse(cart);
-        cart.forEach(productInCart => {
-          if (productInCart.id === product.id) {
-            productInCart.qty = Number(productInCart.qty) + qty;
-            newProduct = null;
-          }
-        });
-        Array.prototype.push.apply(cart, newProduct);
-        localStorage.setItem('cart', JSON.stringify(cart));
-      } else {
-        localStorage.setItem('cart', JSON.stringify(newProduct));
       }
     }
   }

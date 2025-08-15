@@ -109,10 +109,7 @@
                   <p>Order Now, Only {{ product.count }} Left !</p>
                 </div>
                 <div class="shop-details-top-cart-box-btn">
-                  <button @click.prevent="addToCart(product, false)"
-                          class="btn--primary style2 "
-                          type="submit"
-                  >Add to Cart</button>
+                  <AddProductComponent :product="product" :type="'show'"></AddProductComponent>
                 </div>
                 <ul class="shop-details-top-category-tags">
                   <li v-if="product.category.title">Category: <span>{{ product.category.title }}</span></li>
@@ -198,8 +195,10 @@
 </template>
 
 <script>
+import AddProductComponent from "@/components/Cart/AddProduct.vue";
 export default {
-  name: "Show",
+  name: 'ProductShow',
+  components: {AddProductComponent},
   mounted() {
     $(document).trigger('changed');
     this.getProduct();
@@ -220,37 +219,6 @@ export default {
       .finally(v => {
         $(document).trigger('changed');
       })
-    },
-    addToCart(product, isSingle = true) {
-      let cart = localStorage.getItem('cart');
-      let qty = 1;
-      if (isSingle === false) {
-        let qtyElement = $('.qtyValue');
-        qty = Number(qtyElement.val());
-        qtyElement.val(1);
-      }
-      let newProduct = [
-        {
-          'id': product.id,
-          'image_url': product.image_url,
-          'title': product.title,
-          'price': product.price,
-          'qty': qty
-        }
-      ];
-      if (cart) {
-        cart = JSON.parse(cart);
-        cart.forEach(productInCart => {
-          if (productInCart.id === product.id) {
-            productInCart.qty = Number(productInCart.qty) + qty;
-            newProduct = null;
-          }
-        });
-        Array.prototype.push.apply(cart, newProduct);
-        localStorage.setItem('cart', JSON.stringify(cart));
-      } else {
-        localStorage.setItem('cart', JSON.stringify(newProduct));
-      }
     }
   }
 }

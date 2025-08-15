@@ -22,7 +22,7 @@
     <!--End Breadcrumb Style2-->
     <!--Start cart area-->
     <section class="cart-area pt-120 pb-120">
-      <div class="container">
+      <div class="container" v-if="successOrder === false && cartItems">
         <div class="row wow fadeInUp animated">
           <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
             <div class="cart-table-box">
@@ -30,56 +30,41 @@
                 <table class="cart-table">
                   <thead class="cart-header">
                   <tr>
-                    <th class="">Product Name</th>
-                    <th class="price">Price</th>
-                    <th>Quantity</th>
-                    <th>Subtotal</th>
+                    <th class="">Наименование</th>
+                    <th class="price">Цена</th>
+                    <th>Количество</th>
+                    <th>Итого</th>
                     <th class="hide-me"></th>
                   </tr>
                   </thead>
                   <tbody>
-                  <tr v-for="product in products">
+                  <tr v-for="cartItem in cartItems">
                     <td>
                       <div class="thumb-box">
-                        <router-link :to="{name: 'product.show', params: {id: product.id}}" class="thumb">
-                          <img :src="product.image_url" :alt="product.title">
+                        <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="thumb">
+                          <img :src="cartItem.product.image_url" :alt="cartItem.product.title">
                         </router-link>
-                        <router-link :to="{name: 'product.show', params: {id: product.id}}" class="title">
-                          <h5>{{ product.title }}</h5>
+                        <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="title">
+                          <h5>{{ cartItem.product.title }}</h5>
                         </router-link>
                       </div>
                     </td>
-                    <td>{{ product.price ? '$ ' + product.price : '' }}</td>
+                    <td>{{ cartItem.product.price ? '$ ' + cartItem.product.price : '' }}</td>
                     <td class="qty">
                       <div class="qtySelector text-center">
-                        <span @click.prevent="minusQty(product)" class="decreaseQty"><i class="flaticon-minus"></i> </span>
-                        <input type="number" class="qtyValue" :value="product.qty" min="1" :max="product.count" />
-                        <span @click.prevent="plusQty(product)" class="increaseQty"> <i class="flaticon-plus"></i> </span>
+                        <span @click.prevent="minusProduct(cartItem.product)" class="decreaseQty"><i class="flaticon-minus"></i> </span>
+                        <input type="number" class="qtyValue" :value="cartItem.quantity" min="1" :max="cartItem.product.count" />
+                        <span @click.prevent="plusProduct(cartItem.product)" class="increaseQty"> <i class="flaticon-plus"></i> </span>
                       </div>
                     </td>
-                    <td class="sub-total">{{ product.price ? '$ ' + product.price * product.qty : '' }}</td>
+                    <td class="sub-total">{{ cartItem.product.price ? '$ ' + cartItem.product.price * cartItem.quantity : '' }}</td>
                     <td>
-                      <div @click.prevent="removeProduct(product.id)" class="remove"> <i class="flaticon-cross"></i> </div>
+                      <div @click.prevent="removeProduct(cartItem.product)" class="remove"> <i class="flaticon-cross"></i> </div>
                     </td>
                   </tr>
                   </tbody>
                 </table>
               </div>
-            </div>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-xl-12">
-            <div class="cart-button-box">
-              <div class="apply-coupon wow fadeInUp animated">
-                <div class="apply-coupon-input-box mt-30 "> <input type="text" name="coupon-code"
-                                                                   value="" placeholder="Coupon Code"> </div>
-                <div class="apply-coupon-button mt-30"> <button class="btn--primary style2"
-                                                                type="submit">Apply Coupon</button> </div>
-              </div>
-              <div class="cart-button-box-right wow fadeInUp animated"> <button class="btn--primary mt-30"
-                                                                                type="submit">Continue Shopping</button> <button class="btn--primary mt-30"
-                                                                                                                                 type="submit">Update Cart</button> </div>
             </div>
           </div>
         </div>
@@ -209,63 +194,76 @@
           </div>
         </div>
       </div>
+      <div class="container" v-else-if="successOrder">
+        <h4>Заказ успешно оформлен!</h4>
+        <h5>Перейти в <router-link :to="{name: 'product.index'}"><span class="link">каталог</span></router-link></h5>
+      </div>
+      <div class="container" v-else>
+        <h4>Корзина пуста</h4>
+      </div>
     </section>
     <!--End cart area-->
   </main>
 </template>
 
 <script>
+import Cart from "@/components/Cart/cart.js";
 export default {
-  name: "Cart",
+  name: 'CartIndex',
   mounted() {
     $(document).trigger('changed');
-    this.getCartProducts();
-    this.getTotal();
+    this.getCartItems();
   },
   data() {
     return {
-      products: [],
+      cartItems: null,
       subtotal: 0,
       delivery: 0,
       total: 0,
       contact_name: '',
       contact_email: '',
       contact_address: '',
+      successOrder: false,
     }
   },
   methods: {
-    getCartProducts() {
-      this.products = JSON.parse(localStorage.getItem('cart'));
-      console.log(this.products);
+    getCartItems() {
+      Cart.getCount() > 0 ? this.loadCartItems() : this.clearCartItems();
     },
-    minusQty(product) {
-      if (Number(product.qty) <= 1) {
-        return;
-      }
-      product.qty--;
-      this.updateCart();
-    },
-    plusQty(product) {
-      if (Number(product.qty) >= Number(product.count)) {
-        return;
-      }
-      product.qty++;
-      this.updateCart();
-    },
-    removeProduct(productId) {
-      this.products = this.products.filter(product => {
-        return product.id !== productId;
+    loadCartItems() {
+      axios.post('/api/cart', {
+        'items': Cart.getCart()
+      })
+      .then( res => {
+        console.log(res.data.data);
+        this.cartItems = res.data.data.items;
+        this.getTotal();
       });
+    },
+    clearCartItems() {
+      this.cartItems = null;
+      this.getTotal();
+    },
+    minusProduct(product) {
+      Cart.minusProduct(product);
+      this.updateCart();
+    },
+    plusProduct(product) {
+      Cart.plusProduct(product);
+      this.updateCart();
+    },
+    removeProduct(product) {
+      Cart.removeProduct(product);
       this.updateCart();
     },
     updateCart() {
-      localStorage.setItem('cart', JSON.stringify(this.products));
+      this.getCartItems();
       this.getTotal();
     },
     getSubtotal() {
       this.subtotal = 0;
-      this.products.forEach((product, index) => {
-        this.subtotal += Number(product.price) * Number(product.qty);
+      this.cartItems.forEach((cartItem) => {
+        this.subtotal += Number(cartItem.product.price) * Number(cartItem.quantity);
       });
     },
     getDelivery() {
@@ -278,7 +276,7 @@ export default {
     },
     storeOrder() {
       this.axios.post('/api/orders', {
-        'products': JSON.stringify(this.products),
+        'products': JSON.stringify(Cart.getCart()),
         'name': this.contact_name,
         'email': this.contact_email,
         'address': this.contact_address,
@@ -286,15 +284,19 @@ export default {
       })
       .then( res => {
         console.log(res);
+        Cart.clearCart();
+        this.successOrder = true;
       })
       .finally(v => {
         $(document).trigger('changed');
-      })
+      });
     }
   }
 }
 </script>
 
 <style scoped>
-
+  span.link {
+    color: var(--thm-base);
+  }
 </style>
