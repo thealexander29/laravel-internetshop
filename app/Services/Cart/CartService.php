@@ -5,7 +5,7 @@ namespace App\Services\Cart;
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Product;
 
-class Cart
+class CartService
 {
     private array $items;
 

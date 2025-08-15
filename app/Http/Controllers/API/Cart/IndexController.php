@@ -4,16 +4,16 @@ namespace App\Http\Controllers\API\Cart;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\Cart\IndexRequest;
-use App\Services\Cart\Cart;
-use Illuminate\Http\JsonResponse;
+use App\Http\Resources\Cart\CartResource;
+use App\Services\Cart\CartService;
 
 class IndexController extends Controller
 {
 
-    public function __invoke(IndexRequest $request): JsonResponse
+    public function __invoke(IndexRequest $request): CartResource
     {
         $data = $request->validated();
-        $cart = new Cart($data);
-        return response()->json($cart);
+        $cart = new CartService($data);
+        return new CartResource($cart);
     }
 }
