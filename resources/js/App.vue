@@ -10,13 +10,17 @@
                 <div class="container">
                   <div class="row">
                     <div class="menu-info d-flex justify-content-between align-items-center">
-                      <div class="menubar"> <span></span> <span></span> <span></span> </div> <a
-                        href="index.html" class="logo"> <img src="http://laravel-internetshop/assets/images/logo/logo.png"
-                                                             alt=""> </a>
+                      <router-link :to="{name: 'main.index'}">
+                        <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
+                      </router-link>
                       <div class="cart-holder">
-                        <a href="#0" class="cart cart-icon position-relative">
+                        <router-link v-if="cartCount > 0"
+                                     :to="{name: 'cart.index'}"
+                                     class="cart cart-icon position-relative"
+                        >
                           <i class="flaticon-shopping-cart"></i>
-                        </a>
+                        </router-link>
+                        <div v-else class="cart cart-icon position-relative"><i class="flaticon-shopping-cart"></i></div>
                       </div>
                     </div>
                   </div>
@@ -47,7 +51,10 @@
           <div class="d-lg-block d-none">
             <div class="row g-0 position-relative">
               <div class="col-lg-3 d-flex align-items-center justify-content-center border-rit ">
-                <div class="logo"> <a href="index.html"> <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt=""> </a>
+                <div class="logo">
+                  <router-link :to="{name: 'main.index'}">
+                    <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
+                  </router-link>
                 </div>
               </div>
               <div class="col-lg-9 g-0 p-0">
@@ -90,14 +97,15 @@
                         </nav>
                         <div class="right d-flex align-items-center justify-content-end">
                           <ul class="main-menu__widge-box d-flex align-items-center ">
-                            <li class="d-lg-block d-none"><a href="my-account.html"><i
-                                class="flaticon-user"></i> </a></li>
-                            <li class="d-lg-block d-none"><a href="wishlist.html"
-                                                             class="number"><i class="flaticon-heart"></i> <span
-                                class="count">(2)</span> </a> </li>
-                            <li class="cartm"> <a href="#0" class="number cart-icon"> <i
-                                class="flaticon-shopping-cart"></i><span
-                                class="count">(5)</span> </a> </li>
+                            <li class="cartm">
+                              <router-link v-if="cartCount > 0" :to="{name: 'cart.index'}" class="number cart-icon">
+                                <i class="flaticon-shopping-cart"></i>
+                                <span class="count">({{ cartCount }})</span>
+                              </router-link>
+                              <div v-else class="number cart-icon">
+                                <i class="flaticon-shopping-cart"></i>
+                              </div>
+                            </li>
                           </ul>
                         </div>
                       </div>
@@ -119,12 +127,16 @@
             <div class="container">
               <div class="row">
                 <div class="menu-info d-flex justify-content-between align-items-center">
-                  <div class="menubar"> <span></span> <span></span> <span></span> </div> <a
-                    href="index.html" class="logo"> <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt=""> </a>
+                  <router-link :to="{name: 'main.index'}">
+                    <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
+                  </router-link>
                   <div class="cart-holder">
-                    <a href="#0" class="cart cart-icon position-relative">
+                    <router-link v-if="cartCount > 0"
+                                 :to="{name: 'cart.index'}"
+                                 class="cart cart-icon position-relative"
+                    >
                       <i class="flaticon-shopping-cart"></i>
-                    </a>
+                    </router-link>
                   </div>
                 </div>
               </div>
@@ -132,8 +144,10 @@
           </div>
         </div>
         <div class="container position-relative d-lg-block d-none">
-          <div class="d-flex align-items-center justify-content-between"> <a href="index.html" class="logo me-2">
-            <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt=""> </a>
+          <div class="d-flex align-items-center justify-content-between">
+            <router-link :to="{name: 'main.index'}">
+              <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
+            </router-link>
             <div class="mega-menu-default mega-menu d-lg-block d-none">
               <div class="container ">
                 <div class="row">
@@ -154,139 +168,6 @@
           </div>
         </div>
       </div>
-      <div class="side-cart-closer"></div>
-      <div class="side-cart d-flex flex-column justify-content-between">
-        <div class="top">
-          <div class="content d-flex justify-content-between align-items-center">
-            <h6 class="text-uppercase">Your Cart (03)</h6> <span class="cart-close text-uppercase">X</span>
-          </div>
-          <div class="cart_items">
-            <div class="items d-flex justify-content-between align-items-center">
-              <div class="left d-flex align-items-center"> <a href="shop-details-1.html"
-                                                              class="thumb d-flex justify-content-between align-items-center"> <img
-                  src="http://laravel-internetshop/assets/images/shop/products-img1.jpg" alt=""> </a>
-                <div class="text"> <a href="shop-details-1.html">
-                  <h6>Diamond Bracelet</h6>
-                </a>
-                  <p>2 X <span>$350.00</span> </p>
-                </div>
-              </div>
-              <div class="right">
-                <div class="item-remove"> <i class="flaticon-cross"></i> </div>
-              </div>
-            </div>
-            <div class="items d-flex justify-content-between align-items-center">
-              <div class="left d-flex align-items-center"> <a href="shop-details-1.html"
-                                                              class="thumb d-flex justify-content-between align-items-center"> <img
-                  src="http://laravel-internetshop/assets/images/shop/products-img2.jpg" alt=""> </a>
-                <div class="text"> <a href="shop-details-1.html">
-                  <h6>Blacked Neckles </h6>
-                </a>
-                  <p>1 X <span>$150.00</span> </p>
-                </div>
-              </div>
-              <div class="right">
-                <div class="item-remove"> <i class="flaticon-cross"></i> </div>
-              </div>
-            </div>
-            <div class="items d-flex justify-content-between align-items-center">
-              <div class="left d-flex align-items-center"> <a href="shop-details-1.html"
-                                                              class="thumb d-flex justify-content-between align-items-center"> <img
-                  src="http://laravel-internetshop/assets/images/shop/products-img3.jpg" alt=""> </a>
-                <div class="text"> <a href="shop-details-1.html">
-                  <h6>Diamond Ring </h6>
-                </a>
-                  <p>1 X <span>$200.00</span> </p>
-                </div>
-              </div>
-              <div class="right">
-                <div class="item-remove"> <i class="flaticon-cross"></i> </div>
-              </div>
-            </div>
-            <div class="items d-flex justify-content-between align-items-center">
-              <div class="left d-flex align-items-center"> <a href="shop-details-2.html"
-                                                              class="thumb d-flex justify-content-between align-items-center"> <img
-                  src="http://laravel-internetshop/assets/images/shop/products-img4.jpg" alt=""> </a>
-                <div class="text"> <a href="shop-details-1.html">
-                  <h6>Women Earring</h6>
-                </a>
-                  <p>1 X <span>$150.00</span> </p>
-                </div>
-              </div>
-              <div class="right">
-                <div class="item-remove"> <i class="flaticon-cross"></i> </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="bottom">
-          <div class="total-ammount d-flex justify-content-between align-items-center">
-            <h6 class="text-uppercase">Total:</h6>
-            <h6 class="ammount text-uppercase">$850.00</h6>
-          </div>
-          <div class="button-box d-flex justify-content-between">
-            <router-link :to="{name: 'cart.index'}" class="btn_black">Оформить заказ</router-link>
-          </div>
-        </div>
-      </div>
-      <div class="sidebar-content-closer"></div>
-      <div class="sidebar-content">
-        <div class="sidebar-widget-container">
-          <div class="widget-heading d-flex justify-content-end align-content-center"> <span
-              class="close-side-widget">X</span> </div>
-          <div class="sidebar-textwidget">
-            <div class="sidebar-info-contents">
-              <div class="content-inner">
-                <div class="logo"> <a href="index.html"><img src="http://laravel-internetshop/assets/images/logo/logo-2.png" alt=""></a>
-                </div>
-                <div class="content-box">
-                  <h4>About Us</h4>
-                  <div class="inner-text">
-                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem
-                      Ipsum has been the industry's standard dummy text ever since the 1500s, </p>
-                  </div>
-                </div>
-                <div class="form_inner">
-                  <h4>Support</h4>
-                  <form action="index.html" method="post">
-                    <div class="form-group mt-4"> <input type="text" name="name" placeholder="Name"
-                                                         required=""> </div>
-                    <div class="form-group mt-4"> <input type="email" name="email" placeholder="Email"
-                                                         required=""> </div>
-                    <div class="form-group mt-4"> <textarea name="message"
-                                                            placeholder="Message..."></textarea> </div>
-                    <div class="form-group message-btn mt-4"> <button type="submit"
-                                                                      class="btn--secondary"> <span class="txt">Submit Now</span> </button> </div>
-                  </form>
-                </div>
-                <div class="sidebar-contact-info">
-                  <h4>Contact Info</h4>
-                  <ul>
-                    <li> <span class="flaticon-pin-1"></span> New York, United States </li>
-                    <li> <span class="flaticon-telephone"></span> <a href="tel:+44203700001">+44 123 456
-                      789</a> </li>
-                    <li> <span class="flaticon-mail"></span> <a
-                        href="mailto:info@example.com">info@example.com</a> </li>
-                  </ul>
-                </div>
-                <div class="thm-medio-boxx1">
-                  <ul class="social-box">
-                    <li class="facebook"> <a href="https://www.facebook.com/" target="_blank"><i
-                        class="flaticon-facebook-app-symbol"></i></a> </li>
-                    <li class="twitter"> <a href="https://twitter.com/" target="_blank"><i
-                        class="flaticon-twitter"></i></a> </li>
-                    <li class="instagram"> <a href="https://www.instagram.com/" target="_blank"><i
-                        class="flaticon-instagram"></i></a> </li>
-                    <li class="youtube"> <a href="https://www.youtube.com/" target="_blank"><i
-                        class="flaticon-youtube"></i></a> </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
     </header>
 
     <router-view :key="$route.fullPath"></router-view>
@@ -384,7 +265,7 @@
         <div class="container">
           <div class="footer_bottom_content">
             <div class="copyright wow fadeInUp animated">
-              <p>© 2022 <a href="index.html">Karte.</a> All Rights Reserved.</p>
+              <p>© 2025 <router-link :to="{name: 'main.index'}">Магазинчик</router-link> All Rights Reserved.</p>
             </div>
             <div class="footer-payment wow fadeInUp animated">
               <a href="#0"> <img src="http://laravel-internetshop/assets/images/home-four/method-1.jpg" alt="payment"> </a>
@@ -398,19 +279,23 @@
     </footer>
 </template>
 <script>
+import Cart from '@/components/Cart/cart.js';
 export default {
   name: 'App',
   data() {
     return {
       token: null,
+      cartCount: 0,
     }
   },
   mounted() {
     this.getToken();
+    this.getCartCount();
     $(document).trigger('changed');
   },
   updated() {
     this.getToken();
+    this.getCartCount();
   },
   methods: {
     getToken() {
@@ -426,6 +311,9 @@ export default {
         localStorage.removeItem('access_token');
       }
       this.token = null;
+    },
+    getCartCount() {
+      this.cartCount = Cart.getCount();
     }
   }
 }
