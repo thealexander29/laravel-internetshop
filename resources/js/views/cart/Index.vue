@@ -262,9 +262,11 @@ export default {
     },
     getSubtotal() {
       this.subtotal = 0;
-      this.cartItems.forEach((cartItem) => {
-        this.subtotal += Number(cartItem.product.price) * Number(cartItem.quantity);
-      });
+      if (this.cartItems) {
+        this.cartItems.forEach((cartItem) => {
+          this.subtotal += Number(cartItem.product.price) * Number(cartItem.quantity);
+        });
+      }
     },
     getDelivery() {
       this.delivery = this.subtotal > 5000 ? this.subtotal / 10 : 0;

@@ -14,15 +14,7 @@
                       <router-link :to="{name: 'main.index'}">
                         <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
                       </router-link>
-                      <div class="cart-holder">
-                        <router-link v-if="cartCount > 0"
-                                     :to="{name: 'cart.index'}"
-                                     class="cart cart-icon position-relative"
-                        >
-                          <i class="flaticon-shopping-cart"></i>
-                        </router-link>
-                        <div v-else class="cart cart-icon position-relative"><i class="flaticon-shopping-cart"></i></div>
-                      </div>
+                      <CartButtonComponent :type="'mobile'"></CartButtonComponent>
                     </div>
                   </div>
                 </div>
@@ -99,13 +91,7 @@
                         <div class="right d-flex align-items-center justify-content-end">
                           <ul class="main-menu__widge-box d-flex align-items-center ">
                             <li class="cartm">
-                              <router-link v-if="cartCount > 0" :to="{name: 'cart.index'}" class="number cart-icon">
-                                <i class="flaticon-shopping-cart"></i>
-                                <span class="count">({{ cartCount }})</span>
-                              </router-link>
-                              <div v-else class="number cart-icon">
-                                <i class="flaticon-shopping-cart"></i>
-                              </div>
+                              <CartButtonComponent :type="'desktop'"></CartButtonComponent>
                             </li>
                           </ul>
                         </div>
@@ -118,10 +104,6 @@
           </div>
         </div>
       </div>
-
-
-
-
       <div class="sticy-header">
         <div class="mobile-menu d-lg-none d-block">
           <div class="mobile-menu__menu-top border-bottom-0">
@@ -132,14 +114,7 @@
                   <router-link :to="{name: 'main.index'}">
                     <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
                   </router-link>
-                  <div class="cart-holder">
-                    <router-link v-if="cartCount > 0"
-                                 :to="{name: 'cart.index'}"
-                                 class="cart cart-icon position-relative"
-                    >
-                      <i class="flaticon-shopping-cart"></i>
-                    </router-link>
-                  </div>
+                  <CartButtonComponent :type="'mobile'"></CartButtonComponent>
                 </div>
               </div>
             </div>
@@ -281,23 +256,21 @@
     </footer>
 </template>
 <script>
-import Cart from '@/components/Cart/cart.js';
+import CartButtonComponent from "@/components/Cart/CartButton.vue";
 export default {
   name: 'App',
+  components: {CartButtonComponent},
   data() {
     return {
       token: null,
-      cartCount: 0,
     }
   },
   mounted() {
     this.getToken();
-    this.getCartCount();
     $(document).trigger('changed');
   },
   updated() {
     this.getToken();
-    this.getCartCount();
   },
   methods: {
     getToken() {
@@ -313,9 +286,6 @@ export default {
         localStorage.removeItem('access_token');
       }
       this.token = null;
-    },
-    getCartCount() {
-      this.cartCount = Cart.getCount();
     }
   }
 }
