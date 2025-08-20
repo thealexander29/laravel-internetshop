@@ -11,10 +11,10 @@ class CartService
 
     public function __construct(array $data)
     {
-        if (empty($data['items'])) {
+        if (empty($data)) {
             return;
         }
-        $this->init($data['items']);
+        $this->init($data);
     }
 
     public function init(array $items): void

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;
 
 class Order extends Model
@@ -18,6 +19,16 @@ class Order extends Model
 
     public function getOrderProducts(): Collection
     {
-        return Collection::make(json_decode(json_decode($this->products)));
+        return OrderProduct::where('order_id', $this->id)->get();
+    }
+
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'order_products', 'order_id', 'product_id');
+    }
+
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(OrderContact::class);
     }
 }

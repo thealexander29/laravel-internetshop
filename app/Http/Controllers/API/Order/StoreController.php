@@ -6,7 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\API\Order\StoreRequest;
 use App\Http\Resources\Order\OrderResource;
 use App\Models\Order;
+use App\Models\OrderContact;
+use App\Models\OrderProduct;
 use App\Models\User;
+use App\Services\Cart\CartService;
 use Illuminate\Support\Facades\Hash;
 
 class StoreController extends Controller
@@ -14,18 +17,32 @@ class StoreController extends Controller
     public function __invoke(StoreRequest $request): OrderResource
     {
         $data = $request->validated();
-        $password = Hash::make('password');
-        $user = User::firstOrCreate([
-            'email' => $data['email'],
-        ], [
-            'name'     => $data['name'],
-            'address'  => $data['address'],
-            'password' => $password,
-        ]);
         $order = Order::create([
-            'products'    => json_encode($data['products']),
-            'user_id'     => $user->id,
+            'user_id'     => auth()->user()->id,
             'total_price' => $data['total_price'],
+        ]);
+        $orderProducts = [];
+        $products = json_decode($data['products'] ?? [], true);
+        $cart = new CartService($products);
+        foreach ($cart->getItems() as $item) {
+            $product = $item['product'];
+            $orderProduct = OrderProduct::create([
+                'order_id'    => $order->id,
+                'product_id'  => $product['id'],
+                'title'       => $product['title'],
+                'price'       => $product['price'],
+                'quantity'    => $item['quantity'],
+                'price_total' => $product['price'] * $item['quantity'],
+            ]);
+            $orderProducts[$orderProduct->id] = $orderProduct;
+        }
+        $orderContact = OrderContact::create([
+            'order_id'   => $order->id,
+            'name'       => $data['name'],
+            'surname'    => $data['surname'] ?? '',
+            'patronymic' => $data['patronymic'] ?? '',
+            'email'      => $data['email'],
+            'address'    => $data['address'],
         ]);
         return new OrderResource($order);
     }

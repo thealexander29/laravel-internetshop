@@ -14,6 +14,7 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/personal', \App\Http\Controllers\API\User\ShowController::class);
     Route::patch('/personal', \App\Http\Controllers\API\User\UpdateController::class);
     Route::get('/orders', \App\Http\Controllers\API\Order\IndexController::class);
+    Route::post('/orders', \App\Http\Controllers\API\Order\StoreController::class);
 });
 
 Route::post('/products', \App\Http\Controllers\API\Product\IndexController::class);
@@ -21,5 +22,3 @@ Route::get('/products/filters', \App\Http\Controllers\API\Product\FilterListCont
 Route::get('/products/{product}', \App\Http\Controllers\API\Product\ShowController::class);
 
 Route::post('/cart', \App\Http\Controllers\API\Cart\IndexController::class);
-
-Route::post('/orders', \App\Http\Controllers\API\Order\StoreController::class);
