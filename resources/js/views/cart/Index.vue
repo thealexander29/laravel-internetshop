@@ -207,7 +207,7 @@
 </template>
 
 <script>
-import Cart from "@/components/Cart/cart.js";
+import Cart from "@/cart.js";
 export default {
   name: 'CartIndex',
   mounted() {
