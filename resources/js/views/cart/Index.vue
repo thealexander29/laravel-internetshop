@@ -153,15 +153,40 @@
                 </li>
               </ul>
             </div>
-            <div class="cart-check-out mt-30">
+            <div class="cart-check-out cart-contact mt-30">
               <h3>Контактные данные</h3>
               <ul class="cart-check-out-list">
                 <li>
                   <div class="left">
-                    <p>ФИО:</p>
+                    <p>Имя:</p>
                   </div>
                   <div class="right">
                     <input type="text" v-model="contact_name">
+                    <span v-if="errors.name" class="invalid-feedback" role="alert" style="display: block;">
+                      <strong v-for="error in errors.name">{{ error }}</strong>
+                    </span>
+                  </div>
+                </li>
+                <li>
+                  <div class="left">
+                    <p>Фамилия:</p>
+                  </div>
+                  <div class="right">
+                    <input type="text" v-model="contact_surname">
+                    <span v-if="errors.surname" class="invalid-feedback" role="alert" style="display: block;">
+                      <strong v-for="error in errors.surname">{{ error }}</strong>
+                    </span>
+                  </div>
+                </li>
+                <li>
+                  <div class="left">
+                    <p>Отчество:</p>
+                  </div>
+                  <div class="right">
+                    <input type="text" v-model="contact_patronymic">
+                    <span v-if="errors.patronymic" class="invalid-feedback" role="alert" style="display: block;">
+                      <strong v-for="error in errors.patronymic">{{ error }}</strong>
+                    </span>
                   </div>
                 </li>
                 <li>
@@ -169,7 +194,10 @@
                     <p>Email:</p>
                   </div>
                   <div class="right">
-                    <input type="text" v-model="contact_email">
+                    <input type="email" v-model="contact_email">
+                    <span v-if="errors.email" class="invalid-feedback" role="alert" style="display: block;">
+                      <strong v-for="error in errors.email">{{ error }}</strong>
+                    </span>
                   </div>
                 </li>
                 <li>
@@ -178,6 +206,9 @@
                   </div>
                   <div class="right">
                     <input type="text" v-model="contact_address">
+                    <span v-if="errors.address" class="invalid-feedback" role="alert" style="display: block;">
+                      <strong v-for="error in errors.address">{{ error }}</strong>
+                    </span>
                   </div>
                 </li>
                 <li>
@@ -213,6 +244,7 @@ export default {
   mounted() {
     $(document).trigger('changed');
     this.getCartItems();
+    this.getUser();
   },
   data() {
     return {
@@ -220,9 +252,12 @@ export default {
       subtotal: 0,
       delivery: 0,
       total: 0,
-      contact_name: '',
-      contact_email: '',
-      contact_address: '',
+      contact_name: null,
+      contact_surname: null,
+      contact_patronymic: null,
+      contact_email: null,
+      contact_address: null,
+      errors: {},
       successOrder: false,
     }
   },
@@ -276,10 +311,28 @@ export default {
       this.getDelivery();
       this.total = this.subtotal + this.delivery;
     },
+    getUser() {
+      axios.get('/api/personal')
+      .then( res => {
+        console.log(res);
+        if (res.data.data === undefined) {
+          return;
+        }
+        const user = res.data.data;
+        this.contact_name = user.name;
+        this.contact_surname = user.surname;
+        this.contact_patronymic = user.patronymic;
+        this.contact_email = user.email;
+        this.contact_address = user.address;
+      });
+    },
     storeOrder() {
-      this.axios.post('/api/orders', {
+      this.errors = {};
+      axios.post('/api/orders', {
         'products': JSON.stringify(Cart.getCart()),
         'name': this.contact_name,
+        'surname': this.contact_surname,
+        'patronymic': this.contact_patronymic,
         'email': this.contact_email,
         'address': this.contact_address,
         'total_price': this.total
@@ -288,6 +341,10 @@ export default {
         console.log(res);
         Cart.clearCart();
         this.successOrder = true;
+      })
+      .catch(err => {
+        console.log(err.response);
+        this.errors = err.response.data.errors;
       })
       .finally(v => {
         $(document).trigger('changed');
@@ -300,5 +357,11 @@ export default {
 <style scoped>
   span.link {
     color: var(--thm-base);
+  }
+  .cart-contact .left {
+    width: 20%;
+  }
+  .cart-contact .right {
+    width: 80%;
   }
 </style>

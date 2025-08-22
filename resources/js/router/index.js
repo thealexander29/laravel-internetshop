@@ -43,7 +43,8 @@ const router = createRouter({
 });
 
 const authRoutes = [
-    'personal.index'
+    'personal.index',
+    'cart.index'
 ];
 const noAuthRoutes = [
     'auth.login',
