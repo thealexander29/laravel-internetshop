@@ -136,9 +136,15 @@
           $(document).trigger('changed');
         });
       },
+      setGender() {
+        const gender = $('.gender-select .option.selected').attr('data-value');
+        if (gender) {
+          this.gender = gender;
+        }
+      },
       updateUser() {
         this.success = {};
-        this.gender = $('.gender-select .option.selected').attr('data-value');
+        this.setGender();
         axios.patch('/api/personal', {
           'name': this.name,
           'surname': this.surname,
@@ -150,7 +156,6 @@
         })
         .then( res => {
           console.log(res);
-          this.$parent.user = res.data.data;
           this.errors = {};
           this.success.user = 'Данные пользователя успешно изменены';
         })
