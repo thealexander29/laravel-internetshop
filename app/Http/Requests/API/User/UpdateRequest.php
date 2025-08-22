@@ -24,18 +24,16 @@ class UpdateRequest extends FormRequest
     {
         return [
             'name'         => 'required|string',
+            'surname'      => 'nullable|string',
+            'patronymic'   => 'nullable|string',
             'email'        => [
                 'required',
                 'email',
                 Rule::unique('users')->ignore(auth()->user()->id),
             ],
-            'password'     => 'nullable|string|confirmed',
-            'old_password' => 'nullable|string',
-            'surname'      => 'nullable|string',
-            'patronymic'   => 'nullable|string',
             'age'          => 'nullable|integer',
-            'address'      => 'nullable|string',
             'gender'       => 'nullable|integer',
+            'address'      => 'nullable|string',
         ];
     }
 }

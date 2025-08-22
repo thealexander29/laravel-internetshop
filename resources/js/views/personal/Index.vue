@@ -72,7 +72,7 @@
                    aria-labelledby="v-pills-dashboard-tab"
               >
                 <div class="tabs-content__single">
-                  <UserShowComponent :user="user"></UserShowComponent>
+                  <UserShowComponent></UserShowComponent>
                 </div>
               </div>
               <div class="tab-pane fade"
@@ -81,7 +81,7 @@
                    aria-labelledby="v-pills-orders-tab"
               >
                 <div class="tabs-content__single">
-                  <OrderIndexComponent :user="user"></OrderIndexComponent>
+                  <OrderIndexComponent></OrderIndexComponent>
                 </div>
               </div>
               <div class="tab-pane fade"
@@ -90,7 +90,7 @@
                    aria-labelledby="v-pills-account-tab"
               >
                 <div class="tabs-content__single">
-                  <UserEditComponent :user="user"></UserEditComponent>
+                  <UserEditComponent></UserEditComponent>
                 </div>
               </div>
             </div>
@@ -111,26 +111,8 @@ import LogoutComponent from "@/components/Logout.vue";
 export default {
   name: 'PersonalView',
   components: {UserShowComponent, OrderIndexComponent, UserEditComponent, LogoutComponent},
-  data() {
-    return {
-      user: null,
-    }
-  },
   mounted() {
-    this.getUser();
     $(document).trigger('changed');
-  },
-  methods: {
-    getUser() {
-      return axios.get('/api/personal')
-      .then( res => {
-        console.log(res);
-        this.user = res.data.data;
-      })
-      .catch(err => {
-        console.log(err.response);
-      });
-    }
   }
 }
 </script>

@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -37,6 +38,18 @@ class User extends Authenticatable
             self::GENDER_MALE   => 'Мужской',
             self::GENDER_FEMALE => 'Женский',
         ];
+    }
+
+    static function getGendersCollection(): Collection
+    {
+        $genders = [];
+        foreach (self::getGenders() as $genderId => $genderTitle) {
+            $genders[] = (object)[
+                'id'    => $genderId,
+                'title' => $genderTitle,
+            ];
+        }
+        return collect($genders);
     }
 
     public function getGenderTitleAttribute(): string

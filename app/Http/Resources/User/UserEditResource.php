@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Resources\User;
+
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class UserEditResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id'         => $this->id,
+            'name'       => $this->name,
+            'surname'    => $this->surname,
+            'patronymic' => $this->patronymic,
+            'email'      => $this->email,
+            'age'        => $this->age,
+            'gender'     => $this->gender,
+            'address'    => $this->address,
+            'genders'    => UserGenderResource::collection(User::getGendersCollection()),
+        ];
+    }
+}

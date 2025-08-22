@@ -12,7 +12,9 @@ Route::group(['namespace' => 'App\Http\Controllers\API'], function () {
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/personal', \App\Http\Controllers\API\User\ShowController::class);
+    Route::get('/personal/edit', \App\Http\Controllers\API\User\EditController::class);
     Route::patch('/personal', \App\Http\Controllers\API\User\UpdateController::class);
+    Route::patch('/personal/password', \App\Http\Controllers\API\User\UpdatePasswordController::class);
     Route::get('/orders', \App\Http\Controllers\API\Order\IndexController::class);
     Route::post('/orders', \App\Http\Controllers\API\Order\StoreController::class);
 });
