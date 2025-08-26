@@ -54,6 +54,15 @@ Route::group([
         Route::get('/{order}', \App\Http\Controllers\Order\ShowController::class)->name('order.show');
         Route::patch('/{order}', \App\Http\Controllers\Order\UpdateController::class)->name('order.update');
     });
+    Route::group(['prefix' => 'payments'], function () {
+        Route::get('/', \App\Http\Controllers\Payment\IndexController::class)->name('payment.index');
+        Route::get('/create', \App\Http\Controllers\Payment\CreateController::class)->name('payment.create');
+        Route::post('/', \App\Http\Controllers\Payment\StoreController::class)->name('payment.store');
+        Route::get('/{payment}/edit', \App\Http\Controllers\Payment\EditController::class)->name('payment.edit');
+        Route::get('/{payment}', \App\Http\Controllers\Payment\ShowController::class)->name('payment.show');
+        Route::patch('/{payment}', \App\Http\Controllers\Payment\UpdateController::class)->name('payment.update');
+        Route::delete('/{payment}', \App\Http\Controllers\Payment\DeleteController::class)->name('payment.delete');
+    });
     Route::group(['prefix' => 'products'], function () {
         Route::get('/', \App\Http\Controllers\Product\IndexController::class)->name('product.index');
         Route::get('/create', \App\Http\Controllers\Product\CreateController::class)->name('product.create');
@@ -62,6 +71,15 @@ Route::group([
         Route::get('/{product}', \App\Http\Controllers\Product\ShowController::class)->name('product.show');
         Route::patch('/{product}', \App\Http\Controllers\Product\UpdateController::class)->name('product.update');
         Route::delete('/{product}', \App\Http\Controllers\Product\DeleteController::class)->name('product.delete');
+    });
+    Route::group(['prefix' => 'shippings'], function () {
+        Route::get('/', \App\Http\Controllers\Shipping\IndexController::class)->name('shipping.index');
+        Route::get('/create', \App\Http\Controllers\Shipping\CreateController::class)->name('shipping.create');
+        Route::post('/', \App\Http\Controllers\Shipping\StoreController::class)->name('shipping.store');
+        Route::get('/{shipping}/edit', \App\Http\Controllers\Shipping\EditController::class)->name('shipping.edit');
+        Route::get('/{shipping}', \App\Http\Controllers\Shipping\ShowController::class)->name('shipping.show');
+        Route::patch('/{shipping}', \App\Http\Controllers\Shipping\UpdateController::class)->name('shipping.update');
+        Route::delete('/{shipping}', \App\Http\Controllers\Shipping\DeleteController::class)->name('shipping.delete');
     });
     Route::group(['prefix' => 'tags'], function () {
         Route::get('/', \App\Http\Controllers\Tag\IndexController::class)->name('tag.index');

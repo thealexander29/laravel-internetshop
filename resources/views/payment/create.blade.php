@@ -1,0 +1,24 @@
+@extends('layouts.main')
+
+@section('title')
+    Добавить оплату
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('create_payment') }}
+@endsection
+
+@section('content')
+    <form action="{{ route('payment.store') }}" method="post">
+        @csrf
+        <div class="mb-3">
+            <input type="text" name="title" class="form-control" placeholder="Наименование">
+        </div>
+        <div class="mb-3">
+            <input type="text" name="code" class="form-control" placeholder="Код">
+        </div>
+        <div class="mb-3">
+            <input type="submit" class="btn btn-primary" value="Добавить">
+        </div>
+    </form>
+@endsection

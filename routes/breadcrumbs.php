@@ -6,7 +6,9 @@ use App\Models\Category;
 use App\Models\Color;
 use App\Models\Group;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Shipping;
 use App\Models\Tag;
 use App\Models\User;
 use Diglactic\Breadcrumbs\Breadcrumbs;
@@ -99,6 +101,27 @@ Breadcrumbs::for('edit_order', function (BreadcrumbTrail $trail, Order $order) {
     $trail->push('Редактировать', route('order.edit', $order));
 });
 
+// Main > Payments
+Breadcrumbs::for('payments', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Оплаты', route('payment.index'));
+});
+// Main > Payments > Create
+Breadcrumbs::for('create_payment', function (BreadcrumbTrail $trail) {
+    $trail->parent('payments');
+    $trail->push('Добавить', route('payment.create'));
+});
+// Main > Payments > [Payment]
+Breadcrumbs::for('payment', function (BreadcrumbTrail $trail, Payment $payment) {
+    $trail->parent('payments');
+    $trail->push($payment->title, route('payment.show', $payment));
+});
+// Main > Payments > [Payment] > Edit
+Breadcrumbs::for('edit_payment', function (BreadcrumbTrail $trail, Payment $payment) {
+    $trail->parent('payment', $payment);
+    $trail->push('Редактировать', route('payment.edit', $payment));
+});
+
 // Main > Products
 Breadcrumbs::for('products', function (BreadcrumbTrail $trail) {
     $trail->parent('main');
@@ -118,6 +141,27 @@ Breadcrumbs::for('product', function (BreadcrumbTrail $trail, Product $product) 
 Breadcrumbs::for('edit_product', function (BreadcrumbTrail $trail, Product $product) {
     $trail->parent('product', $product);
     $trail->push('Редактировать', route('product.edit', $product));
+});
+
+// Main > Shippings
+Breadcrumbs::for('shippings', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Доставки', route('shipping.index'));
+});
+// Main > Shippings > Create
+Breadcrumbs::for('create_shipping', function (BreadcrumbTrail $trail) {
+    $trail->parent('shippings');
+    $trail->push('Добавить', route('shipping.create'));
+});
+// Main > Shippings > [Shipping]
+Breadcrumbs::for('shipping', function (BreadcrumbTrail $trail, Shipping $shipping) {
+    $trail->parent('shippings');
+    $trail->push($shipping->title, route('shipping.show', $shipping));
+});
+// Main > Shippings > [Shipping] > Edit
+Breadcrumbs::for('edit_shipping', function (BreadcrumbTrail $trail, Shipping $shipping) {
+    $trail->parent('shipping', $shipping);
+    $trail->push('Редактировать', route('shipping.edit', $shipping));
 });
 
 // Main > Tags

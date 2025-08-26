@@ -149,6 +149,18 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('shipping.index') }}" class="nav-link">
+                            <i class="nav-icon bi bi-clipboard-fill"></i>
+                            <p>Доставки</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('payment.index') }}" class="nav-link">
+                            <i class="nav-icon bi bi-clipboard-fill"></i>
+                            <p>Оплаты</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('product.index') }}" class="nav-link">
                             <i class="nav-icon bi bi-box-seam-fill"></i>
                             <p>Продукты</p>
