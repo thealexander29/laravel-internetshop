@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Payment;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {
@@ -22,7 +23,11 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code'  => 'required|string',
+            'code'  => [
+                'required',
+                'string',
+                Rule::unique('payments')->ignore($this->payment_id),
+            ],
             'title' => 'required|string',
         ];
     }

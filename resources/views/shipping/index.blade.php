@@ -20,16 +20,16 @@
                     <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Код</th>
                         <th>Наименование</th>
+                        <th>Код</th>
                     </tr>
                     </thead>
                     <tbody>
                         @foreach($shippings as $shipping)
                             <tr>
                                 <td>{{ $shipping->id }}</td>
-                                <td><a href="{{ route('shipping.show', $shipping->id) }}">{{ $shipping->code }}</a></td>
                                 <td><a href="{{ route('shipping.show', $shipping->id) }}">{{ $shipping->title }}</a></td>
+                                <td>{{ $shipping->code }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -22,7 +22,7 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code'  => 'required|string',
+            'code'  => 'required|string|unique:shippings,code',
             'title' => 'required|string',
         ];
     }

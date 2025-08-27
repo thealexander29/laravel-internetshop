@@ -23,6 +23,8 @@ class StoreRequest extends FormRequest
     {
         return [
             'products'    => 'required|string',
+            'shipping_id' => 'required|integer',
+            'payment_id'  => 'required|integer',
             'name'        => 'required|string',
             'surname'     => 'nullable|string',
             'patronymic'  => 'nullable|string',

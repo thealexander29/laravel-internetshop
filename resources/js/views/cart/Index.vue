@@ -72,87 +72,79 @@
           <div class="col-xl-6 col-lg-7 wow fadeInUp animated">
             <div class="cart-total-box">
               <div class="inner-title">
-                <h3>Cart Totals</h3>
+                <h3>Оформление заказа</h3>
               </div>
             </div>
           </div>
         </div>
         <div class="row mt--30">
           <div class="col-xl-6 col-lg-7 wow fadeInUp animated">
-            <div class="cart-total-box mt-30">
+            <div class="cart-check-out cart-total-box mt-30">
               <div class="table-outer">
                 <table class="cart-table2">
-                  <thead class="cart-header clearfix">
                   <tr>
-                    <th colspan="1" class="shipping-title">Shipping</th>
-                    <th class="price">{{ delivery ? '$ ' + delivery + '.00' : '$0.00' }}</th>
+                    <th class="shipping-title" colspan="2"><h3>Доставка</h3></th>
                   </tr>
-                  </thead>
-                  <tbody>
                   <tr>
-                    <td class="shipping"> Shipping </td>
+                    <td>Способ доставки</td>
                     <td class="selact-box1">
                       <ul class="shop-select-option-box-1">
-                        <li>
-                          <input type="checkbox" name="free_shipping" id="option_1" checked="">
-                          <label for="option_1"><span></span>Free Shipping</label>
-                        </li>
-                        <li>
-                          <input type="checkbox" name="flat_rate" id="option_2">
-                          <label for="option_2"><span></span>Flat Rate</label>
-                        </li>
-                        <li>
-                          <input type="checkbox" name="local_pickup" id="option_3">
-                          <label for="option_3"><span></span>Local Pickup</label>
+                        <li v-for="shippingMethod in shippings">
+                          <input class="form-check-input"
+                                 type="radio"
+                                 v-model="shipping"
+                                 :value="shippingMethod.id"
+                                 :id="`shipping_${shippingMethod.id}`"
+                          >
+                          <label class="form-check-label" :for="`shipping_${shippingMethod.id}`">
+                            {{ shippingMethod.title }}
+                          </label>
                         </li>
                       </ul>
-                      <div class="inner-text">
-                        <p>Shipping options will be updated during checkout</p>
-                      </div>
-                      <h4>Calculate Shipping</h4>
+                      <span v-if="errors.shipping_id" class="invalid-feedback" role="alert" style="display: block;">
+                        <strong v-for="error in errors.shipping_id">{{ error }}</strong>
+                      </span>
                     </td>
                   </tr>
                   <tr>
-                    <td>
-                      <h4 class="total">Total</h4>
-                    </td>
-                    <td class="subtotal">{{ delivery ? '$ ' + delivery + '.00' : '$0.00' }}</td>
+                    <td class="shipping-cost">Стоимость доставки</td>
+                    <td class="shipping-cost">{{ delivery ? '$ ' + delivery + '.00' : '$0.00' }}</td>
                   </tr>
-                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="cart-check-out cart-total-box mt-30">
+              <div class="table-outer">
+                <table class="cart-table2">
+                  <tr>
+                    <th class="payment-title" colspan="2"><h3>Оплата</h3></th>
+                  </tr>
+                  <tr>
+                    <td>Метод оплаты</td>
+                    <td class="selact-box1">
+                      <ul class="shop-select-option-box-1">
+                        <li v-for="paymentMethod in payments">
+                          <input class="form-check-input"
+                                 type="radio"
+                                 v-model="payment"
+                                 :value="paymentMethod.id"
+                                 :id="`payment_${paymentMethod.id}`"
+                          >
+                          <label class="form-check-label" :for="`payment_${paymentMethod.id}`">
+                            {{ paymentMethod.title }}
+                          </label>
+                        </li>
+                      </ul>
+                      <span v-if="errors.payment_id" class="invalid-feedback" role="alert" style="display: block;">
+                        <strong v-for="error in errors.payment_id">{{ error }}</strong>
+                      </span>
+                    </td>
+                  </tr>
                 </table>
               </div>
             </div>
           </div>
           <div class="col-xl-6 col-lg-5 wow fadeInUp animated">
-            <div class="cart-check-out mt-30">
-              <h3>Check Out</h3>
-              <ul class="cart-check-out-list">
-                <li>
-                  <div class="left">
-                    <p>Subtotal</p>
-                  </div>
-                  <div class="right">
-                    <p>{{ subtotal ? '$ ' + subtotal + '.00' : '$0.00' }}</p>
-                  </div>
-                </li>
-                <li>
-                  <div class="left">
-                    <p>Shipping</p>
-                  </div>
-                  <div class="right">
-                    <p>{{ delivery ? '$ ' + delivery + '.00' : '$0.00' }}</p>
-                  </div>
-                </li>
-                <li>
-                  <div class="left">
-                    <p>Total Price:</p>
-                  </div>
-                  <div class="right">
-                    <p>{{ total ? '$ ' + total + '.00' : '$0.00' }}</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
             <div class="cart-check-out cart-contact mt-30">
               <h3>Контактные данные</h3>
               <ul class="cart-check-out-list">
@@ -213,6 +205,39 @@
                 </li>
                 <li>
                   <div class="left"></div>
+                  <div class="right"></div>
+                </li>
+              </ul>
+            </div>
+            <div class="cart-check-out mt-30">
+              <h3>Итого</h3>
+              <ul class="cart-check-out-list">
+                <li>
+                  <div class="left">
+                    <p>Стоимость заказа</p>
+                  </div>
+                  <div class="right">
+                    <p>{{ subtotal ? '$ ' + subtotal + '.00' : '$0.00' }}</p>
+                  </div>
+                </li>
+                <li>
+                  <div class="left">
+                    <p>Доставка</p>
+                  </div>
+                  <div class="right">
+                    <p>{{ delivery ? '$ ' + delivery + '.00' : '$0.00' }}</p>
+                  </div>
+                </li>
+                <li>
+                  <div class="left">
+                    <p>Итого за заказ</p>
+                  </div>
+                  <div class="right">
+                    <p>{{ total ? '$ ' + total + '.00' : '$0.00' }}</p>
+                  </div>
+                </li>
+                <li>
+                  <div class="left"></div>
                   <div class="right">
                     <button type="submit"
                             class="btn--primary style2"
@@ -230,7 +255,7 @@
         <h5>Перейти в <router-link :to="{name: 'product.index'}"><span class="link">каталог</span></router-link></h5>
       </div>
       <div class="container" v-else>
-        <h4>Корзина пуста</h4>
+        <h4 v-if="cartItems !== null">Корзина пуста</h4>
       </div>
     </section>
     <!--End cart area-->
@@ -244,6 +269,8 @@ export default {
   mounted() {
     $(document).trigger('changed');
     this.getCartItems();
+    this.getShippings();
+    this.getPayments();
     this.getUser();
   },
   data() {
@@ -252,6 +279,10 @@ export default {
       subtotal: 0,
       delivery: 0,
       total: 0,
+      shippings: null,
+      payments: null,
+      shipping: null,
+      payment: null,
       contact_name: null,
       contact_surname: null,
       contact_patronymic: null,
@@ -271,12 +302,12 @@ export default {
       })
       .then( res => {
         console.log(res.data.data);
-        this.cartItems = res.data.data.items;
+        this.cartItems = res.data.data.items ?? [];
         this.getTotal();
       });
     },
     clearCartItems() {
-      this.cartItems = null;
+      this.cartItems = [];
       this.getTotal();
     },
     minusProduct(product) {
@@ -294,6 +325,20 @@ export default {
     updateCart() {
       this.getCartItems();
       this.getTotal();
+    },
+    getShippings() {
+      axios.get('/api/shippings')
+      .then( res => {
+        console.log(res);
+        this.shippings = res.data.data ?? [];
+      });
+    },
+    getPayments() {
+      axios.get('/api/payments')
+      .then( res => {
+        console.log(res);
+        this.payments = res.data.data ?? [];
+      });
     },
     getSubtotal() {
       this.subtotal = 0;
@@ -330,6 +375,8 @@ export default {
       this.errors = {};
       axios.post('/api/orders', {
         'products': JSON.stringify(Cart.getCart()),
+        'shipping_id': this.shipping,
+        'payment_id': this.payment,
         'name': this.contact_name,
         'surname': this.contact_surname,
         'patronymic': this.contact_patronymic,
@@ -355,6 +402,16 @@ export default {
 </script>
 
 <style scoped>
+  input {
+    padding: 5px;
+  }
+  .shipping-title, .payment-title {
+    padding-bottom: 17px;
+  }
+  .shipping-cost {
+    padding-top: 20px;
+    font-weight: bold;
+  }
   span.link {
     color: var(--thm-base);
   }

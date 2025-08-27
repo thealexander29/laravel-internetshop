@@ -32,12 +32,12 @@
                             <td>{{ $payment->id }}</td>
                         </tr>
                         <tr>
-                            <td>Код</td>
-                            <td>{{ $payment->code }}</td>
-                        </tr>
-                        <tr>
                             <td>Наименование</td>
                             <td>{{ $payment->title }}</td>
+                        </tr>
+                        <tr>
+                            <td>Код</td>
+                            <td>{{ $payment->code }}</td>
                         </tr>
                     </tbody>
                 </table>

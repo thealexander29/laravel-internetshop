@@ -19,6 +19,8 @@ class StoreController extends Controller
         $data = $request->validated();
         $order = Order::create([
             'user_id'     => auth()->user()->id,
+            'shipping_id' => $data['shipping_id'],
+            'payment_id'  => $data['payment_id'],
             'total_price' => $data['total_price'],
         ]);
         $orderProducts = [];
