@@ -22,7 +22,10 @@
     <!--End Breadcrumb Style2-->
     <!--Start cart area-->
     <section class="cart-area pt-120 pb-120">
-      <div class="container" v-if="successOrder === false && cartItems">
+      <div class="container" v-if="cartLoaded === false">
+        <h4>Загрузка...</h4>
+      </div>
+      <div class="container" v-else-if="successOrder === false && cartItems">
         <div class="row wow fadeInUp animated">
           <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
             <div class="cart-table-box">
@@ -255,7 +258,7 @@
         <h5>Перейти в <router-link :to="{name: 'product.index'}"><span class="link">каталог</span></router-link></h5>
       </div>
       <div class="container" v-else>
-        <h4 v-if="cartItems !== null">Корзина пуста</h4>
+        <h4>Корзина пуста</h4>
       </div>
     </section>
     <!--End cart area-->
@@ -275,6 +278,7 @@ export default {
   },
   data() {
     return {
+      cartLoaded: false,
       cartItems: null,
       subtotal: 0,
       delivery: 0,
@@ -302,13 +306,15 @@ export default {
       })
       .then( res => {
         console.log(res.data.data);
-        this.cartItems = res.data.data.items ?? [];
+        this.cartItems = res.data.data.items ?? null;
         this.getTotal();
+        this.cartLoaded = true;
       });
     },
     clearCartItems() {
-      this.cartItems = [];
+      this.cartItems = null;
       this.getTotal();
+      this.cartLoaded = true;
     },
     minusProduct(product) {
       Cart.minusProduct(product);
