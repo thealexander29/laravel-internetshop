@@ -25,7 +25,7 @@
       <div class="container" v-if="cartLoaded === false">
         <h4>Загрузка...</h4>
       </div>
-      <div class="container" v-else-if="successOrder === false && cartItems">
+      <div class="container" v-else-if="successOrder === false && cart">
         <div class="row wow fadeInUp animated">
           <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12">
             <div class="cart-table-box">
@@ -41,7 +41,7 @@
                   </tr>
                   </thead>
                   <tbody>
-                  <tr v-for="cartItem in cartItems">
+                  <tr v-for="cartItem in cart">
                     <td>
                       <div class="thumb-box">
                         <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="thumb">
@@ -279,7 +279,7 @@ export default {
   data() {
     return {
       cartLoaded: false,
-      cartItems: null,
+      cart: null,
       subtotal: 0,
       delivery: 0,
       total: 0,
@@ -298,21 +298,21 @@ export default {
   },
   methods: {
     getCartItems() {
-      Cart.getCount() > 0 ? this.loadCartItems() : this.clearCartItems();
+      Cart.getCount() > 0 ? this.loadCart() : this.clearCart();
     },
-    loadCartItems() {
+    loadCart() {
       axios.post('/api/cart', {
-        'items': Cart.getCart()
+        'cart': Cart.getCart()
       })
       .then( res => {
         console.log(res.data.data);
-        this.cartItems = res.data.data.items ?? null;
+        this.cart = res.data.data.cart ?? null;
         this.getTotal();
         this.cartLoaded = true;
       });
     },
-    clearCartItems() {
-      this.cartItems = null;
+    clearCart() {
+      this.cart = null;
       this.getTotal();
       this.cartLoaded = true;
     },
@@ -348,8 +348,8 @@ export default {
     },
     getSubtotal() {
       this.subtotal = 0;
-      if (this.cartItems) {
-        this.cartItems.forEach((cartItem) => {
+      if (this.cart) {
+        this.cart.forEach((cartItem) => {
           this.subtotal += Number(cartItem.product.price) * Number(cartItem.quantity);
         });
       }

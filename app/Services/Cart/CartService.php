@@ -7,7 +7,7 @@ use App\Models\Product;
 
 class CartService
 {
-    private array $items;
+    private array $cart = [];
 
     public function __construct(array $data)
     {
@@ -17,30 +17,30 @@ class CartService
         $this->init($data);
     }
 
-    public function init(array $items): void
+    public function init(array $data): void
     {
-        $cartItems = [];
-        $productIds = $this->getProductIds($items);
+        $cart = [];
+        $productIds = $this->getProductIds($data);
         $products = Product::whereIn('id', $productIds)->get();
-        foreach ($this->prepareCartItems($items) as $productId => $quantity) {
+        foreach ($this->prepareCartItems($data) as $productId => $quantity) {
             $product = $products->where('id', $productId)->first();
-            $cartItems[] = [
+            $cart[] = [
                 'product'  => new ProductResource($product),
                 'quantity' => min($quantity, $product->count),
             ];
         }
-        $this->items = $cartItems;
+        $this->cart = $cart;
     }
 
-    public function getProductIds(array $items): array
+    public function getProductIds(array $data): array
     {
-        return array_column($items, 'id');
+        return array_column($data, 'id');
     }
 
-    private function prepareCartItems(array $items): array
+    private function prepareCartItems(array $data): array
     {
         $cartItems = [];
-        foreach ($items as $item) {
+        foreach ($data as $item) {
             if (empty($item['id']) || empty($item['qty'])) {
                 continue;
             }
@@ -51,8 +51,8 @@ class CartService
         return $cartItems;
     }
 
-    public function getItems(): array
+    public function getCart(): array
     {
-        return $this->items;
+        return $this->cart;
     }
 }

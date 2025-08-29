@@ -26,7 +26,7 @@ class StoreController extends Controller
         $orderProducts = [];
         $products = json_decode($data['products'] ?? [], true);
         $cart = new CartService($products);
-        foreach ($cart->getItems() as $item) {
+        foreach ($cart->getCart() as $item) {
             $product = $item['product'];
             $orderProduct = OrderProduct::create([
                 'order_id'    => $order->id,

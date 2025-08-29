@@ -13,7 +13,7 @@ class IndexController extends Controller
     public function __invoke(IndexRequest $request): CartResource
     {
         $data = $request->validated();
-        $cart = new CartService($data['items'] ?? []);
-        return new CartResource($cart);
+        $cartService = new CartService($data['cart'] ?? []);
+        return new CartResource($cartService);
     }
 }
