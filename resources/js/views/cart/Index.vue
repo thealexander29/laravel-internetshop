@@ -98,6 +98,7 @@
                                  v-model="shipping"
                                  :value="shippingMethod.id"
                                  :id="`shipping_${shippingMethod.id}`"
+                                 @change="updateDelivery()"
                           >
                           <label class="form-check-label" :for="`shipping_${shippingMethod.id}`">
                             {{ shippingMethod.title }}
@@ -132,6 +133,7 @@
                                  v-model="payment"
                                  :value="paymentMethod.id"
                                  :id="`payment_${paymentMethod.id}`"
+                                 @change="updatePayment()"
                           >
                           <label class="form-check-label" :for="`payment_${paymentMethod.id}`">
                             {{ paymentMethod.title }}
@@ -271,7 +273,7 @@ export default {
   name: 'CartIndex',
   mounted() {
     $(document).trigger('changed');
-    this.getCartItems();
+    this.getCart();
     this.getShippings();
     this.getPayments();
     this.getUser();
@@ -297,7 +299,7 @@ export default {
     }
   },
   methods: {
-    getCartItems() {
+    getCart() {
       Cart.getCount() > 0 ? this.loadCart() : this.clearCart();
     },
     loadCart() {
@@ -307,13 +309,13 @@ export default {
       .then( res => {
         console.log(res.data.data);
         this.cart = res.data.data.cart ?? null;
-        this.getTotal();
+        this.updateSubtotal();
         this.cartLoaded = true;
       });
     },
     clearCart() {
       this.cart = null;
-      this.getTotal();
+      this.updateSubtotal();
       this.cartLoaded = true;
     },
     minusProduct(product) {
@@ -329,8 +331,8 @@ export default {
       this.updateCart();
     },
     updateCart() {
-      this.getCartItems();
-      this.getTotal();
+      this.getCart();
+      this.updateSubtotal();
     },
     getShippings() {
       axios.get('/api/shippings')
@@ -346,20 +348,30 @@ export default {
         this.payments = res.data.data ?? [];
       });
     },
-    getSubtotal() {
+    updateSubtotal() {
       this.subtotal = 0;
       if (this.cart) {
         this.cart.forEach((cartItem) => {
           this.subtotal += Number(cartItem.product.price) * Number(cartItem.quantity);
         });
       }
+      this.getTotal();
     },
-    getDelivery() {
-      this.delivery = this.subtotal > 5000 ? this.subtotal / 10 : 0;
+    updateDelivery() {
+      this.delivery = 0;
+      if (this.shippings) {
+        this.shippings.forEach((shipping) => {
+          if (shipping.id === this.shipping) {
+            this.delivery = Number(shipping.cost);
+          }
+        });
+      }
+      this.getTotal();
+    },
+    updatePayment() {
+      this.getTotal();
     },
     getTotal() {
-      this.getSubtotal();
-      this.getDelivery();
       this.total = this.subtotal + this.delivery;
     },
     getUser() {
