@@ -24,6 +24,5 @@ Route::get('/products/filters', \App\Http\Controllers\API\Product\FilterListCont
 Route::get('/products/{product}', \App\Http\Controllers\API\Product\ShowController::class);
 
 Route::post('/cart', \App\Http\Controllers\API\Cart\IndexController::class);
-
-Route::get('/shippings', \App\Http\Controllers\API\Shipping\IndexController::class);
-Route::get('/payments', \App\Http\Controllers\API\Payment\IndexController::class);
+Route::post('/shippings', \App\Http\Controllers\API\Shipping\IndexController::class);
+Route::post('/payments', \App\Http\Controllers\API\Payment\IndexController::class);

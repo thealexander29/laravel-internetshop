@@ -2,7 +2,7 @@
 
 namespace App\Services\Shipping;
 
-class AllShippingService
+class AllShippingsService
 {
     private array $shippings;
 

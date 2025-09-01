@@ -8,4 +8,9 @@ class PickupShippingService extends AbstractShippingService
     {
         return 'pickup';
     }
+
+    public function isDefault(): bool
+    {
+        return true;
+    }
 }

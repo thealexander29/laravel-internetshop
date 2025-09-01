@@ -8,4 +8,9 @@ abstract class AbstractShippingService implements InterfaceShippingService
     {
         return 0;
     }
+
+    public function isDefault(): bool
+    {
+        return false;
+    }
 }

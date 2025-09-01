@@ -335,17 +335,33 @@ export default {
       this.updateSubtotal();
     },
     getShippings() {
-      axios.get('/api/shippings')
+      axios.post('/api/shippings', {
+        'cart': Cart.getCart()
+      })
       .then( res => {
         console.log(res);
         this.shippings = res.data.data ?? [];
+        this.shippings.forEach((shipping) => {
+          if (shipping.is_default === true) {
+            this.shipping = shipping.id;
+            this.updateDelivery();
+          }
+        });
       });
     },
     getPayments() {
-      axios.get('/api/payments')
+      axios.post('/api/payments', {
+        'cart': Cart.getCart()
+      })
       .then( res => {
         console.log(res);
         this.payments = res.data.data ?? [];
+        this.payments.forEach((payment) => {
+          if (payment.is_default === true) {
+            this.payment = payment.id;
+            this.updatePayment();
+          }
+        });
       });
     },
     updateSubtotal() {
