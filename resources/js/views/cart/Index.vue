@@ -414,12 +414,11 @@ export default {
         'cart': Cart.getCart(),
         'shipping_id': this.shipping,
         'payment_id': this.payment,
-        'name': this.contact_name,
-        'surname': this.contact_surname,
-        'patronymic': this.contact_patronymic,
-        'email': this.contact_email,
-        'address': this.contact_address,
-        'total_price': this.total
+        'contact_name': this.contact_name,
+        'contact_surname': this.contact_surname,
+        'contact_patronymic': this.contact_patronymic,
+        'contact_email': this.contact_email,
+        'contact_address': this.contact_address
       })
       .then( res => {
         console.log(res);

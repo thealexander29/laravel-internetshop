@@ -2,6 +2,9 @@
 
 namespace App\Services\Order;
 
+use App\Models\Order;
+use App\Models\OrderContact;
+use App\Models\OrderProduct;
 use App\Models\Payment;
 use App\Models\Shipping;
 use App\Services\Cart\CartService;
@@ -38,7 +41,11 @@ class OrderService
             return;
         }
         $allShippings = new AllShippingsService($this);
-        $this->shipping = Shipping::find($shippingId);
+        $shipping = Shipping::find($shippingId);
+        if (empty($shipping)) {
+            return;
+        }
+        $this->shipping = $shipping;
         $this->shippingService = $allShippings->getShippingByCode($this->shipping->code);
     }
 
@@ -49,7 +56,11 @@ class OrderService
             return;
         }
         $allPayments = new AllPaymentsService($this);
-        $this->payment = Payment::find($paymentId);
+        $payment = Payment::find($paymentId);
+        if (empty($payment)) {
+            return;
+        }
+        $this->payment = $payment;
         $this->paymentService = $allPayments->getPaymentByCode($this->payment->code);
     }
 
@@ -81,5 +92,60 @@ class OrderService
     public function setPaymentService(AbstractPaymentService $paymentService): void
     {
         $this->paymentService = $paymentService;
+    }
+
+    public function storeOrderForAuthUser(array $data): Order
+    {
+        return $this->storeOrder(array_merge($data, [
+            'user_id' => auth()->user()->id,
+        ]));
+    }
+
+    public function storeOrder(array $data): Order
+    {
+        $order = Order::create([
+            'user_id'     => $data['user_id'],
+            'shipping_id' => $data['shipping_id'],
+            'payment_id'  => $data['payment_id'],
+            'total_price' => $this->getOrderTotal(),
+        ]);
+        $this->storeOrderProducts($order);
+        $this->storeOrderContacts($order, $data);
+        return $order;
+    }
+
+    private function storeOrderProducts(Order $order): array
+    {
+        $orderProducts = [];
+        foreach ($this->getCartService()->getCart() as $item) {
+            $product = $item['product'];
+            $orderProduct = OrderProduct::create([
+                'order_id'    => $order->id,
+                'product_id'  => $product['id'],
+                'title'       => $product['title'],
+                'price'       => $product['price'],
+                'quantity'    => $item['quantity'],
+                'price_total' => $product['price'] * $item['quantity'],
+            ]);
+            $orderProducts[$orderProduct->id] = $orderProduct;
+        }
+        return $orderProducts;
+    }
+
+    private function storeOrderContacts(Order $order, array $data): OrderContact
+    {
+        return OrderContact::create([
+            'order_id'   => $order->id,
+            'name'       => $data['contact_name'],
+            'surname'    => $data['contact_surname'] ?? '',
+            'patronymic' => $data['contact_patronymic'] ?? '',
+            'email'      => $data['contact_email'],
+            'address'    => $data['contact_address'],
+        ]);
+    }
+
+    public function getOrderTotal(): float
+    {
+        return $this->getCartService()->getCartTotal() + $this->getShippingService()->getCost();
     }
 }

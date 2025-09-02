@@ -60,7 +60,7 @@ class CartService
         return $this->cart;
     }
 
-    public function getTotal(): float
+    public function getCartTotal(): float
     {
         $total = 0;
         foreach ($this->cart as $cartItem) {

@@ -7,12 +7,18 @@ use Illuminate\Support\Facades\Config;
 
 abstract class AbstractShippingService implements InterfaceShippingService
 {
-    protected OrderService $orderService;
+    private OrderService $orderService;
     private array $config = [];
 
     public function __construct(OrderService $orderService)
     {
         $this->orderService = $orderService;
+        $this->initConfig();
+    }
+
+    protected function getOrderService(): OrderService
+    {
+        return $this->orderService;
     }
 
     protected function initConfig(): void

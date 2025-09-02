@@ -12,7 +12,7 @@ class ClickShippingService extends AbstractShippingService
     public function getCost(): float
     {
         $config = $this->getConfig();
-        $cartTotal = $this->orderService->getCartService()->getTotal();
+        $cartTotal = $this->getOrderService()->getCartService()->getCartTotal();
         return max($config['max_cost'], $cartTotal * $config['cost']['value'] / 100);
     }
 }

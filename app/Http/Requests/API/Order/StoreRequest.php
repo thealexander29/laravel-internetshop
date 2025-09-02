@@ -22,15 +22,14 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'products'    => 'required|string',
-            'shipping_id' => 'required|integer',
-            'payment_id'  => 'required|integer',
-            'name'        => 'required|string',
-            'surname'     => 'nullable|string',
-            'patronymic'  => 'nullable|string',
-            'email'       => 'required|string',
-            'address'     => 'required|string',
-            'total_price' => 'required|integer',
+            'cart'               => 'required|array',
+            'shipping_id'        => 'required|integer',
+            'payment_id'         => 'required|integer',
+            'contact_name'       => 'required|string',
+            'contact_surname'    => 'nullable|string',
+            'contact_patronymic' => 'nullable|string',
+            'contact_email'      => 'required|string',
+            'contact_address'    => 'required|string',
         ];
     }
 }
