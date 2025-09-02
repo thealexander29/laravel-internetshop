@@ -5,7 +5,7 @@ namespace App\Http\Controllers\API\Cart;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\Cart\IndexRequest;
 use App\Http\Resources\Cart\CartResource;
-use App\Services\Cart\CartService;
+use App\Services\Order\OrderService;
 
 class IndexController extends Controller
 {
@@ -13,7 +13,7 @@ class IndexController extends Controller
     public function __invoke(IndexRequest $request): CartResource
     {
         $data = $request->validated();
-        $cartService = new CartService($data['cart'] ?? []);
-        return new CartResource($cartService);
+        $orderService = new OrderService($data);
+        return new CartResource($orderService->getCartService());
     }
 }

@@ -274,8 +274,6 @@ export default {
   mounted() {
     $(document).trigger('changed');
     this.getCart();
-    this.getShippings();
-    this.getPayments();
     this.getUser();
   },
   data() {
@@ -309,30 +307,30 @@ export default {
       .then( res => {
         console.log(res.data.data);
         this.cart = res.data.data.cart ?? null;
-        this.updateSubtotal();
-        this.cartLoaded = true;
+        this.updateCart();
       });
     },
     clearCart() {
       this.cart = null;
+      this.updateCart();
+    },
+    updateCart() {
+      this.getShippings();
+      this.getPayments();
       this.updateSubtotal();
       this.cartLoaded = true;
     },
     minusProduct(product) {
       Cart.minusProduct(product);
-      this.updateCart();
+      this.getCart();
     },
     plusProduct(product) {
       Cart.plusProduct(product);
-      this.updateCart();
+      this.getCart();
     },
     removeProduct(product) {
       Cart.removeProduct(product);
-      this.updateCart();
-    },
-    updateCart() {
       this.getCart();
-      this.updateSubtotal();
     },
     getShippings() {
       axios.post('/api/shippings', {
@@ -341,27 +339,32 @@ export default {
       .then( res => {
         console.log(res);
         this.shippings = res.data.data ?? [];
-        this.shippings.forEach((shipping) => {
-          if (shipping.is_default === true) {
-            this.shipping = shipping.id;
-            this.updateDelivery();
-          }
-        });
+        if (this.shipping === null) {
+          this.shippings.forEach((shipping) => {
+            if (shipping.is_default === true) {
+              this.shipping = shipping.id;
+            }
+          });
+        }
+        this.updateDelivery();
       });
     },
     getPayments() {
       axios.post('/api/payments', {
-        'cart': Cart.getCart()
+        'cart': Cart.getCart(),
+        'shipping_id': this.shipping
       })
       .then( res => {
         console.log(res);
         this.payments = res.data.data ?? [];
-        this.payments.forEach((payment) => {
-          if (payment.is_default === true) {
-            this.payment = payment.id;
-            this.updatePayment();
-          }
-        });
+        if (this.payment === null) {
+          this.payments.forEach((payment) => {
+            if (payment.is_default === true) {
+              this.payment = payment.id;
+            }
+          });
+        }
+        this.updatePayment();
       });
     },
     updateSubtotal() {
@@ -408,7 +411,7 @@ export default {
     storeOrder() {
       this.errors = {};
       axios.post('/api/orders', {
-        'products': JSON.stringify(Cart.getCart()),
+        'cart': Cart.getCart(),
         'shipping_id': this.shipping,
         'payment_id': this.payment,
         'name': this.contact_name,

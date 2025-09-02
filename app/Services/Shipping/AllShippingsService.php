@@ -2,16 +2,18 @@
 
 namespace App\Services\Shipping;
 
+use App\Services\Order\OrderService;
+
 class AllShippingsService
 {
     private array $shippings;
 
-    public function __construct()
+    public function __construct(OrderService $orderService)
     {
         $this->shippings = [
-            'pickup'  => new PickupShippingService(),
-            'courier' => new CourierShippingService(),
-            'click'   => new ClickShippingService(),
+            'pickup'  => new PickupShippingService($orderService),
+            'courier' => new CourierShippingService($orderService),
+            'click'   => new ClickShippingService($orderService),
         ];
     }
 

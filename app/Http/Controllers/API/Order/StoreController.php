@@ -10,6 +10,7 @@ use App\Models\OrderContact;
 use App\Models\OrderProduct;
 use App\Models\User;
 use App\Services\Cart\CartService;
+use App\Services\Order\OrderService;
 use Illuminate\Support\Facades\Hash;
 
 class StoreController extends Controller
@@ -24,9 +25,8 @@ class StoreController extends Controller
             'total_price' => $data['total_price'],
         ]);
         $orderProducts = [];
-        $products = json_decode($data['products'] ?? [], true);
-        $cart = new CartService($products);
-        foreach ($cart->getCart() as $item) {
+        $orderService = new OrderService($data);
+        foreach ($orderService->getCartService()->getCart() as $item) {
             $product = $item['product'];
             $orderProduct = OrderProduct::create([
                 'order_id'    => $order->id,

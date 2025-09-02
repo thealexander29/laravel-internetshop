@@ -2,19 +2,30 @@
 
 namespace App\Models;
 
+use App\Services\Order\OrderService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 
 class Shipping extends Model
 {
     protected $table = 'shippings';
     protected $guarded = false;
+    private ?OrderService $orderService = null;
     private ?AbstractShippingService $shippingService = null;
+
+    public function initOrderService(array $data = []): void
+    {
+        $this->orderService = new OrderService($data);
+    }
 
     private function initShippingService(): void
     {
-        $allShippingsService = new AllShippingsService();
+        if ($this->orderService === null) {
+            $this->initOrderService();
+        }
+        $allShippingsService = new AllShippingsService($this->orderService);
         $this->shippingService = $allShippingsService->getShippingByCode($this->code);
     }
 

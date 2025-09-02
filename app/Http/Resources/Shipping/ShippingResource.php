@@ -14,6 +14,7 @@ class ShippingResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $this->initOrderService($request->post());
         return [
             'id'         => $this->id,
             'code'       => $this->code,

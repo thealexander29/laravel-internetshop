@@ -2,15 +2,17 @@
 
 namespace App\Services\Payment;
 
+use App\Services\Order\OrderService;
+
 class AllPaymentsService
 {
     private array $payments;
 
-    public function __construct()
+    public function __construct(OrderService $orderService)
     {
         $this->payments = [
-            'cod'     => new CashOnDeliveryPaymentService(),
-            'balance' => new BalancePaymentService(),
+            'cod'     => new CashOnDeliveryPaymentService($orderService),
+            'balance' => new BalancePaymentService($orderService),
         ];
     }
 

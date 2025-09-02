@@ -4,17 +4,21 @@ namespace App\Services\Cart;
 
 use App\Http\Resources\Product\ProductResource;
 use App\Models\Product;
+use App\Services\Order\OrderService;
 
 class CartService
 {
     private array $cart = [];
+    private OrderService $orderService;
 
-    public function __construct(array $data)
+    public function __construct(OrderService $orderService)
     {
-        if (empty($data)) {
-            return;
-        }
-        $this->init($data);
+        $this->orderService = $orderService;
+    }
+
+    public function getOrderService(): OrderService
+    {
+        return $this->orderService;
     }
 
     public function init(array $data): void
@@ -54,5 +58,14 @@ class CartService
     public function getCart(): array
     {
         return $this->cart;
+    }
+
+    public function getTotal(): float
+    {
+        $total = 0;
+        foreach ($this->cart as $cartItem) {
+            $total += $cartItem['product']['price'] * $cartItem['quantity'];
+        }
+        return $total;
     }
 }
