@@ -18,8 +18,6 @@ class OrderService
     private CartService $cartService;
     private AbstractShippingService $shippingService;
     private AbstractPaymentService $paymentService;
-    private Shipping $shipping;
-    private Payment $payment;
 
     public function __construct(array $data)
     {
@@ -45,8 +43,8 @@ class OrderService
         if (empty($shipping)) {
             return;
         }
-        $this->shipping = $shipping;
-        $this->shippingService = $allShippings->getShippingByCode($this->shipping->code);
+        $this->shippingService = $allShippings->getShippingByCode($shipping->code);
+        $this->shippingService->setShipping($shipping);
     }
 
     private function initPaymentService(array $data): void
@@ -60,8 +58,8 @@ class OrderService
         if (empty($payment)) {
             return;
         }
-        $this->payment = $payment;
-        $this->paymentService = $allPayments->getPaymentByCode($this->payment->code);
+        $this->paymentService = $allPayments->getPaymentByCode($payment->code);
+        $this->paymentService->setPayment($payment);
     }
 
     public function getCartService(): CartService
@@ -69,29 +67,14 @@ class OrderService
         return $this->cartService;
     }
 
-    public function setCartService(CartService $cartService): void
-    {
-        $this->cartService = $cartService;
-    }
-
     public function getShippingService(): AbstractShippingService
     {
         return $this->shippingService;
     }
 
-    public function setShippingService(AbstractShippingService $shippingService): void
-    {
-        $this->shippingService = $shippingService;
-    }
-
     public function getPaymentService(): AbstractPaymentService
     {
         return $this->paymentService;
-    }
-
-    public function setPaymentService(AbstractPaymentService $paymentService): void
-    {
-        $this->paymentService = $paymentService;
     }
 
     public function storeOrderForAuthUser(array $data): Order

@@ -21,6 +21,7 @@ class ShippingResource extends JsonResource
             'title'      => $this->title,
             'cost'       => $this->cost,
             'is_default' => $this->is_default,
+            'is_valid'   => $this->is_valid,
         ];
     }
 }

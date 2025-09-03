@@ -46,4 +46,9 @@ class Shipping extends Model
     {
         return $this->getShippingService()->isDefault();
     }
+
+    public function getIsValidAttribute(): bool
+    {
+        return $this->getShippingService()->isValid();
+    }
 }

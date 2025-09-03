@@ -40,4 +40,9 @@ class Payment extends Model
     {
         return $this->getPaymentService()->isDefault();
     }
+
+    public function getIsValidAttribute(): bool
+    {
+        return $this->getPaymentService()->isValid();
+    }
 }

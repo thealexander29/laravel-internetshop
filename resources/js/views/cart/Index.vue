@@ -82,69 +82,81 @@
         </div>
         <div class="row mt--30">
           <div class="col-xl-6 col-lg-7 wow fadeInUp animated">
-            <div class="cart-check-out cart-total-box mt-30">
+            <div class="cart-total-box mt-30">
               <div class="table-outer">
                 <table class="cart-table2">
+                  <thead class="cart-header clearfix">
                   <tr>
                     <th class="shipping-title" colspan="2"><h3>Доставка</h3></th>
                   </tr>
-                  <tr>
-                    <td>Способ доставки</td>
-                    <td class="selact-box1">
-                      <ul class="shop-select-option-box-1">
-                        <li v-for="shippingMethod in shippings">
-                          <input class="form-check-input"
-                                 type="radio"
-                                 v-model="shipping"
-                                 :value="shippingMethod.id"
-                                 :id="`shipping_${shippingMethod.id}`"
-                                 @change="updateDelivery()"
-                          >
-                          <label class="form-check-label" :for="`shipping_${shippingMethod.id}`">
-                            {{ shippingMethod.title }}
-                          </label>
-                        </li>
-                      </ul>
-                      <span v-if="errors.shipping_id" class="invalid-feedback" role="alert" style="display: block;">
-                        <strong v-for="error in errors.shipping_id">{{ error }}</strong>
-                      </span>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="shipping-cost">Стоимость доставки</td>
-                    <td class="shipping-cost">{{ delivery ? '$ ' + delivery + '.00' : '$0.00' }}</td>
-                  </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Способ доставки</td>
+                      <td class="selact-box1">
+                        <ul class="shop-select-option-box-1">
+                          <template v-for="shippingMethod in shippings">
+                            <li v-if="shippingMethod.is_valid">
+                              <input class="form-check-input"
+                                     type="radio"
+                                     v-model="shipping"
+                                     :value="shippingMethod.id"
+                                     :id="`shipping_${shippingMethod.id}`"
+                                     @change="updateDelivery()"
+                              >
+                              <label class="form-check-label" :for="`shipping_${shippingMethod.id}`">
+                                {{ shippingMethod.title }}
+                              </label>
+                            </li>
+                          </template>
+                        </ul>
+                        <span v-if="errors.shipping_id" class="invalid-feedback" role="alert" style="display: block;">
+                          <strong v-for="error in errors.shipping_id">{{ error }}</strong>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="shipping-cost">Стоимость доставки</td>
+                      <td class="shipping-cost">{{ delivery ? '$ ' + delivery + '.00' : '$0.00' }}</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
             </div>
-            <div class="cart-check-out cart-total-box mt-30">
+            <div class="cart-total-box mt-30">
               <div class="table-outer">
                 <table class="cart-table2">
-                  <tr>
-                    <th class="payment-title" colspan="2"><h3>Оплата</h3></th>
-                  </tr>
-                  <tr>
-                    <td>Метод оплаты</td>
-                    <td class="selact-box1">
-                      <ul class="shop-select-option-box-1">
-                        <li v-for="paymentMethod in payments">
-                          <input class="form-check-input"
-                                 type="radio"
-                                 v-model="payment"
-                                 :value="paymentMethod.id"
-                                 :id="`payment_${paymentMethod.id}`"
-                                 @change="updatePayment()"
-                          >
-                          <label class="form-check-label" :for="`payment_${paymentMethod.id}`">
-                            {{ paymentMethod.title }}
-                          </label>
-                        </li>
-                      </ul>
-                      <span v-if="errors.payment_id" class="invalid-feedback" role="alert" style="display: block;">
-                        <strong v-for="error in errors.payment_id">{{ error }}</strong>
-                      </span>
-                    </td>
-                  </tr>
+                  <thead class="cart-header clearfix">
+                    <tr>
+                      <th class="payment-title" colspan="2"><h3>Оплата</h3></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Метод оплаты</td>
+                      <td class="selact-box1">
+                        <ul class="shop-select-option-box-1">
+                          <template v-for="paymentMethod in payments">
+                            <li v-if="paymentMethod.is_valid">
+                              <input class="form-check-input"
+                                     type="radio"
+                                     v-model="payment"
+                                     :value="paymentMethod.id"
+                                     :id="`payment_${paymentMethod.id}`"
+                                     @change="updatePayment()"
+                              >
+                              <label class="form-check-label" :for="`payment_${paymentMethod.id}`">
+                                {{ paymentMethod.title }}
+                              </label>
+                            </li>
+                          </template>
+                        </ul>
+                        <span v-if="errors.payment_id" class="invalid-feedback" role="alert" style="display: block;">
+                          <strong v-for="error in errors.payment_id">{{ error }}</strong>
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
             </div>
@@ -316,7 +328,6 @@ export default {
     },
     updateCart() {
       this.getShippings();
-      this.getPayments();
       this.updateSubtotal();
       this.cartLoaded = true;
     },
@@ -339,12 +350,15 @@ export default {
       .then( res => {
         console.log(res);
         this.shippings = res.data.data ?? [];
-        if (this.shipping === null) {
-          this.shippings.forEach((shipping) => {
-            if (shipping.is_default === true) {
-              this.shipping = shipping.id;
-            }
-          });
+        let defaultShipping = null;
+        let needDefaultShipping = true;
+        this.shippings.forEach((shipping) => {
+          if (shipping.is_valid && (shipping.is_default === true || defaultShipping === null)) {
+            defaultShipping = shipping.id;
+          }
+        });
+        if (needDefaultShipping) {
+          this.shipping = defaultShipping;
         }
         this.updateDelivery();
       });
@@ -357,12 +371,17 @@ export default {
       .then( res => {
         console.log(res);
         this.payments = res.data.data ?? [];
-        if (this.payment === null) {
-          this.payments.forEach((payment) => {
-            if (payment.is_default === true) {
-              this.payment = payment.id;
-            }
-          });
+        let defaultPayment = null;
+        let needDefaultPayment = true;
+        this.payments.forEach((payment) => {
+          if (payment.is_valid && (payment.is_default === true || defaultPayment === null)) {
+            defaultPayment = payment.id;
+          }
+        });
+        console.log(needDefaultPayment);
+        console.log(defaultPayment);
+        if (needDefaultPayment) {
+          this.payment = defaultPayment;
         }
         this.updatePayment();
       });
@@ -385,6 +404,7 @@ export default {
           }
         });
       }
+      this.getPayments();
       this.getTotal();
     },
     updatePayment() {

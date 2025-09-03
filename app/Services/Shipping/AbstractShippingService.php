@@ -2,12 +2,14 @@
 
 namespace App\Services\Shipping;
 
+use App\Models\Shipping;
 use App\Services\Order\OrderService;
 use Illuminate\Support\Facades\Config;
 
 abstract class AbstractShippingService implements InterfaceShippingService
 {
     private OrderService $orderService;
+    private Shipping $shipping;
     private array $config = [];
 
     public function __construct(OrderService $orderService)
@@ -19,6 +21,16 @@ abstract class AbstractShippingService implements InterfaceShippingService
     protected function getOrderService(): OrderService
     {
         return $this->orderService;
+    }
+
+    public function getShipping(): Shipping
+    {
+        return $this->shipping;
+    }
+
+    public function setShipping(Shipping $shipping): void
+    {
+        $this->shipping = $shipping;
     }
 
     protected function initConfig(): void
@@ -43,5 +55,10 @@ abstract class AbstractShippingService implements InterfaceShippingService
     {
         $config = $this->getConfig();
         return $config['is_default'] ?? false;
+    }
+
+    public function isValid(): bool
+    {
+        return true;
     }
 }
