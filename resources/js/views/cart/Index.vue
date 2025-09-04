@@ -235,7 +235,7 @@
                     </span>
                   </div>
                 </li>
-                <li>
+                <li v-if="need_address">
                   <div class="left">
                     <p>Адрес:</p>
                   </div>
@@ -334,6 +334,7 @@ export default {
       contact_patronymic: null,
       contact_email: null,
       contact_address: null,
+      need_address: false,
       errors: {},
       successOrder: false,
     }
@@ -429,6 +430,7 @@ export default {
         this.shippings.forEach((shipping) => {
           if (shipping.id === this.shipping) {
             this.delivery = Number(shipping.cost);
+            this.need_address = shipping.need_address;
           }
         });
       }
@@ -466,7 +468,7 @@ export default {
         'contact_surname': this.contact_surname,
         'contact_patronymic': this.contact_patronymic,
         'contact_email': this.contact_email,
-        'contact_address': this.contact_address
+        'contact_address': this.need_address ? this.contact_address : ''
       })
       .then( res => {
         console.log(res);
