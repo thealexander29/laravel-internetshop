@@ -2,24 +2,26 @@
 
 return [
     'puckup'  => [
-        'is_default' => true,
+        'is_default'   => true,
     ],
     'courier' => [
-        'is_default' => false,
-        'cart_total' => [
+        'is_default'   => false,
+        'cart_total'   => [
             'to' => 5000,
         ],
-        'cost'       => [
+        'cost'         => [
             'type'  => 'fix',
             'value' => 200,
         ],
+        'need_address' => true,
     ],
     'click'   => [
-        'is_default' => false,
-        'cost'       => [
+        'is_default'   => false,
+        'cost'         => [
             'type'  => 'percent',
             'value' => 10,
         ],
-        'max_cost'   => 500,
+        'max_cost'     => 500,
+        'need_address' => true,
     ],
 ];

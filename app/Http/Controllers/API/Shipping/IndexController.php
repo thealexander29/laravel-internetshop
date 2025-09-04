@@ -6,12 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\API\Shipping\IndexRequest;
 use App\Http\Resources\Shipping\ShippingResource;
 use App\Models\Shipping;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class IndexController extends Controller
 {
-    public function __invoke(IndexRequest $request): JsonResponse|AnonymousResourceCollection
+    public function __invoke(IndexRequest $request): AnonymousResourceCollection
     {
         $request->validated();
         $shippings = Shipping::all();

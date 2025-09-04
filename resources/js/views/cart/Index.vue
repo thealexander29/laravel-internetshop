@@ -32,39 +32,49 @@
               <div class="table-outer">
                 <table class="cart-table">
                   <thead class="cart-header">
-                  <tr>
-                    <th class="">Наименование</th>
-                    <th class="price">Цена</th>
-                    <th>Количество</th>
-                    <th>Итого</th>
-                    <th class="hide-me"></th>
-                  </tr>
+                    <tr>
+                      <th class="">Наименование</th>
+                      <th class="price">Цена</th>
+                      <th>Количество</th>
+                      <th>Итого</th>
+                      <th class="hide-me"></th>
+                    </tr>
                   </thead>
                   <tbody>
-                  <tr v-for="cartItem in cart">
-                    <td>
-                      <div class="thumb-box">
-                        <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="thumb">
-                          <img :src="cartItem.product.image_url" :alt="cartItem.product.title">
-                        </router-link>
-                        <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="title">
-                          <h5>{{ cartItem.product.title }}</h5>
-                        </router-link>
-                      </div>
-                    </td>
-                    <td>{{ cartItem.product.price ? '$ ' + cartItem.product.price : '' }}</td>
-                    <td class="qty">
-                      <div class="qtySelector text-center">
-                        <span @click.prevent="minusProduct(cartItem.product)" class="decreaseQty"><i class="flaticon-minus"></i> </span>
-                        <input type="number" class="qtyValue" :value="cartItem.quantity" min="1" :max="cartItem.product.count" />
-                        <span @click.prevent="plusProduct(cartItem.product)" class="increaseQty"> <i class="flaticon-plus"></i> </span>
-                      </div>
-                    </td>
-                    <td class="sub-total">{{ cartItem.product.price ? '$ ' + cartItem.product.price * cartItem.quantity : '' }}</td>
-                    <td>
-                      <div @click.prevent="removeProduct(cartItem.product)" class="remove"> <i class="flaticon-cross"></i> </div>
-                    </td>
-                  </tr>
+                    <tr v-for="cartItem in cart">
+                      <td>
+                        <div class="thumb-box">
+                          <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="thumb">
+                            <img :src="cartItem.product.image_url" :alt="cartItem.product.title">
+                          </router-link>
+                          <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="title">
+                            <h5>{{ cartItem.product.title }}</h5>
+                          </router-link>
+                        </div>
+                      </td>
+                      <td>{{ cartItem.product.price ? '$ ' + cartItem.product.price : '' }}</td>
+                      <td class="qty">
+                        <div class="qtySelector text-center">
+                          <span @click.prevent="minusProduct(cartItem.product)" class="decreaseQty"><i class="flaticon-minus"></i> </span>
+                          <input type="number" class="qtyValue" :value="cartItem.quantity" min="1" :max="cartItem.product.count" />
+                          <span @click.prevent="plusProduct(cartItem.product)" class="increaseQty"> <i class="flaticon-plus"></i> </span>
+                        </div>
+                      </td>
+                      <td class="sub-total">{{ cartItem.product.price ? '$ ' + cartItem.product.price * cartItem.quantity : '' }}</td>
+                      <td>
+                        <div @click.prevent="removeProduct(cartItem.product)" class="remove"> <i class="flaticon-cross"></i> </div>
+                      </td>
+                    </tr>
+                    <tr v-if="errors.cart">
+                      <td colspan="4">
+                        <span class="invalid-feedback"
+                              role="alert"
+                              style="display: block;"
+                        >
+                          <strong v-for="error in errors.cart">{{ error }}</strong>
+                        </span>
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -171,8 +181,12 @@
                   </div>
                   <div class="right">
                     <input type="text" v-model="contact_name">
-                    <span v-if="errors.name" class="invalid-feedback" role="alert" style="display: block;">
-                      <strong v-for="error in errors.name">{{ error }}</strong>
+                    <span v-if="errors.contact_name"
+                          class="invalid-feedback"
+                          role="alert"
+                          style="display: block;"
+                    >
+                      <strong v-for="error in errors.contact_name">{{ error }}</strong>
                     </span>
                   </div>
                 </li>
@@ -182,8 +196,12 @@
                   </div>
                   <div class="right">
                     <input type="text" v-model="contact_surname">
-                    <span v-if="errors.surname" class="invalid-feedback" role="alert" style="display: block;">
-                      <strong v-for="error in errors.surname">{{ error }}</strong>
+                    <span v-if="errors.contact_surname"
+                          class="invalid-feedback"
+                          role="alert"
+                          style="display: block;"
+                    >
+                      <strong v-for="error in errors.contact_surname">{{ error }}</strong>
                     </span>
                   </div>
                 </li>
@@ -193,8 +211,12 @@
                   </div>
                   <div class="right">
                     <input type="text" v-model="contact_patronymic">
-                    <span v-if="errors.patronymic" class="invalid-feedback" role="alert" style="display: block;">
-                      <strong v-for="error in errors.patronymic">{{ error }}</strong>
+                    <span v-if="errors.contact_patronymic"
+                          class="invalid-feedback"
+                          role="alert"
+                          style="display: block;"
+                    >
+                      <strong v-for="error in errors.contact_patronymic">{{ error }}</strong>
                     </span>
                   </div>
                 </li>
@@ -204,8 +226,12 @@
                   </div>
                   <div class="right">
                     <input type="email" v-model="contact_email">
-                    <span v-if="errors.email" class="invalid-feedback" role="alert" style="display: block;">
-                      <strong v-for="error in errors.email">{{ error }}</strong>
+                    <span v-if="errors.contact_email"
+                          class="invalid-feedback"
+                          role="alert"
+                          style="display: block;"
+                    >
+                      <strong v-for="error in errors.contact_email">{{ error }}</strong>
                     </span>
                   </div>
                 </li>
@@ -215,8 +241,12 @@
                   </div>
                   <div class="right">
                     <input type="text" v-model="contact_address">
-                    <span v-if="errors.address" class="invalid-feedback" role="alert" style="display: block;">
-                      <strong v-for="error in errors.address">{{ error }}</strong>
+                    <span v-if="errors.contact_address"
+                          class="invalid-feedback"
+                          role="alert"
+                          style="display: block;"
+                    >
+                      <strong v-for="error in errors.contact_address">{{ error }}</strong>
                     </span>
                   </div>
                 </li>
@@ -378,8 +408,6 @@ export default {
             defaultPayment = payment.id;
           }
         });
-        console.log(needDefaultPayment);
-        console.log(defaultPayment);
         if (needDefaultPayment) {
           this.payment = defaultPayment;
         }

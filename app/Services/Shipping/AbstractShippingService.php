@@ -57,6 +57,12 @@ abstract class AbstractShippingService implements InterfaceShippingService
         return $config['is_default'] ?? false;
     }
 
+    public function needAddress(): bool
+    {
+        $config = $this->getConfig();
+        return $config['need_address'] ?? false;
+    }
+
     public function isValid(): bool
     {
         return true;

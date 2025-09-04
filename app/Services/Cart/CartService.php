@@ -68,4 +68,9 @@ class CartService
         }
         return $total;
     }
+
+    public function isValid(): bool
+    {
+        return empty($this->cart) === false;
+    }
 }

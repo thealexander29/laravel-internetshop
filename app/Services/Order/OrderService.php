@@ -16,8 +16,9 @@ use App\Services\Shipping\AllShippingsService;
 class OrderService
 {
     private CartService $cartService;
-    private AbstractShippingService $shippingService;
-    private AbstractPaymentService $paymentService;
+    private ?AbstractShippingService $shippingService;
+    private ?AbstractPaymentService $paymentService;
+    private array $errors = [];
 
     public function __construct(array $data)
     {
@@ -44,7 +45,9 @@ class OrderService
             return;
         }
         $this->shippingService = $allShippings->getShippingByCode($shipping->code);
-        $this->shippingService->setShipping($shipping);
+        if ($this->shippingService) {
+            $this->shippingService->setShipping($shipping);
+        }
     }
 
     private function initPaymentService(array $data): void
@@ -59,7 +62,9 @@ class OrderService
             return;
         }
         $this->paymentService = $allPayments->getPaymentByCode($payment->code);
-        $this->paymentService->setPayment($payment);
+        if ($this->paymentService) {
+            $this->paymentService->setPayment($payment);
+        }
     }
 
     public function getCartService(): CartService
@@ -67,14 +72,78 @@ class OrderService
         return $this->cartService;
     }
 
-    public function getShippingService(): AbstractShippingService
+    public function getShippingService(): ?AbstractShippingService
     {
         return $this->shippingService;
     }
 
-    public function getPaymentService(): AbstractPaymentService
+    public function getPaymentService(): ?AbstractPaymentService
     {
         return $this->paymentService;
+    }
+
+    public function isValid(): bool
+    {
+        return $this->isValidCart() && $this->isValidShipping() && $this->isValidPayment();
+    }
+
+    private function isValidCart(): bool
+    {
+        if ($this->getCartService()->isValid() === false) {
+            $this->addError('cart', 'Cart is empty');
+            return false;
+        }
+        return true;
+    }
+
+    private function isValidShipping(): bool
+    {
+        $shippingService = $this->getShippingService();
+        if ($shippingService === null) {
+            $this->addError('shipping', 'Shipping is empty');
+            return false;
+        }
+        if ($shippingService->isValid() === false) {
+            $this->addError('shipping', 'Shipping is not valid');
+            return false;
+        }
+        return true;
+    }
+
+    private function isValidPayment(): bool
+    {
+        $paymentService = $this->getPaymentService();
+        if ($paymentService === null) {
+            $this->addError('payment', 'Payment is empty');
+            return false;
+        }
+        if ($paymentService->isValid() === false) {
+            $this->addError('payment', 'Payment is not valid');
+            return false;
+        }
+        return true;
+    }
+
+    public function isValidData(array $data): bool
+    {
+        if ($this->isValid() === false) {
+            return false;
+        }
+        if ($this->getShippingService()->needAddress() && empty($data['contact_address'])) {
+            $this->addError('contact_address', 'Address is required for selected shipping');
+            return false;
+        }
+        return true;
+    }
+
+    private function addError(string $key, string $message): void
+    {
+        $this->errors[$key][] = $message;
+    }
+
+    public function getErrors(): array
+    {
+        return $this->errors;
     }
 
     public function storeOrderForAuthUser(array $data): Order

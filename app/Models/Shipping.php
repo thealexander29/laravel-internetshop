@@ -47,6 +47,11 @@ class Shipping extends Model
         return $this->getShippingService()->isDefault();
     }
 
+    public function getNeedAddressAttribute(): bool
+    {
+        return $this->getShippingService()->needAddress();
+    }
+
     public function getIsValidAttribute(): bool
     {
         return $this->getShippingService()->isValid();
