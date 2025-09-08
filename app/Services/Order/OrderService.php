@@ -12,15 +12,33 @@ use App\Services\Payment\AbstractPaymentService;
 use App\Services\Payment\AllPaymentsService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
+use Illuminate\Support\Facades\Config;
 
 class OrderService
 {
+    private ?Order $order = null;
     private CartService $cartService;
     private ?AbstractShippingService $shippingService;
     private ?AbstractPaymentService $paymentService;
     private array $errors = [];
+    private array $configStatus = [];
 
-    public function __construct(array $data)
+    public function __construct(?Order $order = null, array $data = [])
+    {
+        $order ? $this->initFromOrder($order) : $this->initFromData($data);
+    }
+
+    private function initFromOrder(Order $order): void
+    {
+        $this->initFromData([
+            'cart'        => $order->cart,
+            'shipping_id' => $order->shipping_id,
+            'payment_id'  => $order->payment_id,
+        ]);
+        $this->setOrder($order);
+    }
+
+    private function initFromData(array $data): void
     {
         $this->initCartService($data);
         $this->initShippingService($data);
@@ -65,6 +83,16 @@ class OrderService
         if ($this->paymentService) {
             $this->paymentService->setPayment($payment);
         }
+    }
+
+    public function getOrder(): ?Order
+    {
+        return $this->order;
+    }
+
+    public function setOrder(Order $order): void
+    {
+        $this->order = $order;
     }
 
     public function getCartService(): CartService
@@ -161,18 +189,21 @@ class OrderService
             'payment_id'  => $data['payment_id'],
             'total_price' => $this->getOrderTotal(),
         ]);
-        $this->storeOrderProducts($order);
-        $this->storeOrderContacts($order, $data);
+        if ($order) {
+            $this->storeOrderProducts();
+            $this->storeOrderContacts($data);
+        }
+        $this->setOrder($order);
         return $order;
     }
 
-    private function storeOrderProducts(Order $order): array
+    private function storeOrderProducts(): array
     {
         $orderProducts = [];
         foreach ($this->getCartService()->getCart() as $item) {
             $product = $item['product'];
             $orderProduct = OrderProduct::create([
-                'order_id'    => $order->id,
+                'order_id'    => $this->getOrder()->id,
                 'product_id'  => $product['id'],
                 'title'       => $product['title'],
                 'price'       => $product['price'],
@@ -184,10 +215,10 @@ class OrderService
         return $orderProducts;
     }
 
-    private function storeOrderContacts(Order $order, array $data): OrderContact
+    private function storeOrderContacts(array $data): OrderContact
     {
         return OrderContact::create([
-            'order_id'   => $order->id,
+            'order_id'   => $this->getOrder()->id,
             'name'       => $data['contact_name'],
             'surname'    => $data['contact_surname'] ?? '',
             'patronymic' => $data['contact_patronymic'] ?? '',
@@ -199,5 +230,90 @@ class OrderService
     public function getOrderTotal(): float
     {
         return $this->getCartService()->getCartTotal() + $this->getShippingService()->getCost();
+    }
+
+    private function initConfigStatus(): void
+    {
+        $this->configStatus = Config::get('order_status') ?? [];
+    }
+
+    private function getConfigStatus(): array
+    {
+        if (empty($this->configStatus)) {
+            $this->initConfigStatus();
+        }
+        return $this->configStatus;
+    }
+
+    private function getStatuses(): array
+    {
+        return $this->getConfigStatus()['statuses'] ?? [];
+    }
+
+    public function getStatusInfo(string $status): array
+    {
+        return $this->getStatuses()[$status] ?? [];
+    }
+
+    public function getNextStatusCode(?string $currentStatus = null): ?string
+    {
+        if ($currentStatus === null) {
+            $currentStatus = $this->getOrder()->status;
+        }
+        $nextStatusCode = $this->getStatuses()[$currentStatus]['next'] ?? null;
+        if ($nextStatusCode === null || empty($this->getShippingService()?->getCode())) {
+            return null;
+        }
+        $nextStatus = $this->getStatusInfo($nextStatusCode);
+        if (empty($nextStatus['skip_shippings'])) {
+            return $nextStatusCode;
+        }
+        return in_array($this->getShippingService()->getCode(), $nextStatus['skip_shippings'], true)
+            ? $this->getNextStatusCode($nextStatusCode)
+            : $nextStatusCode;
+    }
+
+    public function getDefaultStatus(): string
+    {
+        return $this->getConfigStatus()['default_status'] ?? '';
+    }
+
+    public function getCompletedStatus(): string
+    {
+        return $this->getConfigStatus()['complete_status'] ?? '';
+    }
+
+    public function getCancelStatus(): string
+    {
+        return $this->getConfigStatus()['cancel_status'] ?? '';
+    }
+
+    public function getErrorStatus(): string
+    {
+        return $this->getConfigStatus()['error_status'] ?? '';
+    }
+
+    public function canNext(): bool
+    {
+        return $this->getNextStatusCode() !== null;
+    }
+
+    public function canReset(): bool
+    {
+        return $this->getOrder()?->status !== $this->getDefaultStatus();
+    }
+
+    public function canComplete(): bool
+    {
+        return in_array($this->getOrder()?->status, [
+                $this->getCompletedStatus(),
+                $this->getCancelStatus(),
+                $this->getErrorStatus(),
+            ], true) === false;
+    }
+
+    public function canCancel(): bool
+    {
+        return $this->getOrder()?->status !== $this->getCancelStatus();
     }
 }

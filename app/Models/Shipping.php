@@ -17,7 +17,7 @@ class Shipping extends Model
 
     public function initOrderService(array $data = []): void
     {
-        $this->orderService = new OrderService($data);
+        $this->orderService = new OrderService(data: $data);
     }
 
     private function initShippingService(): void

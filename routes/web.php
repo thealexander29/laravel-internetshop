@@ -53,6 +53,10 @@ Route::group([
         Route::get('/{order}/edit', \App\Http\Controllers\Order\EditController::class)->name('order.edit');
         Route::get('/{order}', \App\Http\Controllers\Order\ShowController::class)->name('order.show');
         Route::patch('/{order}', \App\Http\Controllers\Order\UpdateController::class)->name('order.update');
+        Route::post('/{order}/next', [\App\Http\Controllers\Order\UpdateStatusController::class, 'next'])->name('order.status.next');
+        Route::post('/{order}/complete', [\App\Http\Controllers\Order\UpdateStatusController::class, 'complete'])->name('order.status.complete');
+        Route::post('/{order}/reset', [\App\Http\Controllers\Order\UpdateStatusController::class, 'reset'])->name('order.status.reset');
+        Route::post('/{order}/cancel', [\App\Http\Controllers\Order\UpdateStatusController::class, 'cancel'])->name('order.status.cancel');
     });
     Route::group(['prefix' => 'payments'], function () {
         Route::get('/', \App\Http\Controllers\Payment\IndexController::class)->name('payment.index');

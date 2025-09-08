@@ -19,7 +19,7 @@ class StoreController extends Controller
     public function __invoke(StoreRequest $request): JsonResponse|OrderResource
     {
         $data = $request->validated();
-        $orderService = new OrderService($data);
+        $orderService = new OrderService(data: $data);
         if ($orderService->isValidData($data) === false) {
             return response()->json([
                 'response_code' => 422,

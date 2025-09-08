@@ -16,6 +16,38 @@
                     <div class="me-3">
                         <a href="{{ route('order.edit', $order->id) }}" class="btn btn-primary">Редактировать</a>
                     </div>
+                    @if ($order->canNext)
+                        <div class="me-3">
+                            <form action="{{ route('order.status.next', $order->id) }}" method="post">
+                                @csrf
+                                <input type="submit" class="btn btn-success" value="Продвинуть">
+                            </form>
+                        </div>
+                    @endif
+                    @if ($order->canComplete)
+                        <div class="me-3">
+                            <form action="{{ route('order.status.complete', $order->id) }}" method="post">
+                                @csrf
+                                <input type="submit" class="btn btn-warning" value="Завершить">
+                            </form>
+                        </div>
+                    @endif
+                    @if ($order->canReset)
+                        <div class="me-3">
+                            <form action="{{ route('order.status.reset', $order->id) }}" method="post">
+                                @csrf
+                                <input type="submit" class="btn btn-secondary" value="Перезапустить">
+                            </form>
+                        </div>
+                    @endif
+                    @if ($order->canCancel)
+                        <div class="me-3">
+                            <form action="{{ route('order.status.cancel', $order->id) }}" method="post">
+                                @csrf
+                                <input type="submit" class="btn btn-danger" value="Отменить">
+                            </form>
+                        </div>
+                    @endif
                 </div>
             @endcan
             <!-- /.card-header -->
@@ -87,6 +119,10 @@
                         <tr>
                             <td>Стоимость заказа</td>
                             <td>{{ $order->total_price }}</td>
+                        </tr>
+                        <tr>
+                            <td>Статус заказа</td>
+                            <td>{{ $order->status_info['title'] }}</td>
                         </tr>
                         <tr>
                             <td>Статус оплаты</td>
