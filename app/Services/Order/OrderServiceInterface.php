@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Services\Order;
+
+use App\Models\Order;
+use App\Services\Cart\CartService;
+use App\Services\Payment\AbstractPaymentService;
+use App\Services\Shipping\AbstractShippingService;
+
+interface OrderServiceInterface
+{
+    public function getOrder(): ?Order;
+
+    public function setOrder(Order $order): void;
+
+    public function getOrderStatusService(): OrderStatusService;
+
+    public function getCartService(): CartService;
+
+    public function getShippingService(): ?AbstractShippingService;
+
+    public function getPaymentService(): ?AbstractPaymentService;
+
+    public function isValid(): bool;
+
+    public function isValidData(array $data): bool;
+
+    public function getErrors(): array;
+
+    public function storeOrderForAuthUser(array $data): Order;
+
+    public function storeOrder(array $data): Order;
+
+    public function getOrderTotal(): float;
+}

@@ -12,14 +12,14 @@ use App\Services\Payment\AbstractPaymentService;
 use App\Services\Payment\AllPaymentsService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
-use Illuminate\Support\Facades\Config;
 
-class OrderService
+class OrderService implements OrderServiceInterface
 {
     private ?Order $order = null;
     private CartService $cartService;
     private ?AbstractShippingService $shippingService;
     private ?AbstractPaymentService $paymentService;
+    private ?OrderStatusService $orderStatusService;
     private array $errors = [];
     private array $configStatus = [];
 
@@ -40,15 +40,21 @@ class OrderService
 
     private function initFromData(array $data): void
     {
+        $this->initOrderStatusService();
         $this->initCartService($data);
         $this->initShippingService($data);
         $this->initPaymentService($data);
     }
 
+    private function initOrderStatusService(): void
+    {
+        $this->orderStatusService = new OrderStatusService($this);
+    }
+
     private function initCartService(array $data): void
     {
-        $this->cartService = new CartService($this);
-        $this->cartService->init($data['cart'] ?? []);
+        $cartData = $data['cart'] ?? [];
+        $this->cartService = new CartService($this, $cartData);
     }
 
     private function initShippingService(array $data): void
@@ -93,6 +99,11 @@ class OrderService
     public function setOrder(Order $order): void
     {
         $this->order = $order;
+    }
+
+    public function getOrderStatusService(): OrderStatusService
+    {
+        return $this->orderStatusService;
     }
 
     public function getCartService(): CartService
@@ -230,90 +241,5 @@ class OrderService
     public function getOrderTotal(): float
     {
         return $this->getCartService()->getCartTotal() + $this->getShippingService()->getCost();
-    }
-
-    private function initConfigStatus(): void
-    {
-        $this->configStatus = Config::get('order_status') ?? [];
-    }
-
-    private function getConfigStatus(): array
-    {
-        if (empty($this->configStatus)) {
-            $this->initConfigStatus();
-        }
-        return $this->configStatus;
-    }
-
-    private function getStatuses(): array
-    {
-        return $this->getConfigStatus()['statuses'] ?? [];
-    }
-
-    public function getStatusInfo(string $status): array
-    {
-        return $this->getStatuses()[$status] ?? [];
-    }
-
-    public function getNextStatusCode(?string $currentStatus = null): ?string
-    {
-        if ($currentStatus === null) {
-            $currentStatus = $this->getOrder()->status;
-        }
-        $nextStatusCode = $this->getStatuses()[$currentStatus]['next'] ?? null;
-        if ($nextStatusCode === null || empty($this->getShippingService()?->getCode())) {
-            return null;
-        }
-        $nextStatus = $this->getStatusInfo($nextStatusCode);
-        if (empty($nextStatus['skip_shippings'])) {
-            return $nextStatusCode;
-        }
-        return in_array($this->getShippingService()->getCode(), $nextStatus['skip_shippings'], true)
-            ? $this->getNextStatusCode($nextStatusCode)
-            : $nextStatusCode;
-    }
-
-    public function getDefaultStatus(): string
-    {
-        return $this->getConfigStatus()['default_status'] ?? '';
-    }
-
-    public function getCompletedStatus(): string
-    {
-        return $this->getConfigStatus()['complete_status'] ?? '';
-    }
-
-    public function getCancelStatus(): string
-    {
-        return $this->getConfigStatus()['cancel_status'] ?? '';
-    }
-
-    public function getErrorStatus(): string
-    {
-        return $this->getConfigStatus()['error_status'] ?? '';
-    }
-
-    public function canNext(): bool
-    {
-        return $this->getNextStatusCode() !== null;
-    }
-
-    public function canReset(): bool
-    {
-        return $this->getOrder()?->status !== $this->getDefaultStatus();
-    }
-
-    public function canComplete(): bool
-    {
-        return in_array($this->getOrder()?->status, [
-                $this->getCompletedStatus(),
-                $this->getCancelStatus(),
-                $this->getErrorStatus(),
-            ], true) === false;
-    }
-
-    public function canCancel(): bool
-    {
-        return $this->getOrder()?->status !== $this->getCancelStatus();
     }
 }

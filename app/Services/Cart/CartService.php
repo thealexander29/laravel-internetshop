@@ -6,14 +6,15 @@ use App\Http\Resources\Product\ProductResource;
 use App\Models\Product;
 use App\Services\Order\OrderService;
 
-class CartService
+class CartService implements CartServiceInterface
 {
     private array $cart = [];
     private OrderService $orderService;
 
-    public function __construct(OrderService $orderService)
+    public function __construct(OrderService $orderService, array $data)
     {
         $this->orderService = $orderService;
+        $this->init($data);
     }
 
     public function getOrderService(): OrderService
@@ -21,7 +22,7 @@ class CartService
         return $this->orderService;
     }
 
-    public function init(array $data): void
+    private function init(array $data): void
     {
         $cart = [];
         $productIds = $this->getProductIds($data);
@@ -36,7 +37,7 @@ class CartService
         $this->cart = $cart;
     }
 
-    public function getProductIds(array $data): array
+    private function getProductIds(array $data): array
     {
         return array_column($data, 'id');
     }

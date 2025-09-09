@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\Order\OrderService;
+use App\Services\Order\OrderStatusService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -27,6 +28,11 @@ class Order extends Model
         return $this->orderService;
     }
 
+    public function getOrderStatusService(): OrderStatusService
+    {
+        return $this->getOrderService()->getOrderStatusService();
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -47,34 +53,6 @@ class Order extends Model
         return $this->belongsTo(OrderContact::class);
     }
 
-    private function setStatus(string $status): bool
-    {
-        return $this->update([
-            'status' => $status,
-        ]);
-    }
-
-    public function setDefaultStatus(): bool
-    {
-        return $this->setStatus($this->getOrderService()->getDefaultStatus());
-    }
-
-    public function setCompletedStatus(): bool
-    {
-        return $this->setStatus($this->getOrderService()->getCompletedStatus());
-    }
-
-    public function setCancelStatus(): bool
-    {
-        return $this->setStatus($this->getOrderService()->getCancelStatus());
-    }
-
-    public function setNextStatus(): bool
-    {
-        $nextStatusCode = $this->getOrderService()->getNextStatusCode() ?? null;
-        return $nextStatusCode !== null && $this->setStatus($nextStatusCode);
-    }
-
     public function getCartAttribute(): array
     {
         $cart = [];
@@ -87,28 +65,56 @@ class Order extends Model
         return $cart;
     }
 
+    private function setStatus(string $status): bool
+    {
+        return $this->update([
+            'status' => $status,
+        ]);
+    }
+
+    public function setDefaultStatus(): bool
+    {
+        return $this->setStatus($this->getOrderStatusService()->getDefaultStatus());
+    }
+
+    public function setCompletedStatus(): bool
+    {
+        return $this->setStatus($this->getOrderStatusService()->getCompletedStatus());
+    }
+
+    public function setCancelStatus(): bool
+    {
+        return $this->setStatus($this->getOrderStatusService()->getCancelStatus());
+    }
+
+    public function setNextStatus(): bool
+    {
+        $nextStatusCode = $this->getOrderStatusService()->getNextStatusCode() ?? null;
+        return $nextStatusCode !== null && $this->setStatus($nextStatusCode);
+    }
+
     public function getCanNextAttribute(): bool
     {
-        return $this->getOrderService()->canNext();
+        return $this->getOrderStatusService()->canNext();
     }
 
     public function getCanCompleteAttribute(): bool
     {
-        return $this->getOrderService()->canComplete();
+        return $this->getOrderStatusService()->canComplete();
     }
 
     public function getCanResetAttribute(): bool
     {
-        return $this->getOrderService()->canReset();
+        return $this->getOrderStatusService()->canReset();
     }
 
     public function getCanCancelAttribute(): bool
     {
-        return $this->getOrderService()->canCancel();
+        return $this->getOrderStatusService()->canCancel();
     }
 
     public function getStatusInfoAttribute(): array
     {
-        return $this->getOrderService()->getStatusInfo($this->status);
+        return $this->getOrderStatusService()->getStatusInfo($this->status);
     }
 }
