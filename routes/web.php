@@ -57,6 +57,8 @@ Route::group([
         Route::post('/{order}/complete', [\App\Http\Controllers\Order\UpdateStatusController::class, 'complete'])->name('order.status.complete');
         Route::post('/{order}/reset', [\App\Http\Controllers\Order\UpdateStatusController::class, 'reset'])->name('order.status.reset');
         Route::post('/{order}/cancel', [\App\Http\Controllers\Order\UpdateStatusController::class, 'cancel'])->name('order.status.cancel');
+        Route::post('/{order}/pay', [\App\Http\Controllers\Order\UpdatePaymentStatusController::class, 'pay'])->name('order.payment_status.pay');
+        Route::post('/{order}/refund', [\App\Http\Controllers\Order\UpdatePaymentStatusController::class, 'refund'])->name('order.payment_status.refund');
     });
     Route::group(['prefix' => 'payments'], function () {
         Route::get('/', \App\Http\Controllers\Payment\IndexController::class)->name('payment.index');

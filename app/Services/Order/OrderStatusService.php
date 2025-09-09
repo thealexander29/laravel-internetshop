@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Config;
 
 class OrderStatusService implements OrderStatusServiceInterface
 {
+    const CONFIG_NAME = 'order_status';
+
     private OrderService $orderService;
 
     private array $config = [];
@@ -16,6 +18,19 @@ class OrderStatusService implements OrderStatusServiceInterface
     {
         $this->orderService = $orderService;
         $this->initConfig();
+    }
+
+    private function initConfig(): void
+    {
+        $this->config = Config::get(self::CONFIG_NAME) ?? [];
+    }
+
+    private function getConfig(): array
+    {
+        if (empty($this->config)) {
+            $this->initConfig();
+        }
+        return $this->config;
     }
 
     private function getOrderService(): OrderService
@@ -28,22 +43,14 @@ class OrderStatusService implements OrderStatusServiceInterface
         return $this->getOrderService()->getOrder();
     }
 
+    private function getOrderStatus(): ?string
+    {
+        return $this->getOrder()->status ?? null;
+    }
+
     private function getShippingService(): ?AbstractShippingService
     {
         return $this->getOrderService()->getShippingService();
-    }
-
-    private function initConfig(): void
-    {
-        $this->config = Config::get('order_status') ?? [];
-    }
-
-    private function getConfig(): array
-    {
-        if (empty($this->config)) {
-            $this->initConfig();
-        }
-        return $this->config;
     }
 
     private function getStatuses(): array
@@ -101,12 +108,12 @@ class OrderStatusService implements OrderStatusServiceInterface
 
     public function canReset(): bool
     {
-        return $this->getOrder()?->status !== $this->getDefaultStatus();
+        return $this->getOrderStatus() !== $this->getDefaultStatus();
     }
 
     public function canComplete(): bool
     {
-        return in_array($this->getOrder()?->status, [
+        return in_array($this->getOrderStatus(), [
                 $this->getCompletedStatus(),
                 $this->getCancelStatus(),
                 $this->getErrorStatus(),
@@ -115,6 +122,6 @@ class OrderStatusService implements OrderStatusServiceInterface
 
     public function canCancel(): bool
     {
-        return $this->getOrder()?->status !== $this->getCancelStatus();
+        return $this->getOrderStatus() !== $this->getCancelStatus();
     }
 }

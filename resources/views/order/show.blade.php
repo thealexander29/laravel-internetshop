@@ -48,6 +48,22 @@
                             </form>
                         </div>
                     @endif
+                    @if ($order->canPay)
+                        <div class="me-3">
+                            <form action="{{ route('order.payment_status.pay', $order->id) }}" method="post">
+                                @csrf
+                                <input type="submit" class="btn btn-success" value="Принять оплату">
+                            </form>
+                        </div>
+                    @endif
+                    @if ($order->canRefund)
+                        <div class="me-3">
+                            <form action="{{ route('order.payment_status.refund', $order->id) }}" method="post">
+                                @csrf
+                                <input type="submit" class="btn btn-danger" value="Вернуть оплату">
+                            </form>
+                        </div>
+                    @endif
                 </div>
             @endcan
             <!-- /.card-header -->
@@ -126,7 +142,7 @@
                         </tr>
                         <tr>
                             <td>Статус оплаты</td>
-                            <td>{{ $order->payment_status }}</td>
+                            <td>{{ $order->payment_status_info['title'] }}</td>
                         </tr>
                     </tbody>
                 </table>

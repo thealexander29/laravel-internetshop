@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\Order\OrderService;
 use App\Services\Order\OrderStatusService;
+use App\Services\Order\PaymentStatusService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -31,6 +32,11 @@ class Order extends Model
     public function getOrderStatusService(): OrderStatusService
     {
         return $this->getOrderService()->getOrderStatusService();
+    }
+
+    public function getPaymentStatusService(): PaymentStatusService
+    {
+        return $this->getOrderService()->getPaymentStatusService();
     }
 
     public function user(): BelongsTo
@@ -72,17 +78,17 @@ class Order extends Model
         ]);
     }
 
-    public function setDefaultStatus(): bool
+    public function reset(): bool
     {
         return $this->setStatus($this->getOrderStatusService()->getDefaultStatus());
     }
 
-    public function setCompletedStatus(): bool
+    public function complete(): bool
     {
         return $this->setStatus($this->getOrderStatusService()->getCompletedStatus());
     }
 
-    public function setCancelStatus(): bool
+    public function cancel(): bool
     {
         return $this->setStatus($this->getOrderStatusService()->getCancelStatus());
     }
@@ -116,5 +122,37 @@ class Order extends Model
     public function getStatusInfoAttribute(): array
     {
         return $this->getOrderStatusService()->getStatusInfo($this->status);
+    }
+
+    private function setPaymentStatus(string $paymentStatus): bool
+    {
+        return $this->update([
+            'payment_status' => $paymentStatus,
+        ]);
+    }
+
+    public function pay(): bool
+    {
+        return $this->setPaymentStatus($this->getPaymentStatusService()->getPaidStatus());
+    }
+
+    public function refund(): bool
+    {
+        return $this->setPaymentStatus($this->getPaymentStatusService()->getDefaultStatus());
+    }
+
+    public function getCanPayAttribute(): bool
+    {
+        return $this->getPaymentStatusService()->canPay();
+    }
+
+    public function getCanRefundAttribute(): bool
+    {
+        return $this->getPaymentStatusService()->canRefund();
+    }
+
+    public function getPaymentStatusInfoAttribute(): array
+    {
+        return $this->getPaymentStatusService()->getStatusInfo($this->payment_status);
     }
 }

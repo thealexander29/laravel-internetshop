@@ -20,8 +20,8 @@ class OrderService implements OrderServiceInterface
     private ?AbstractShippingService $shippingService;
     private ?AbstractPaymentService $paymentService;
     private ?OrderStatusService $orderStatusService;
+    private ?PaymentStatusService $paymentStatusService;
     private array $errors = [];
-    private array $configStatus = [];
 
     public function __construct(?Order $order = null, array $data = [])
     {
@@ -40,15 +40,11 @@ class OrderService implements OrderServiceInterface
 
     private function initFromData(array $data): void
     {
-        $this->initOrderStatusService();
         $this->initCartService($data);
         $this->initShippingService($data);
         $this->initPaymentService($data);
-    }
-
-    private function initOrderStatusService(): void
-    {
-        $this->orderStatusService = new OrderStatusService($this);
+        $this->initOrderStatusService();
+        $this->initPaymentStatusService();
     }
 
     private function initCartService(array $data): void
@@ -91,6 +87,16 @@ class OrderService implements OrderServiceInterface
         }
     }
 
+    private function initOrderStatusService(): void
+    {
+        $this->orderStatusService = new OrderStatusService($this);
+    }
+
+    private function initPaymentStatusService(): void
+    {
+        $this->paymentStatusService = new PaymentStatusService($this);
+    }
+
     public function getOrder(): ?Order
     {
         return $this->order;
@@ -99,11 +105,6 @@ class OrderService implements OrderServiceInterface
     public function setOrder(Order $order): void
     {
         $this->order = $order;
-    }
-
-    public function getOrderStatusService(): OrderStatusService
-    {
-        return $this->orderStatusService;
     }
 
     public function getCartService(): CartService
@@ -119,6 +120,16 @@ class OrderService implements OrderServiceInterface
     public function getPaymentService(): ?AbstractPaymentService
     {
         return $this->paymentService;
+    }
+
+    public function getOrderStatusService(): OrderStatusService
+    {
+        return $this->orderStatusService;
+    }
+
+    public function getPaymentStatusService(): PaymentStatusService
+    {
+        return $this->paymentStatusService;
     }
 
     public function isValid(): bool

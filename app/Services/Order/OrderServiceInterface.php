@@ -13,13 +13,15 @@ interface OrderServiceInterface
 
     public function setOrder(Order $order): void;
 
-    public function getOrderStatusService(): OrderStatusService;
-
     public function getCartService(): CartService;
 
     public function getShippingService(): ?AbstractShippingService;
 
     public function getPaymentService(): ?AbstractPaymentService;
+
+    public function getOrderStatusService(): OrderStatusService;
+
+    public function getPaymentStatusService(): PaymentStatusService;
 
     public function isValid(): bool;
 
