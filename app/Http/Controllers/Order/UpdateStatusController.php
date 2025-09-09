@@ -4,9 +4,7 @@ namespace App\Http\Controllers\Order;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Services\Order\OrderService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Config;
 
 class UpdateStatusController extends Controller
 {

@@ -17,10 +17,10 @@ class OrderService implements OrderServiceInterface
 {
     private ?Order $order = null;
     private CartService $cartService;
-    private ?AbstractShippingService $shippingService;
-    private ?AbstractPaymentService $paymentService;
-    private ?OrderStatusService $orderStatusService;
-    private ?PaymentStatusService $paymentStatusService;
+    private ?AbstractShippingService $shippingService = null;
+    private ?AbstractPaymentService $paymentService = null;
+    private OrderStatusService $orderStatusService;
+    private PaymentStatusService $paymentStatusService;
     private array $errors = [];
 
     public function __construct(?Order $order = null, array $data = [])
