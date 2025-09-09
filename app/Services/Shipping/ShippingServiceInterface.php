@@ -4,7 +4,7 @@ namespace App\Services\Shipping;
 
 use App\Models\Shipping;
 
-interface InterfaceShippingService
+interface ShippingServiceInterface
 {
     public function getCode();
 

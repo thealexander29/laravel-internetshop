@@ -6,7 +6,7 @@ use App\Models\Shipping;
 use App\Services\Order\OrderService;
 use Illuminate\Support\Facades\Config;
 
-abstract class AbstractShippingService implements InterfaceShippingService
+abstract class AbstractShippingService implements ShippingServiceInterface
 {
     private OrderService $orderService;
     private Shipping $shipping;

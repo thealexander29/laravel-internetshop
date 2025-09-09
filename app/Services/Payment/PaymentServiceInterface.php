@@ -4,7 +4,7 @@ namespace App\Services\Payment;
 
 use App\Models\Payment;
 
-interface InterfacePaymentService
+interface PaymentServiceInterface
 {
     public function getCode();
 

@@ -6,7 +6,7 @@ use App\Models\Payment;
 use App\Services\Order\OrderService;
 use Illuminate\Support\Facades\Config;
 
-abstract class AbstractPaymentService implements InterfacePaymentService
+abstract class AbstractPaymentService implements PaymentServiceInterface
 {
     private OrderService $orderService;
     private Payment $payment;
