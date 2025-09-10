@@ -75,11 +75,12 @@
             @enderror
         </div>
         <div class="mb-3">
-            <input type="text"
+            <input type="number"
                    name="age"
                    value="{{ old('age') }}"
                    class="form-control"
                    placeholder="Возраст"
+                   min="0"
             >
             @error('age')
                 <p class="text-danger">{{ $message }}</p>
@@ -124,6 +125,20 @@
                     @endforeach
                 </select>
                 @error('role')
+                    <p class="text-danger">{{ $message }}</p>
+                @enderror
+            </div>
+        @endcan
+        @can('canSetBalance', auth()->user())
+            <div class="mb-3">
+                <input type="number"
+                       name="balance"
+                       value="{{ old('balance') }}"
+                       class="form-control"
+                       placeholder="Баланс"
+                       min="0"
+                >
+                @error('balance')
                     <p class="text-danger">{{ $message }}</p>
                 @enderror
             </div>

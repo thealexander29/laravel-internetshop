@@ -30,6 +30,7 @@
                         <th>Пол</th>
                         <th>Адрес</th>
                         <th>Роль</th>
+                        <th>Баланс</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -44,6 +45,7 @@
                                 <td>{{ $user->genderTitle }}</td>
                                 <td>{{ $user->address }}</td>
                                 <td>{{ $user->role }}</td>
+                                <td>{{ $user->balance }}</td>
                             </tr>
                         @endforeach
                     </tbody>

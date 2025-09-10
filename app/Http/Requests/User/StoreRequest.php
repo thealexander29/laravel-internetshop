@@ -31,6 +31,7 @@ class StoreRequest extends FormRequest
             'address'    => 'nullable|string',
             'gender'     => 'nullable|integer',
             'role'       => 'nullable|string',
+            'balance'    => 'nullable|integer',
         ];
     }
 }

@@ -67,6 +67,10 @@
                             <td>Роль</td>
                             <td>{{ $user->role }}</td>
                         </tr>
+                        <tr>
+                            <td>Баланс</td>
+                            <td>{{ $user->balance }}</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>

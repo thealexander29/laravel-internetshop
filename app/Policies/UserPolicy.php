@@ -67,6 +67,11 @@ class UserPolicy
         return $user->isSuperAdmin();
     }
 
+    public function canSetBalance(User $user, User $model): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
     private function isAuthorizedUser(User $user, User $model): bool
     {
         return $user->id === $model->id;
