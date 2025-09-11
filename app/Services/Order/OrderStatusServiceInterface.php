@@ -4,6 +4,8 @@ namespace App\Services\Order;
 
 interface OrderStatusServiceInterface
 {
+    public function getOrderStatus(): ?string;
+
     public function getStatusInfo(?string $status = null): array;
 
     public function getNextStatusCode(?string $currentStatus = null): ?string;
@@ -24,7 +26,17 @@ interface OrderStatusServiceInterface
 
     public function canCancel(): bool;
 
+    public function canUserCancel(): bool;
+
     public function canUserClick(): bool;
 
-    public function canUserCancel(): bool;
+    public function reset(): bool;
+
+    public function complete(): bool;
+
+    public function cancel(bool $checkUser = false): bool;
+
+    public function click(bool $checkUser = false): bool;
+
+    public function setNextStatus(): bool;
 }

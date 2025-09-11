@@ -12,7 +12,11 @@ interface PaymentStatusServiceInterface
 
     public function canPay(): bool;
 
+    public function canUserPay(): bool;
+
     public function canRefund(): bool;
 
-    public function canUserPay(): bool;
+    public function pay(bool $checkUser = false): bool;
+
+    public function refund(): bool;
 }
