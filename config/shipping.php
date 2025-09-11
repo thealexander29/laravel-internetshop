@@ -11,7 +11,7 @@ return [
         ],
         'cost'         => [
             'type'  => 'fix',
-            'value' => 200,
+            'value' => 100,
         ],
         'need_address' => true,
     ],
@@ -19,9 +19,9 @@ return [
         'is_default'   => false,
         'cost'         => [
             'type'  => 'percent',
-            'value' => 10,
+            'value' => 5,
         ],
-        'max_cost'     => 500,
+        'min_cost'     => 100,
         'need_address' => true,
     ],
 ];

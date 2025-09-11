@@ -12,6 +12,8 @@ use App\Services\Payment\AbstractPaymentService;
 use App\Services\Payment\AllPaymentsService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
+use Exception;
+use Illuminate\Support\Facades\DB;
 
 class OrderService implements OrderServiceInterface
 {
@@ -196,26 +198,37 @@ class OrderService implements OrderServiceInterface
         return $this->errors;
     }
 
-    public function storeOrderForAuthUser(array $data): Order
+    public function storeOrderForAuthUser(array $data): Order|false
     {
         return $this->storeOrder(array_merge($data, [
             'user_id' => auth()->user()->id,
         ]));
     }
 
-    public function storeOrder(array $data): Order
+    public function storeOrder(array $data): Order|false
     {
-        $order = Order::create([
-            'user_id'     => $data['user_id'],
-            'shipping_id' => $data['shipping_id'],
-            'payment_id'  => $data['payment_id'],
-            'total_price' => $this->getOrderTotal(),
-        ]);
-        if ($order) {
-            $this->storeOrderProducts();
-            $this->storeOrderContacts($data);
+        if ($this->isValidData($data) === false) {
+            return false;
         }
-        $this->setOrder($order);
+        try {
+            DB::beginTransaction();
+            $order = Order::create([
+                'user_id'     => $data['user_id'],
+                'shipping_id' => $data['shipping_id'],
+                'payment_id'  => $data['payment_id'],
+                'total_price' => $this->getTotal(),
+            ]);
+            if ($order) {
+                $this->setOrder($order);
+                $this->storeOrderProducts();
+                $this->storeOrderContacts($data);
+            }
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            $this->addError('cart', 'Создание заказа недоступно по техническим причинам');
+            return false;
+        }
         return $order;
     }
 
@@ -249,7 +262,7 @@ class OrderService implements OrderServiceInterface
         ]);
     }
 
-    public function getOrderTotal(): float
+    public function getTotal(): float
     {
         return $this->getCartService()->getCartTotal() + $this->getShippingService()->getCost();
     }

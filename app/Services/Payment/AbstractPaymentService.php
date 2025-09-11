@@ -54,11 +54,31 @@ abstract class AbstractPaymentService implements PaymentServiceInterface
 
     public function isValid(): bool
     {
-        $config = $this->getConfig();
         $shippingCode = $this->getOrderService()->getShippingService()->getCode();
-        if (is_array($config['exclude_shippings']) && in_array($shippingCode, $config['exclude_shippings'], true)) {
+        if (in_array($shippingCode, $this->getExcludedShippings(), true)) {
             return false;
         }
+        return true;
+    }
+
+    private function getExcludedShippings(): array
+    {
+        $config = $this->getConfig();
+        return $config['excluded_shippings'] ?? [];
+    }
+
+    public function canPay(): bool
+    {
+        return true;
+    }
+
+    public function canUserPay(): bool
+    {
+        return false;
+    }
+
+    public function canRefund(): bool
+    {
         return true;
     }
 }

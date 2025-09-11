@@ -4,7 +4,7 @@ namespace App\Services\Order;
 
 interface PaymentStatusServiceInterface
 {
-    public function getStatusInfo(string $status): array;
+    public function getStatusInfo(?string $status = null): array;
 
     public function getPaidStatus(): string;
 
@@ -13,4 +13,6 @@ interface PaymentStatusServiceInterface
     public function canPay(): bool;
 
     public function canRefund(): bool;
+
+    public function canUserPay(): bool;
 }

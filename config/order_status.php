@@ -31,7 +31,6 @@ return [
         'sent_courier'   => [
             'code'           => 'sent_courier',
             'title'          => 'Передан курьеру',
-            'next'           => 'completed',
             'skip_shippings' => ['pickup'],
         ],
         'completed'     => [

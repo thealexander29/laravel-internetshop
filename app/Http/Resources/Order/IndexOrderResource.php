@@ -20,6 +20,9 @@ class IndexOrderResource extends JsonResource
             'total_price'    => $this->total_price,
             'payment_status' => $this->payment_status,
             'products'       => $this->getOrderProducts(),
+            'can_click'      => $this->canUserClick,
+            'can_cancel'     => $this->canUserCancel,
+            'can_pay'        => $this->canUserPay,
         ];
     }
 }

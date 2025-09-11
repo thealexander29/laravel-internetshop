@@ -71,32 +71,9 @@ class Order extends Model
         return $cart;
     }
 
-    private function setStatus(string $status): bool
+    public function isAuthUser(): bool
     {
-        return $this->update([
-            'status' => $status,
-        ]);
-    }
-
-    public function reset(): bool
-    {
-        return $this->setStatus($this->getOrderStatusService()->getDefaultStatus());
-    }
-
-    public function complete(): bool
-    {
-        return $this->setStatus($this->getOrderStatusService()->getCompletedStatus());
-    }
-
-    public function cancel(): bool
-    {
-        return $this->setStatus($this->getOrderStatusService()->getCancelStatus());
-    }
-
-    public function setNextStatus(): bool
-    {
-        $nextStatusCode = $this->getOrderStatusService()->getNextStatusCode() ?? null;
-        return $nextStatusCode !== null && $this->setStatus($nextStatusCode);
+        return $this->user->id === auth()->user()->id;
     }
 
     public function getCanNextAttribute(): bool
@@ -119,26 +96,19 @@ class Order extends Model
         return $this->getOrderStatusService()->canCancel();
     }
 
+    public function getCanUserClickAttribute(): bool
+    {
+        return $this->getOrderStatusService()->canUserClick();
+    }
+
+    public function getCanUserCancelAttribute(): bool
+    {
+        return $this->getOrderStatusService()->canUserCancel();
+    }
+
     public function getStatusInfoAttribute(): array
     {
-        return $this->getOrderStatusService()->getStatusInfo($this->status);
-    }
-
-    private function setPaymentStatus(string $paymentStatus): bool
-    {
-        return $this->update([
-            'payment_status' => $paymentStatus,
-        ]);
-    }
-
-    public function pay(): bool
-    {
-        return $this->setPaymentStatus($this->getPaymentStatusService()->getPaidStatus());
-    }
-
-    public function refund(): bool
-    {
-        return $this->setPaymentStatus($this->getPaymentStatusService()->getDefaultStatus());
+        return $this->getOrderStatusService()->getStatusInfo();
     }
 
     public function getCanPayAttribute(): bool
@@ -151,8 +121,13 @@ class Order extends Model
         return $this->getPaymentStatusService()->canRefund();
     }
 
+    public function getCanUserPayAttribute(): bool
+    {
+        return $this->getPaymentStatusService()->canUserPay();
+    }
+
     public function getPaymentStatusInfoAttribute(): array
     {
-        return $this->getPaymentStatusService()->getStatusInfo($this->payment_status);
+        return $this->getPaymentStatusService()->getStatusInfo();
     }
 }

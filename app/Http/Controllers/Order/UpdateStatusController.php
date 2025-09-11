@@ -11,28 +11,28 @@ class UpdateStatusController extends Controller
     public function next(Order $order): RedirectResponse
     {
         $this->authorize('update', $order);
-        $order->setNextStatus();
+        $order->getOrderStatusService()->setNextStatus();
         return redirect()->route('order.show', compact('order'));
     }
 
     public function complete(Order $order): RedirectResponse
     {
         $this->authorize('update', $order);
-        $order->complete();
+        $order->getOrderStatusService()->complete();
         return redirect()->route('order.show', compact('order'));
     }
 
     public function reset(Order $order): RedirectResponse
     {
         $this->authorize('update', $order);
-        $order->reset();
+        $order->getOrderStatusService()->reset();
         return redirect()->route('order.show', compact('order'));
     }
 
     public function cancel(Order $order): RedirectResponse
     {
         $this->authorize('update', $order);
-        $order->cancel();
+        $order->getOrderStatusService()->cancel();
         return redirect()->route('order.show', compact('order'));
     }
 }

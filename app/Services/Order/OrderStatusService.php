@@ -38,14 +38,33 @@ class OrderStatusService implements OrderStatusServiceInterface
         return $this->orderService;
     }
 
+    private function getPaymentStatusService(): PaymentStatusService
+    {
+        return $this->getOrderService()->getPaymentStatusService();
+    }
+
     private function getOrder(): ?Order
     {
         return $this->getOrderService()->getOrder();
     }
 
-    private function getOrderStatus(): ?string
+    public function getOrderStatus(): ?string
     {
         return $this->getOrder()->status ?? null;
+    }
+
+    private function setOrderStatus(string $status): bool
+    {
+        $order = $this->getOrder();
+        return $order && $order->update([
+            'status' => $status,
+        ]);
+    }
+
+    private function isOrderByAuthUser(): bool
+    {
+        $order = $this->getOrder();
+        return $order && $order->isAuthUser();
     }
 
     private function getShippingService(): ?AbstractShippingService
@@ -58,15 +77,21 @@ class OrderStatusService implements OrderStatusServiceInterface
         return $this->getConfig()['statuses'] ?? [];
     }
 
-    public function getStatusInfo(string $status): array
+    public function getStatusInfo(?string $status = null): array
     {
+        if ($status === null) {
+            $status = $this->getOrderStatus();
+        }
+        if ($status === null) {
+            return [];
+        }
         return $this->getStatuses()[$status] ?? [];
     }
 
     public function getNextStatusCode(?string $currentStatus = null): ?string
     {
         if ($currentStatus === null) {
-            $currentStatus = $this->getOrder()->status;
+            $currentStatus = $this->getOrderStatus();
         }
         $nextStatusCode = $this->getStatuses()[$currentStatus]['next'] ?? null;
         if ($nextStatusCode === null || empty($this->getShippingService()?->getCode())) {
@@ -114,14 +139,77 @@ class OrderStatusService implements OrderStatusServiceInterface
     public function canComplete(): bool
     {
         return in_array($this->getOrderStatus(), [
-                $this->getCompletedStatus(),
-                $this->getCancelStatus(),
-                $this->getErrorStatus(),
-            ], true) === false;
+            $this->getCompletedStatus(),
+            $this->getCancelStatus(),
+            $this->getErrorStatus(),
+        ], true) === false;
     }
 
     public function canCancel(): bool
     {
-        return $this->getOrderStatus() !== $this->getCancelStatus();
+        return in_array($this->getOrderStatus(), [
+            $this->getCompletedStatus(),
+            $this->getCancelStatus(),
+        ], true) === false;
+    }
+
+    public function canUserCancel(): bool
+    {
+        return $this->isOrderByAuthUser() && $this->canCancel();
+    }
+
+    public function canUserClick(): bool
+    {
+        if ($this->isOrderByAuthUser() === false || $this->canNext() === false) {
+            return false;
+        }
+        $statusInfo = $this->getStatusInfo();
+        return empty($statusInfo['need_click']) === false;
+    }
+
+    public function reset(): bool
+    {
+        return $this->canReset() && $this->setOrderStatus($this->getDefaultStatus());
+    }
+
+    public function complete(): bool
+    {
+        if ($this->canComplete() === false) {
+            return false;
+        }
+        $changedStatus = $this->setOrderStatus($this->getCompletedStatus());
+        if ($changedStatus) {
+            $this->getPaymentStatusService()->pay();
+        }
+        return $changedStatus;
+    }
+
+    public function cancel(bool $checkUser = false): bool
+    {
+        if ($checkUser && $this->canUserCancel() === false || $this->canCancel() === false) {
+            return false;
+        }
+        $changedStatus = $this->setOrderStatus($this->getCancelStatus());
+        if ($changedStatus) {
+            $this->getPaymentStatusService()->refund();
+        }
+        return $changedStatus;
+    }
+
+    public function click(bool $checkUser = false): bool
+    {
+        if ($checkUser && $this->canUserClick() === false) {
+            return false;
+        }
+        return $this->setNextStatus();
+    }
+
+    public function setNextStatus(): bool
+    {
+        if ($this->canNext() === false) {
+            return false;
+        }
+        $nextStatusCode = $this->getNextStatusCode() ?? null;
+        return $nextStatusCode !== null && $this->setOrderStatus($nextStatusCode);
     }
 }

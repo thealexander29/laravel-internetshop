@@ -23,6 +23,7 @@ class UserResource extends JsonResource
             'age'        => $this->age,
             'gender'     => $this->genderTitle,
             'address'    => $this->address,
+            'balance'    => $this->balance,
         ];
     }
 }

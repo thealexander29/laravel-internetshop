@@ -13,6 +13,6 @@ class ClickShippingService extends AbstractShippingService
     {
         $config = $this->getConfig();
         $cartTotal = $this->getOrderService()->getCartService()->getCartTotal();
-        return max($config['max_cost'], $cartTotal * $config['cost']['value'] / 100);
+        return max($config['min_cost'], $cartTotal * $config['cost']['value'] / 100);
     }
 }

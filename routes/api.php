@@ -15,8 +15,12 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/personal/edit', \App\Http\Controllers\API\User\EditController::class);
     Route::patch('/personal', \App\Http\Controllers\API\User\UpdateController::class);
     Route::patch('/personal/password', \App\Http\Controllers\API\User\UpdatePasswordController::class);
+
     Route::get('/orders', \App\Http\Controllers\API\Order\IndexController::class);
     Route::post('/orders', \App\Http\Controllers\API\Order\StoreController::class);
+    Route::post('/order/{order}/click', [\App\Http\Controllers\API\Order\UpdateStatusController::class, 'click']);
+    Route::post('/order/{order}/cancel', [\App\Http\Controllers\API\Order\UpdateStatusController::class, 'cancel']);
+    Route::post('/order/{order}/pay', [\App\Http\Controllers\API\Order\UpdatePaymentStatusController::class, 'pay']);
 });
 
 Route::post('/products', \App\Http\Controllers\API\Product\IndexController::class);

@@ -29,9 +29,9 @@ interface OrderServiceInterface
 
     public function getErrors(): array;
 
-    public function storeOrderForAuthUser(array $data): Order;
+    public function storeOrderForAuthUser(array $data): Order|false;
 
-    public function storeOrder(array $data): Order;
+    public function storeOrder(array $data): Order|false;
 
-    public function getOrderTotal(): float;
+    public function getTotal(): float;
 }

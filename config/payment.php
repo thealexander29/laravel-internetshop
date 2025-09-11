@@ -2,11 +2,10 @@
 
 return [
     'cod'     => [
-        'is_default'        => true,
-        'exclude_shippings' => ['courier'],
+        'is_default'         => true,
+        'excluded_shippings' => ['click'],
     ],
     'balance' => [
-        'is_default'        => false,
-        'exclude_shippings' => ['click'],
+        'is_default'         => false,
     ],
 ];
