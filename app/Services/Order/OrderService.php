@@ -264,6 +264,6 @@ class OrderService implements OrderServiceInterface
 
     public function getTotal(): float
     {
-        return $this->getCartService()->getCartTotal() + $this->getShippingService()->getCost();
+        return $this->getCartService()->getSubTotal() + $this->getShippingService()->getCost();
     }
 }

@@ -53,12 +53,12 @@ Route::group([
         Route::get('/{order}/edit', \App\Http\Controllers\Order\EditController::class)->name('order.edit');
         Route::get('/{order}', \App\Http\Controllers\Order\ShowController::class)->name('order.show');
         Route::patch('/{order}', \App\Http\Controllers\Order\UpdateController::class)->name('order.update');
-        Route::post('/{order}/next', [\App\Http\Controllers\Order\UpdateStatusController::class, 'next'])->name('order.status.next');
-        Route::post('/{order}/complete', [\App\Http\Controllers\Order\UpdateStatusController::class, 'complete'])->name('order.status.complete');
-        Route::post('/{order}/reset', [\App\Http\Controllers\Order\UpdateStatusController::class, 'reset'])->name('order.status.reset');
-        Route::post('/{order}/cancel', [\App\Http\Controllers\Order\UpdateStatusController::class, 'cancel'])->name('order.status.cancel');
-        Route::post('/{order}/pay', [\App\Http\Controllers\Order\UpdatePaymentStatusController::class, 'pay'])->name('order.payment_status.pay');
-        Route::post('/{order}/refund', [\App\Http\Controllers\Order\UpdatePaymentStatusController::class, 'refund'])->name('order.payment_status.refund');
+        Route::patch('/{order}/next', [\App\Http\Controllers\Order\UpdateStatusController::class, 'next'])->name('order.status.next');
+        Route::patch('/{order}/complete', [\App\Http\Controllers\Order\UpdateStatusController::class, 'complete'])->name('order.status.complete');
+        Route::patch('/{order}/reset', [\App\Http\Controllers\Order\UpdateStatusController::class, 'reset'])->name('order.status.reset');
+        Route::patch('/{order}/cancel', [\App\Http\Controllers\Order\UpdateStatusController::class, 'cancel'])->name('order.status.cancel');
+        Route::patch('/{order}/pay', [\App\Http\Controllers\Order\UpdatePaymentStatusController::class, 'pay'])->name('order.payment_status.pay');
+        Route::patch('/{order}/refund', [\App\Http\Controllers\Order\UpdatePaymentStatusController::class, 'refund'])->name('order.payment_status.refund');
     });
     Route::group(['prefix' => 'payments'], function () {
         Route::get('/', \App\Http\Controllers\Payment\IndexController::class)->name('payment.index');

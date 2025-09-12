@@ -61,7 +61,7 @@ class CartService implements CartServiceInterface
         return $this->cart;
     }
 
-    public function getCartTotal(): float
+    public function getSubTotal(): float
     {
         $total = 0;
         foreach ($this->cart as $cartItem) {

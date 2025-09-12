@@ -10,7 +10,7 @@ interface CartServiceInterface
 
     public function getCart(): array;
 
-    public function getCartTotal(): float;
+    public function getSubTotal(): float;
 
     public function isValid(): bool;
 }

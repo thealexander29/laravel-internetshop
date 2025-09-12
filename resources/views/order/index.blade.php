@@ -16,71 +16,34 @@
                 <table class="table table-hover text-nowrap">
                     <thead>
                         <tr>
+                            <th></th>
                             <th>ID</th>
                             <th>Пользователь</th>
-                            <th>Продукты</th>
-                            <th>Стоимость заказа</th>
+                            <th>Способ доставки</th>
+                            <th>Способ оплаты</th>
+                            <th>Статус заказа</th>
                             <th>Статус оплаты</th>
+                            <th>Стоимость заказа</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($orders as $order)
                             <tr>
+                                <td class="{{ $order->isValid ? 'bg-success' : 'bg-danger' }}"></td>
                                 <td><a href="{{ route('order.show', $order->id) }}">{{ $order->id }}</a></td>
                                 <td>
                                     @can('viewAny', \App\Models\User::class)
-                                        <table class="table">
-                                            <thead>
-                                                <tr>
-                                                    <th scope="col">ID</th>
-                                                    <th scope="col">Имя</th>
-                                                    <th scope="col">Email</th>
-                                                    <th scope="col">Адрес</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>
-                                                        <a href="{{ route('user.show', $order->user->id) }}">{{ $order->user->id }}</a>
-                                                    </td>
-                                                    <td>{{ $order->user->name }}</td>
-                                                    <td>{{ $order->user->email }}</td>
-                                                    <td>{{ $order->user->address }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                        <a href="{{ route('user.show', $order->user->id) }}"
+                                        >{{ $order->contact ? $order->contact->name : $order->user->id }}</a>
                                     @else
                                         {{ $order->user->id }}
                                     @endcan
                                 </td>
-                                <td>
-                                    <table class="table">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">ID</th>
-                                                <th scope="col">Название</th>
-                                                <th scope="col">Цена</th>
-                                                <th scope="col">Количество</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($order->getOrderProducts() as $orderProduct)
-                                                <tr>
-                                                    <td>
-                                                        <a href="{{ route('product.show', $orderProduct->id) }}">
-                                                            {{ $orderProduct->id }}
-                                                        </a>
-                                                    </td>
-                                                    <td>{{ $orderProduct->title }}</td>
-                                                    <td>{{ $orderProduct->price }}</td>
-                                                    <td>{{ $orderProduct->qty }}</td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </td>
+                                <td>{{ $order->getShipping()?->title }}</td>
+                                <td>{{ $order->getPayment()?->title }}</td>
+                                <td>{{ $order->status_info['title'] }}</td>
+                                <td>{{ $order->payment_status_info['title'] }}</td>
                                 <td>{{ $order->total_price }}</td>
-                                <td>{{ $order->payment_status }}</td>
                             </tr>
                         @endforeach
                     </tbody>

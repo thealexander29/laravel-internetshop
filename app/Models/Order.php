@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Services\Cart\CartService;
 use App\Services\Order\OrderService;
 use App\Services\Order\OrderStatusService;
 use App\Services\Order\PaymentStatusService;
+use App\Services\Payment\AbstractPaymentService;
+use App\Services\Shipping\AbstractShippingService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -29,6 +32,21 @@ class Order extends Model
         return $this->orderService;
     }
 
+    public function getCartService(): CartService
+    {
+        return $this->getOrderService()->getCartService();
+    }
+
+    public function getShippingService(): ?AbstractShippingService
+    {
+        return $this->getOrderService()->getShippingService();
+    }
+
+    public function getPaymentService(): ?AbstractPaymentService
+    {
+        return $this->getOrderService()->getPaymentService();
+    }
+
     public function getOrderStatusService(): OrderStatusService
     {
         return $this->getOrderService()->getOrderStatusService();
@@ -44,25 +62,20 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function getOrderProducts(): Collection
+    public function products(): HasMany
     {
-        return OrderProduct::where('order_id', $this->id)->get();
+        return $this->hasMany(OrderProduct::class);
     }
 
-    public function products(): BelongsToMany
+    public function contact(): HasOne
     {
-        return $this->belongsToMany(Tag::class, 'order_products', 'order_id', 'product_id');
-    }
-
-    public function contact(): BelongsTo
-    {
-        return $this->belongsTo(OrderContact::class);
+        return $this->hasOne(OrderContact::class);
     }
 
     public function getCartAttribute(): array
     {
         $cart = [];
-        foreach ($this->getOrderProducts() as $orderProduct) {
+        foreach ($this->products as $orderProduct) {
             $cart[] = [
                 'id'  => $orderProduct->product_id,
                 'qty' => $orderProduct->quantity,
@@ -74,6 +87,40 @@ class Order extends Model
     public function isAuthUser(): bool
     {
         return $this->user->id === auth()->user()->id;
+    }
+
+    public function getShipping(): ?Shipping
+    {
+        return $this->getShippingService()?->getShipping();
+    }
+
+    public function getPayment(): ?Payment
+    {
+        return $this->getPaymentService()?->getPayment();
+    }
+
+    public function getIsValidAttribute(): bool
+    {
+        return $this->getOrderService()->isValid();
+    }
+
+    public function getErrorAttribute(): string
+    {
+        $messages = [];
+        foreach ($this->getOrderService()->getErrors() as $error) {
+            $messages[] = implode(', ', $error);
+        }
+        return implode(', ', $messages);
+    }
+
+    public function getSubTotalAttribute(): float
+    {
+        return $this->getCartService()->getSubTotal();
+    }
+
+    public function getShippingCostAttribute(): ?float
+    {
+        return $this->getShippingService()?->getCost();
     }
 
     public function getCanNextAttribute(): bool
