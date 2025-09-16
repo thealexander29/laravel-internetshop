@@ -94,4 +94,18 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function increaseBalance(int $balance): bool
+    {
+        return $this->update([
+            'balance' => $this->balance + $balance,
+        ]);
+    }
+
+    public function decreaseBalance(int $balance): bool
+    {
+        return $this->update([
+            'balance' => $this->balance - $balance,
+        ]);
+    }
 }

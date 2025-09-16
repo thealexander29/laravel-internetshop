@@ -15,4 +15,12 @@ interface PaymentServiceInterface
     public function isDefault();
 
     public function isValid(): bool;
+
+    public function canPay(): bool;
+
+    public function pay(): bool;
+
+    public function canRefund(): bool;
+
+    public function refund(): bool;
 }

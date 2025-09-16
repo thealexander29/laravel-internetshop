@@ -112,7 +112,6 @@ class PaymentStatusService implements PaymentStatusServiceInterface
     public function canUserPay(): bool
     {
         return $this->isOrderByAuthUser()
-            && $this->getPaymentService()?->canUserPay()
             && $this->canPay();
     }
 
@@ -128,11 +127,11 @@ class PaymentStatusService implements PaymentStatusServiceInterface
         if ($checkUser && $this->canUserPay() === false || $this->canPay() === false) {
             return false;
         }
-        return $this->setOrderPaymentStatus($this->getPaidStatus());
+        return $this->getPaymentService()?->pay() && $this->setOrderPaymentStatus($this->getPaidStatus());
     }
 
     public function refund(): bool
     {
-        return $this->setOrderPaymentStatus($this->getDefaultStatus());
+        return $this->getPaymentService()?->refund() && $this->setOrderPaymentStatus($this->getDefaultStatus());
     }
 }

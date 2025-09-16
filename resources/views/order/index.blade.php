@@ -39,10 +39,10 @@
                                         {{ $order->user->id }}
                                     @endcan
                                 </td>
-                                <td>{{ $order->getShipping()?->title }}</td>
-                                <td>{{ $order->getPayment()?->title }}</td>
-                                <td>{{ $order->status_info['title'] }}</td>
-                                <td>{{ $order->payment_status_info['title'] }}</td>
+                                <td>{{ $order->shippingTitle }}</td>
+                                <td>{{ $order->paymentTitle }}</td>
+                                <td>{{ $order->statusTitle }}</td>
+                                <td>{{ $order->paymentStatusTitle }}</td>
                                 <td>{{ $order->total_price }}</td>
                             </tr>
                         @endforeach

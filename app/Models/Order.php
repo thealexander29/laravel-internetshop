@@ -94,9 +94,19 @@ class Order extends Model
         return $this->getShippingService()?->getShipping();
     }
 
+    public function getShippingTitleAttribute(): ?string
+    {
+        return $this->getShipping()?->title;
+    }
+
     public function getPayment(): ?Payment
     {
         return $this->getPaymentService()?->getPayment();
+    }
+
+    public function getPaymentTitleAttribute(): ?string
+    {
+        return $this->getPayment()?->title;
     }
 
     public function getIsValidAttribute(): bool
@@ -158,6 +168,11 @@ class Order extends Model
         return $this->getOrderStatusService()->getStatusInfo();
     }
 
+    public function getStatusTitleAttribute(): ?string
+    {
+        return $this->getOrderStatusService()->getStatusInfo()['title'] ?? null;
+    }
+
     public function getCanPayAttribute(): bool
     {
         return $this->getPaymentStatusService()->canPay();
@@ -176,5 +191,10 @@ class Order extends Model
     public function getPaymentStatusInfoAttribute(): array
     {
         return $this->getPaymentStatusService()->getStatusInfo();
+    }
+
+    public function getPaymentStatusTitleAttribute(): ?string
+    {
+        return $this->getPaymentStatusService()->getStatusInfo()['title'] ?? null;
     }
 }

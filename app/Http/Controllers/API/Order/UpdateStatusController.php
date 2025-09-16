@@ -9,19 +9,17 @@ class UpdateStatusController extends BaseStatusController
 {
     public function click(Order $order): JsonResponse
     {
-        if ($order->canUserClick === false) {
-            $this->sendErrorResponse($order);
+        if ($order->getOrderStatusService()->click(true)) {
+            return $this->sendSuccessResponse($order, 'Заказ скоро будет доставлен');
         }
-        $order->getOrderStatusService()->click(true);
-        return $this->sendSuccessResponse($order, 'Заказ скоро будет доставлен');
+        return $this->sendErrorResponse($order);
     }
 
     public function cancel(Order $order): JsonResponse
     {
-        if ($order->canUserCancel === false) {
-            $this->sendErrorResponse($order);
+        if ($order->getOrderStatusService()->cancel(true)) {
+            return $this->sendSuccessResponse($order, 'Заказ отменен');
         }
-        $order->getOrderStatusService()->cancel(true);
-        return $this->sendSuccessResponse($order, 'Заказ отменен');
+        return $this->sendErrorResponse($order);
     }
 }

@@ -27,6 +27,10 @@ interface OrderServiceInterface
 
     public function isValidData(array $data): bool;
 
+    public function addError(string $key, string $message): void;
+
+    public function getError(): string;
+
     public function getErrors(): array;
 
     public function storeOrderForAuthUser(array $data): Order|false;

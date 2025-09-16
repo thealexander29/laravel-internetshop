@@ -86,6 +86,14 @@
               <td>{{ order.payment_status }}</td>
             </tr>
             <tr>
+              <td>Стоимость товаров</td>
+              <td>{{ order.sub_total }}</td>
+            </tr>
+            <tr>
+              <td>Стоимость доставки</td>
+              <td>{{ order.shipping_cost }}</td>
+            </tr>
+            <tr>
               <td>Стоимость заказа</td>
               <td><strong>{{ order.total_price }}</strong></td>
             </tr>

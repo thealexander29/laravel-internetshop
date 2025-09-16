@@ -152,19 +152,19 @@
                         </tr>
                         <tr>
                             <td>Способ доставки</td>
-                            <td>{{ $order->getShipping()?->title }}</td>
+                            <td>{{ $order->shippingTitle }}</td>
                         </tr>
                         <tr>
                             <td>Способ оплаты</td>
-                            <td>{{ $order->getPayment()?->title }}</td>
+                            <td>{{ $order->paymentTitle }}</td>
                         </tr>
                         <tr>
                             <td>Статус заказа</td>
-                            <td>{{ $order->status_info['title'] }}</td>
+                            <td>{{ $order->statusTitle }}</td>
                         </tr>
                         <tr>
                             <td>Статус оплаты</td>
-                            <td>{{ $order->payment_status_info['title'] }}</td>
+                            <td>{{ $order->paymentStatusTitle }}</td>
                         </tr>
                         <tr>
                             <td>Стоимость товаров</td>

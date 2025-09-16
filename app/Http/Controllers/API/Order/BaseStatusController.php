@@ -11,11 +11,12 @@ class BaseStatusController extends Controller
 {
     protected function sendErrorResponse(Order $order, string $message = ''): JsonResponse
     {
+        $orderService = $order->getOrderService();
         return response()->json([
             'response_code' => 422,
             'status'        => 'error',
-            'message'       => $message ?: 'Не удалось выполнить операцию',
-            'errors'        => $order->getOrderService()->getErrors(),
+            'message'       => $message ?: $orderService->getError() ?: 'Не удалось выполнить операцию',
+            'errors'        => $orderService->getErrors(),
             'order'         => new OrderResource($order),
         ], 422);
     }
@@ -24,8 +25,8 @@ class BaseStatusController extends Controller
         return response()->json([
             'response_code' => 200,
             'status'        => 'ok',
-            'message'       => $message ?? 'OK',
-            'errors'        => $order->getOrderService()->getErrors(),
+            'message'       => $message ?: 'OK',
+            'errors'        => [],
             'order'         => new OrderResource($order),
         ]);
     }

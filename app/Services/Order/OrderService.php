@@ -136,7 +136,7 @@ class OrderService implements OrderServiceInterface
 
     public function isValid(): bool
     {
-        return $this->isValidCart() && $this->isValidShipping() && $this->isValidPayment();
+        return $this->isValidCart() && $this->isValidShipping() && $this->isValidPayment() && empty($this->getErrors());
     }
 
     private function isValidCart(): bool
@@ -188,9 +188,17 @@ class OrderService implements OrderServiceInterface
         return true;
     }
 
-    private function addError(string $key, string $message): void
+    public function addError(string $key, string $message): void
     {
         $this->errors[$key][] = $message;
+    }
+
+    public function getError(): string
+    {
+        foreach ($this->getErrors() as $errorGroup) {
+            return reset($errorGroup) ?? '';
+        }
+        return '';
     }
 
     public function getErrors(): array

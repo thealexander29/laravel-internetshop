@@ -2,6 +2,8 @@
 
 namespace App\Services\Payment;
 
+use Exception;
+
 class BalancePaymentService extends AbstractPaymentService
 {
     public function getCode(): string
@@ -9,13 +11,29 @@ class BalancePaymentService extends AbstractPaymentService
         return 'balance';
     }
 
-    public function canUserPay(): bool
+    public function canPay(): bool
     {
-        if ($this->canPay() === false) {
+        $orderService = $this->getOrderService();
+        $order = $orderService->getOrder();
+        return $order && $order->user->balance >= $orderService->getTotal();
+    }
+
+    public function pay(): bool
+    {
+        $orderService = $this->getOrderService();
+        $order = $orderService->getOrder();
+        $user = $order?->user;
+        return $user && $user->decreaseBalance($orderService->getTotal());
+    }
+
+    public function refund(): bool
+    {
+        if (parent::refund() === false) {
             return false;
         }
         $orderService = $this->getOrderService();
         $order = $orderService->getOrder();
-        return $order && $order->user->balance >= $orderService->getTotal();
+        $user = $order?->user;
+        return $user && $user->increaseBalance($orderService->getTotal());
     }
 }
