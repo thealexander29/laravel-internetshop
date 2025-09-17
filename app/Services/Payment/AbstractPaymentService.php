@@ -72,6 +72,16 @@ abstract class AbstractPaymentService implements PaymentServiceInterface
         return true;
     }
 
+    public function canUserPay(): bool
+    {
+        return false;
+    }
+
+    public function preparePay(): bool
+    {
+        return true;
+    }
+
     public function pay(): bool
     {
         if ($this->canPay() === false) {

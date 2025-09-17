@@ -10,6 +10,8 @@ interface PaymentStatusServiceInterface
 
     public function getDefaultStatus(): string;
 
+    public function isPaid(): bool;
+
     public function canPay(): bool;
 
     public function canUserPay(): bool;

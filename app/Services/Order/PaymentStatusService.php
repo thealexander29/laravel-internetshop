@@ -4,7 +4,9 @@ namespace App\Services\Order;
 
 use App\Models\Order;
 use App\Services\Payment\AbstractPaymentService;
+use Exception;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 
 class PaymentStatusService implements PaymentStatusServiceInterface
 {
@@ -102,17 +104,23 @@ class PaymentStatusService implements PaymentStatusServiceInterface
         return $this->getConfig()['default_status'] ?? '';
     }
 
-    public function canPay(): bool
+    public function isPaid(): bool
+    {
+        return $this->getOrderPaymentStatus() === $this->getPaidStatus();
+    }
+
+    public function canPay(bool $ignorePaymentService = false): bool
     {
         return $this->getOrderPaymentStatus() !== $this->getPaidStatus()
-            && $this->getPaymentService()?->canPay()
+            && ($ignorePaymentService || $this->getPaymentService()?->canPay())
             && $this->getOrderStatus() !== $this->getOrderStatusService()->getCancelStatus();
     }
 
-    public function canUserPay(): bool
+    public function canUserPay(bool $ignorePaymentService = false): bool
     {
         return $this->isOrderByAuthUser()
-            && $this->canPay();
+            && ($ignorePaymentService || $this->getPaymentService()?->canUserPay())
+            && $this->canPay($ignorePaymentService);
     }
 
     public function canRefund(): bool
@@ -124,10 +132,34 @@ class PaymentStatusService implements PaymentStatusServiceInterface
 
     public function pay(bool $checkUser = false): bool
     {
-        if ($checkUser && $this->canUserPay() === false || $this->canPay() === false) {
+        try {
+            $paymentService = $this->getPaymentService();
+            if ($paymentService === null) {
+                throw new Exception('Неверный способ оплаты');
+            }
+            if ($paymentService->preparePay() === false) {
+                throw new Exception('Невозможно оплатить заказ выбранным способом оплаты');
+            }
+            if ($checkUser && $this->canUserPay(true) === false) {
+                throw new Exception('Неверный пользователь, статус заказа или оплаты');
+            }
+            if ($checkUser === false && $this->canPay(true) === false) {
+                throw new Exception('Неверный статус заказа или оплаты');
+            }
+            DB::beginTransaction();
+            if ($paymentService->pay() === false) {
+                throw new Exception('Не удалось осуществить оплату');
+            }
+            if ($this->setOrderPaymentStatus($this->getPaidStatus()) === false) {
+                throw new Exception('Не удалось изменить статус оплаты');
+            }
+            DB::commit();
+            return true;
+        } catch (Exception $exception) {
+            DB::rollBack();
+            $this->getOrderService()->addError('payment', $exception->getMessage());
             return false;
         }
-        return $this->getPaymentService()?->pay() && $this->setOrderPaymentStatus($this->getPaidStatus());
     }
 
     public function refund(): bool

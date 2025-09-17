@@ -5,6 +5,7 @@ namespace App\Services\Order;
 use App\Models\Order;
 use App\Services\Shipping\AbstractShippingService;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 
 class OrderStatusService implements OrderStatusServiceInterface
 {
@@ -138,6 +139,10 @@ class OrderStatusService implements OrderStatusServiceInterface
 
     public function canComplete(): bool
     {
+        $paymentStatusService = $this->getPaymentStatusService();
+        if ($paymentStatusService->isPaid() === false && $paymentStatusService->canPay() === false) {
+            return false;
+        }
         return in_array($this->getOrderStatus(), [
             $this->getCompletedStatus(),
             $this->getCancelStatus(),
@@ -177,9 +182,15 @@ class OrderStatusService implements OrderStatusServiceInterface
         if ($this->canComplete() === false) {
             return false;
         }
+        DB::beginTransaction();
         $changedStatus = $this->setOrderStatus($this->getCompletedStatus());
         if ($changedStatus) {
-            $this->getPaymentStatusService()->pay();
+            $changedStatus = $this->getPaymentStatusService()->pay();
+        }
+        if ($changedStatus) {
+            DB::commit();
+        } else {
+            DB::rollBack();
         }
         return $changedStatus;
     }

@@ -18,6 +18,10 @@ interface PaymentServiceInterface
 
     public function canPay(): bool;
 
+    public function canUserPay(): bool;
+
+    public function preparePay(): bool;
+
     public function pay(): bool;
 
     public function canRefund(): bool;
