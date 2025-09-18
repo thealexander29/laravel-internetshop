@@ -4,6 +4,8 @@ namespace App\Services\Order;
 
 interface PaymentStatusServiceInterface
 {
+    public function getOrderPaymentStatus(): ?string;
+
     public function getStatusInfo(?string $status = null): array;
 
     public function getPaidStatus(): string;

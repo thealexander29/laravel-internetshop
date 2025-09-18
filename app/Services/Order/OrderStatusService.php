@@ -3,6 +3,7 @@
 namespace App\Services\Order;
 
 use App\Models\Order;
+use App\Services\Payment\AbstractPaymentService;
 use App\Services\Shipping\AbstractShippingService;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +74,11 @@ class OrderStatusService implements OrderStatusServiceInterface
         return $this->getOrderService()->getShippingService();
     }
 
+    private function getPaymentService(): ?AbstractPaymentService
+    {
+        return $this->getOrderService()->getPaymentService();
+    }
+
     private function getStatuses(): array
     {
         return $this->getConfig()['statuses'] ?? [];
@@ -91,20 +97,63 @@ class OrderStatusService implements OrderStatusServiceInterface
 
     public function getNextStatusCode(?string $currentStatus = null): ?string
     {
+        if (empty($this->getShippingService()?->getCode())
+            || empty($this->getPaymentService()?->getCode())
+            || empty($this->getPaymentStatusService()->getOrderPaymentStatus())
+        ) {
+            return null;
+        }
         if ($currentStatus === null) {
             $currentStatus = $this->getOrderStatus();
         }
-        $nextStatusCode = $this->getStatuses()[$currentStatus]['next'] ?? null;
-        if ($nextStatusCode === null || empty($this->getShippingService()?->getCode())) {
+        $currentStatusInfo = $this->getStatusInfo($currentStatus);
+        if ($this->isSkipStatus($currentStatusInfo) === false && $this->isLockStatus($currentStatusInfo)) {
             return null;
         }
-        $nextStatus = $this->getStatusInfo($nextStatusCode);
-        if (empty($nextStatus['skip_shippings'])) {
-            return $nextStatusCode;
+        $nextStatusCode = $this->getStatuses()[$currentStatus]['next'] ?? null;
+        if ($nextStatusCode === null) {
+            return null;
         }
-        return in_array($this->getShippingService()->getCode(), $nextStatus['skip_shippings'], true)
-            ? $this->getNextStatusCode($nextStatusCode)
-            : $nextStatusCode;
+        $nextStatusInfo = $this->getStatusInfo($nextStatusCode);
+        return $this->isSkipStatus($nextStatusInfo) ? $this->getNextStatusCode($nextStatusCode) : $nextStatusCode;
+    }
+
+    private function isSkipStatus(array $statusInfo): bool
+    {
+        $paymentStatus = $this->getPaymentStatusService()->getOrderPaymentStatus();
+        return in_array($this->getShippingService()->getCode(), $this->getSkipShippings($statusInfo), true)
+        || in_array($this->getPaymentService()->getCode(), $this->getSkipPayments($statusInfo), true)
+        || in_array($paymentStatus, $this->getSkipPaymentStatuses($statusInfo), true);
+    }
+
+    private function isLockStatus(array $statusInfo): bool
+    {
+        return isset($statusInfo['require_payment_status'])
+            && $statusInfo['require_payment_status'] !== $this->getPaymentStatusService()->getOrderPaymentStatus();
+    }
+
+    private function getSkipShippings(array $statusInfo): array
+    {
+        return $statusInfo['skip_shippings'] ?? [];
+    }
+
+    private function getSkipPayments(array $statusInfo): array
+    {
+        return $statusInfo['skip_payments'] ?? [];
+    }
+
+    private function getSkipPaymentStatuses(array $statusInfo): array
+    {
+        return $statusInfo['skip_payment_statuses'] ?? [];
+    }
+
+    public function dispatchSetPaymentStatus(string $paymentStatus): bool
+    {
+        $orderStatusInfo = $this->getStatusInfo();
+        if (in_array($paymentStatus, $this->getSkipPaymentStatuses($orderStatusInfo), true) === false) {
+            return true;
+        }
+        return $this->setNextStatus();
     }
 
     public function getDefaultStatus(): string
@@ -134,7 +183,9 @@ class OrderStatusService implements OrderStatusServiceInterface
 
     public function canReset(): bool
     {
-        return $this->getOrderStatus() !== $this->getDefaultStatus();
+        $paymentStatusService = $this->getPaymentStatusService();
+        return $this->getOrderStatus() !== $this->getDefaultStatus()
+            || $paymentStatusService->getOrderPaymentStatus() !== $paymentStatusService->getDefaultStatus();
     }
 
     public function canComplete(): bool
@@ -174,7 +225,18 @@ class OrderStatusService implements OrderStatusServiceInterface
 
     public function reset(): bool
     {
-        return $this->canReset() && $this->setOrderStatus($this->getDefaultStatus());
+        DB::beginTransaction();
+        $changedStatus = $this->canReset() && $this->setOrderStatus($this->getDefaultStatus());
+        $paymentStatusService = $this->getPaymentStatusService();
+        if ($changedStatus && $paymentStatusService->isPaid()) {
+            $changedStatus = $paymentStatusService->refund();
+        };
+        if ($changedStatus) {
+            DB::commit();
+        } else {
+            DB::rollBack();
+        }
+        return $changedStatus;
     }
 
     public function complete(): bool
@@ -184,8 +246,9 @@ class OrderStatusService implements OrderStatusServiceInterface
         }
         DB::beginTransaction();
         $changedStatus = $this->setOrderStatus($this->getCompletedStatus());
-        if ($changedStatus) {
-            $changedStatus = $this->getPaymentStatusService()->pay();
+        $paymentStatusService = $this->getPaymentStatusService();
+        if ($changedStatus && $paymentStatusService->isPaid() === false) {
+            $changedStatus = $paymentStatusService->pay();
         }
         if ($changedStatus) {
             DB::commit();
@@ -201,8 +264,14 @@ class OrderStatusService implements OrderStatusServiceInterface
             return false;
         }
         $changedStatus = $this->setOrderStatus($this->getCancelStatus());
+        $paymentStatusService = $this->getPaymentStatusService();
+        if ($changedStatus && $paymentStatusService->isPaid()) {
+            $changedStatus = $paymentStatusService->refund();
+        };
         if ($changedStatus) {
-            $this->getPaymentStatusService()->refund();
+            DB::commit();
+        } else {
+            DB::rollBack();
         }
         return $changedStatus;
     }

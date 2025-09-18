@@ -10,6 +10,8 @@ interface OrderStatusServiceInterface
 
     public function getNextStatusCode(?string $currentStatus = null): ?string;
 
+    public function dispatchSetPaymentStatus(string $paymentStatus): bool;
+
     public function getDefaultStatus(): string;
 
     public function getCompletedStatus(): string;

@@ -65,7 +65,7 @@ class PaymentStatusService implements PaymentStatusServiceInterface
         return $order && $order->isAuthUser();
     }
 
-    private function getOrderPaymentStatus(): ?string
+    public function getOrderPaymentStatus(): ?string
     {
         return $this->getOrder()->payment_status ?? null;
     }
@@ -152,6 +152,10 @@ class PaymentStatusService implements PaymentStatusServiceInterface
             }
             if ($this->setOrderPaymentStatus($this->getPaidStatus()) === false) {
                 throw new Exception('Не удалось изменить статус оплаты');
+            }
+            $orderStatusService = $this->getOrderStatusService();
+            if ($orderStatusService->dispatchSetPaymentStatus($this->getPaidStatus()) === false) {
+                throw new Exception('Не удалось пройти по цепочке статусов заказов');
             }
             DB::commit();
             return true;
