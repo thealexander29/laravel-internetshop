@@ -55,15 +55,17 @@
                   </tr>
                   </thead>
                   <tbody>
-                    <tr v-for="product in order.products">
+                    <tr v-for="orderProduct in order.products">
                       <td>
-                        <router-link :to="{name: 'product.show', params: {id: product.id}}" class="order-product">
-                          <span>{{ product.title }}</span>
+                        <router-link :to="{name: 'product.show', params: {id: orderProduct.product_id}}"
+                                     class="order-product"
+                        >
+                          <span>{{ orderProduct.title }}</span>
                         </router-link>
                       </td>
-                      <td>{{ product.price }}</td>
-                      <td>{{ product.quantity }}</td>
-                      <td>{{ product.total }}</td>
+                      <td>{{ orderProduct.price }}</td>
+                      <td>{{ orderProduct.quantity }}</td>
+                      <td>{{ orderProduct.total }}</td>
                     </tr>
                   </tbody>
                 </table>

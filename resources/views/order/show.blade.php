@@ -137,7 +137,7 @@
                                             <tr>
                                                 <td>
                                                     <a href="{{ route('product.show', $orderProduct->product_id) }}">
-                                                        {{ $orderProduct->id }}
+                                                        {{ $orderProduct->product_id }}
                                                     </a>
                                                 </td>
                                                 <td>{{ $orderProduct->title }}</td>
