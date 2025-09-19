@@ -5,6 +5,7 @@ namespace App\Http\Controllers\API\Order;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\API\Order\StoreRequest;
 use App\Http\Resources\Order\OrderResource;
+use App\Services\Order\OrderDataService;
 use App\Services\Order\OrderService;
 use Illuminate\Http\JsonResponse;
 
@@ -13,8 +14,8 @@ class StoreController extends Controller
     public function __invoke(StoreRequest $request): JsonResponse|OrderResource
     {
         $data = $request->validated();
-        $orderService = new OrderService(data: $data);
-        $order = $orderService->storeOrderForAuthUser($data);
+        $orderService = new OrderService(orderDataService: new OrderDataService($data));
+        $order = $orderService->storeOrderForAuthUser();
         return $order ? new OrderResource($order) : $this->sendErrorResponse($orderService);
     }
 

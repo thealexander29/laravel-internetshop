@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Order;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Order\UpdateRequest;
 use App\Models\Order;
+use App\Services\Order\OrderDataService;
+use App\Services\Order\OrderService;
 use Illuminate\Http\RedirectResponse;
 
 class UpdateController extends Controller
@@ -13,7 +15,8 @@ class UpdateController extends Controller
     {
         $this->authorize('update', $order);
         $data = $request->validated();
-        $order->update($data);
+        $orderService = new OrderService($order, new OrderDataService($data));
+        $order = $orderService->updateOrder();
         return redirect()->route('order.show', compact('order'));
     }
 }

@@ -133,6 +133,11 @@ class Order extends Model
         return $this->getShippingService()?->getCost();
     }
 
+    public function getCanEditAttribute(): bool
+    {
+        return $this->getOrderService()->canEdit();
+    }
+
     public function getCanNextAttribute(): bool
     {
         return $this->getOrderStatusService()->canNext();

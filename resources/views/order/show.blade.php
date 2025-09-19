@@ -13,9 +13,11 @@
         <div class="card">
             @can('update', $order)
                 <div class="card-header d-flex p-3">
-                    <div class="me-3">
-                        <a href="{{ route('order.edit', $order->id) }}" class="btn btn-primary">Редактировать</a>
-                    </div>
+                    @if ($order->canEdit)
+                        <div class="me-3">
+                            <a href="{{ route('order.edit', $order->id) }}" class="btn btn-primary">Редактировать</a>
+                        </div>
+                    @endif
                     @if ($order->canNext)
                         <div class="me-3">
                             <form action="{{ route('order.status.next', $order->id) }}" method="post">

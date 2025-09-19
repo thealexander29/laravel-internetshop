@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\Order\OrderDataService;
 use App\Services\Order\OrderService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 
 class Shipping extends Model
 {
@@ -17,7 +17,7 @@ class Shipping extends Model
 
     public function initOrderService(array $data = []): void
     {
-        $this->orderService = new OrderService(data: $data);
+        $this->orderService = new OrderService(orderDataService: new OrderDataService($data));
     }
 
     private function initShippingService(): void

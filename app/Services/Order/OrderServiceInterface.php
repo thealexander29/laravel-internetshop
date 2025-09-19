@@ -13,6 +13,8 @@ interface OrderServiceInterface
 
     public function setOrder(Order $order): void;
 
+    public function getOrderDataService(): OrderDataService;
+
     public function getCartService(): CartService;
 
     public function getShippingService(): ?AbstractShippingService;
@@ -25,7 +27,7 @@ interface OrderServiceInterface
 
     public function isValid(): bool;
 
-    public function isValidData(array $data): bool;
+    public function isValidData(): bool;
 
     public function addError(string $key, string $message): void;
 
@@ -33,9 +35,13 @@ interface OrderServiceInterface
 
     public function getErrors(): array;
 
-    public function storeOrderForAuthUser(array $data): Order|false;
+    public function storeOrderForAuthUser(): Order|false;
 
-    public function storeOrder(array $data): Order|false;
+    public function storeOrder(): Order|false;
+
+    public function updateOrder(): Order|false;
 
     public function getTotal(): float;
+
+    public function canEdit(): bool;
 }

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 class OrderService implements OrderServiceInterface
 {
     private ?Order $order = null;
+    private OrderDataService $orderDataService;
     private CartService $cartService;
     private ?AbstractShippingService $shippingService = null;
     private ?AbstractPaymentService $paymentService = null;
@@ -25,39 +26,57 @@ class OrderService implements OrderServiceInterface
     private PaymentStatusService $paymentStatusService;
     private array $errors = [];
 
-    public function __construct(?Order $order = null, array $data = [])
+    public function __construct(?Order $order = null, ?OrderDataService $orderDataService = null)
     {
-        $order ? $this->initFromOrder($order) : $this->initFromData($data);
+        if ($order) {
+            $this->initFromOrder($order, $orderDataService);
+            return;
+        }
+        if ($orderDataService === null) {
+            $orderDataService = new OrderDataService();
+        }
+        $this->initFromOrderDataService($orderDataService);
     }
 
-    private function initFromOrder(Order $order): void
+    private function initFromOrder(Order $order, ?OrderDataService $orderDataService = null): void
     {
-        $this->initFromData([
-            'cart'        => $order->cart,
-            'shipping_id' => $order->shipping_id,
-            'payment_id'  => $order->payment_id,
-        ]);
+        $this->initFromOrderDataService(new OrderDataService([
+            'cart'               => $orderDataService?->getCart() ?: $order->cart,
+            'shipping_id'        => $orderDataService?->getShippingId() ?: $order->shipping_id,
+            'payment_id'         => $orderDataService?->getPaymentId() ?: $order->payment_id,
+            'user_id'            => $orderDataService?->getUserId() ?: $order->user_id,
+            'contact_name'       => $orderDataService?->getContactName() ?: $order->contact?->name,
+            'contact_surname'    => $orderDataService?->getContactSurname() ?: $order->contact?->surname,
+            'contact_patronymic' => $orderDataService?->getContactPatronymic() ?: $order->contact?->patronymic,
+            'contact_email'      => $orderDataService?->getContactEmail() ?: $order->contact?->email,
+            'contact_address'    => $orderDataService?->getContactAddress() ?: $order->contact?->address,
+        ]));
         $this->setOrder($order);
     }
 
-    private function initFromData(array $data): void
+    private function initFromOrderDataService(OrderDataService $orderDataService): void
     {
-        $this->initCartService($data);
-        $this->initShippingService($data);
-        $this->initPaymentService($data);
+        $this->setOrderDataService($orderDataService);
+        $this->initCartService();
+        $this->initShippingService();
+        $this->initPaymentService();
         $this->initOrderStatusService();
         $this->initPaymentStatusService();
     }
 
-    private function initCartService(array $data): void
+    private function setOrderDataService(OrderDataService $orderDataService): void
     {
-        $cartData = $data['cart'] ?? [];
-        $this->cartService = new CartService($this, $cartData);
+        $this->orderDataService = $orderDataService;
     }
 
-    private function initShippingService(array $data): void
+    private function initCartService(): void
     {
-        $shippingId = (int)($data['shipping_id'] ?? 0);
+        $this->cartService = new CartService($this, $this->getOrderDataService()->getCart());
+    }
+
+    private function initShippingService(): void
+    {
+        $shippingId = $this->getOrderDataService()->getShippingId();
         if ($shippingId === 0) {
             return;
         }
@@ -72,9 +91,9 @@ class OrderService implements OrderServiceInterface
         }
     }
 
-    private function initPaymentService(array $data): void
+    private function initPaymentService(): void
     {
-        $paymentId = (int)($data['payment_id'] ?? 0);
+        $paymentId = $this->getOrderDataService()->getPaymentId();
         if ($paymentId === 0) {
             return;
         }
@@ -107,6 +126,11 @@ class OrderService implements OrderServiceInterface
     public function setOrder(Order $order): void
     {
         $this->order = $order;
+    }
+
+    public function getOrderDataService(): OrderDataService
+    {
+        return $this->orderDataService;
     }
 
     public function getCartService(): CartService
@@ -176,12 +200,12 @@ class OrderService implements OrderServiceInterface
         return true;
     }
 
-    public function isValidData(array $data): bool
+    public function isValidData(): bool
     {
         if ($this->isValid() === false) {
             return false;
         }
-        if ($this->getShippingService()->needAddress() && empty($data['contact_address'])) {
+        if ($this->getShippingService()->needAddress() && empty($this->getOrderDataService()->getContactAddress())) {
             $this->addError('contact_address', 'Address is required for selected shipping');
             return false;
         }
@@ -206,30 +230,30 @@ class OrderService implements OrderServiceInterface
         return $this->errors;
     }
 
-    public function storeOrderForAuthUser(array $data): Order|false
+    public function storeOrderForAuthUser(): Order|false
     {
-        return $this->storeOrder(array_merge($data, [
-            'user_id' => auth()->user()->id,
-        ]));
+        $this->getOrderDataService()->setUserId(auth()->user()->id);
+        return $this->storeOrder();
     }
 
-    public function storeOrder(array $data): Order|false
+    public function storeOrder(): Order|false
     {
-        if ($this->isValidData($data) === false) {
+        if ($this->isValidData() === false) {
             return false;
         }
         try {
             DB::beginTransaction();
+            $orderDataService = $this->getOrderDataService();
             $order = Order::create([
-                'user_id'     => $data['user_id'],
-                'shipping_id' => $data['shipping_id'],
-                'payment_id'  => $data['payment_id'],
+                'user_id'     => $orderDataService->getUserId(),
+                'shipping_id' => $orderDataService->getShippingId(),
+                'payment_id'  => $orderDataService->getPaymentId(),
                 'total_price' => $this->getTotal(),
             ]);
             if ($order) {
                 $this->setOrder($order);
                 $this->storeOrderProducts();
-                $this->storeOrderContacts($data);
+                $this->storeOrderContacts();
             }
             DB::commit();
         } catch (Exception $exception) {
@@ -258,20 +282,61 @@ class OrderService implements OrderServiceInterface
         return $orderProducts;
     }
 
-    private function storeOrderContacts(array $data): OrderContact
+    private function storeOrderContacts(): OrderContact
     {
+        $orderDataService = $this->getOrderDataService();
         return OrderContact::create([
             'order_id'   => $this->getOrder()->id,
-            'name'       => $data['contact_name'],
-            'surname'    => $data['contact_surname'] ?? '',
-            'patronymic' => $data['contact_patronymic'] ?? '',
-            'email'      => $data['contact_email'],
-            'address'    => $data['contact_address'],
+            'name'       => $orderDataService->getContactName(),
+            'surname'    => $orderDataService->getContactSurname(),
+            'patronymic' => $orderDataService->getContactPatronymic(),
+            'email'      => $orderDataService->getContactEmail(),
+            'address'    => $orderDataService->getContactAddress(),
         ]);
+    }
+
+    public function updateOrder(): Order|false
+    {
+        if ($this->isValidData() === false) {
+            return false;
+        }
+        try {
+            DB::beginTransaction();
+            $order = $this->getOrder();
+            $orderDataService = $this->getOrderDataService();
+            $order->update([
+                'shipping_id' => $orderDataService->getShippingId(),
+                'payment_id'  => $orderDataService->getPaymentId(),
+            ]);
+            $this->updateOrderContacts();
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return $order;
+    }
+
+    private function updateOrderContacts(): OrderContact
+    {
+        $order = $this->getOrder();
+        if (empty($order->contact)) {
+            return $this->storeOrderContacts();
+        }
+        $orderDataService = $this->getOrderDataService();
+        $order->contact->update([
+            'address' => $orderDataService->getContactAddress(),
+        ]);
+        return $order->contact;
     }
 
     public function getTotal(): float
     {
         return $this->getCartService()->getSubTotal() + $this->getShippingService()->getCost();
+    }
+
+    public function canEdit(): bool
+    {
+        return $this->getPaymentStatusService()->isPaid() === false;
     }
 }

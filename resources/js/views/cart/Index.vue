@@ -355,7 +355,8 @@ export default {
     },
     clearCart() {
       this.cart = null;
-      this.updateCart();
+      this.updateSubtotal();
+      this.cartLoaded = true;
     },
     updateCart() {
       this.getShippings();
