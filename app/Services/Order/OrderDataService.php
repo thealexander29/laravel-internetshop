@@ -4,7 +4,7 @@ namespace App\Services\Order;
 
 class OrderDataService implements OrderDataServiceInterface
 {
-    private ?array $cart = [];
+    private array $cart = [];
     private int $shipping_id = 0;
     private int $payment_id = 0;
     private int $user_id = 0;
@@ -40,6 +40,7 @@ class OrderDataService implements OrderDataServiceInterface
             'cart'               => $this->getCart(),
             'shipping_id'        => $this->getShippingId(),
             'payment_id'         => $this->getPaymentId(),
+            'user_id'            => $this->getUserId(),
             'contact_name'       => $this->getContactName(),
             'contact_surname'    => $this->getContactSurname(),
             'contact_patronymic' => $this->getContactPatronymic(),

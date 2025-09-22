@@ -45,11 +45,11 @@ class OrderService implements OrderServiceInterface
             'shipping_id'        => $orderDataService?->getShippingId() ?: $order->shipping_id,
             'payment_id'         => $orderDataService?->getPaymentId() ?: $order->payment_id,
             'user_id'            => $orderDataService?->getUserId() ?: $order->user_id,
-            'contact_name'       => $orderDataService?->getContactName() ?: $order->contact?->name,
-            'contact_surname'    => $orderDataService?->getContactSurname() ?: $order->contact?->surname,
-            'contact_patronymic' => $orderDataService?->getContactPatronymic() ?: $order->contact?->patronymic,
-            'contact_email'      => $orderDataService?->getContactEmail() ?: $order->contact?->email,
-            'contact_address'    => $orderDataService?->getContactAddress() ?: $order->contact?->address,
+            'contact_name'       => $orderDataService?->getContactName() ?? $order->contact?->name,
+            'contact_surname'    => $orderDataService?->getContactSurname() ?? $order->contact?->surname,
+            'contact_patronymic' => $orderDataService?->getContactPatronymic() ?? $order->contact?->patronymic,
+            'contact_email'      => $orderDataService?->getContactEmail() ?? $order->contact?->email,
+            'contact_address'    => $orderDataService?->getContactAddress() ?? $order->contact?->address,
         ]));
         $this->setOrder($order);
     }

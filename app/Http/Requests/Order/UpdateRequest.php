@@ -27,4 +27,19 @@ class UpdateRequest extends FormRequest
             'contact_address' => 'nullable|string',
         ];
     }
+
+    public function validated($key = null, $default = null): array
+    {
+        return $this->setEmptyValues(parent::validated());
+    }
+
+    private function setEmptyValues(array $data): array
+    {
+        foreach ($data as $key => $value) {
+            if ($value === null) {
+                $data[$key] = '';
+            }
+        }
+        return $data;
+    }
 }
