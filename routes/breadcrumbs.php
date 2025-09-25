@@ -8,6 +8,7 @@ use App\Models\Group;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\ProductReview;
 use App\Models\Shipping;
 use App\Models\Tag;
 use App\Models\User;
@@ -141,6 +142,27 @@ Breadcrumbs::for('product', function (BreadcrumbTrail $trail, Product $product) 
 Breadcrumbs::for('edit_product', function (BreadcrumbTrail $trail, Product $product) {
     $trail->parent('product', $product);
     $trail->push('Редактировать', route('product.edit', $product));
+});
+
+// Main > ProductReviews
+Breadcrumbs::for('product_reviews', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Отзывы на продукты', route('product_review.index'));
+});
+// Main > ProductReviews > Create
+Breadcrumbs::for('create_product_review', function (BreadcrumbTrail $trail) {
+    $trail->parent('product_reviews');
+    $trail->push('Добавить', route('product_review.create'));
+});
+// Main > ProductReviews > [ProductReview]
+Breadcrumbs::for('product_review', function (BreadcrumbTrail $trail, ProductReview $productReview) {
+    $trail->parent('product_reviews');
+    $trail->push("Отзыв #{$productReview->id}", route('product_review.show', $productReview));
+});
+// Main > ProductReviews > [ProductReview] > Edit
+Breadcrumbs::for('edit_product_review', function (BreadcrumbTrail $trail, ProductReview $productReview) {
+    $trail->parent('product_review', $productReview);
+    $trail->push('Редактировать', route('product_review.edit', $productReview));
 });
 
 // Main > Shippings

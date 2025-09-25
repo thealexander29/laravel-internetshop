@@ -167,6 +167,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('product_review.index') }}" class="nav-link">
+                            <i class="nav-icon bi bi-hand-thumbs-up-fill"></i>
+                            <p>Отзывы на продукты</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('group.index') }}" class="nav-link">
                             <i class="nav-icon bi bi-ui-checks-grid"></i>
                             <p>Группы</p>

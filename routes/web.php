@@ -78,6 +78,15 @@ Route::group([
         Route::patch('/{product}', \App\Http\Controllers\Product\UpdateController::class)->name('product.update');
         Route::delete('/{product}', \App\Http\Controllers\Product\DeleteController::class)->name('product.delete');
     });
+    Route::group(['prefix' => 'product_reviews'], function () {
+        Route::get('/', \App\Http\Controllers\ProductReview\IndexController::class)->name('product_review.index');
+        Route::get('/create', \App\Http\Controllers\ProductReview\CreateController::class)->name('product_review.create');
+        Route::post('/', \App\Http\Controllers\ProductReview\StoreController::class)->name('product_review.store');
+        Route::get('/{productReview}/edit', \App\Http\Controllers\ProductReview\EditController::class)->name('product_review.edit');
+        Route::get('/{productReview}', \App\Http\Controllers\ProductReview\ShowController::class)->name('product_review.show');
+        Route::patch('/{productReview}', \App\Http\Controllers\ProductReview\UpdateController::class)->name('product_review.update');
+        Route::delete('/{productReview}', \App\Http\Controllers\ProductReview\DeleteController::class)->name('product_review.delete');
+    });
     Route::group(['prefix' => 'shippings'], function () {
         Route::get('/', \App\Http\Controllers\Shipping\IndexController::class)->name('shipping.index');
         Route::get('/create', \App\Http\Controllers\Shipping\CreateController::class)->name('shipping.create');
