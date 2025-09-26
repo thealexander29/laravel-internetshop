@@ -57,12 +57,9 @@
                   <div class="shop-details-top-review">
                     <ul>
                       <li><i class="flaticon-star-1"></i></li>
-                      <li><i class="flaticon-star-1"></i></li>
-                      <li><i class="flaticon-star-1"></i></li>
-                      <li><i class="flaticon-star-1"></i></li>
-                      <li><i class="flaticon-star-1"></i></li>
+                      <li>{{ product.average_rating }}</li>
                     </ul>
-                    <p>(2 Reviews)</p>
+                    <p>(Отзывов: {{ product.count_reviews }})</p>
                   </div>
                 </div>
                 <div class="shop-details-top-title">
@@ -158,7 +155,7 @@
                         role="tab"
                         aria-controls="pills-description"
                         aria-selected="true"
-                >Description</button>
+                >Описание</button>
               </li>
               <li class="nav-item" role="presentation">
                 <button class="nav-link"
@@ -168,23 +165,49 @@
                         type="button" role="tab"
                         aria-controls="pills-content"
                         aria-selected="false"
-                >Content</button>
+                >Контент</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link"
+                        id="pills-review-tab"
+                        data-bs-toggle="pill"
+                        data-bs-target="#pills-review"
+                        type="button" role="tab"
+                        aria-controls="pills-review"
+                        aria-selected="false"
+                >Отзывы</button>
               </li>
             </ul>
           </div>
         </div>
         <div class="row wow fadeInUp animated">
           <div class="tab-content" id="pills-tabContent-two">
-            <div class="tab-pane fade show active" id="pills-description" role="tabpanel"
-                 aria-labelledby="pills-description-tab">
+            <div class="tab-pane fade show active"
+                 id="pills-description"
+                 role="tabpanel"
+                 aria-labelledby="pills-description-tab"
+            >
               <div class="product-drescription">
                 {{ product.description }}
               </div>
             </div>
-            <div class="tab-pane fade" id="pills-content" role="tabpanel"
-                 aria-labelledby="pills-content-tab">
+            <div class="tab-pane fade"
+                 id="pills-content"
+                 role="tabpanel"
+                 aria-labelledby="pills-content-tab"
+            >
               <div class="product-drescription">
                 {{ product.content }}
+              </div>
+            </div>
+            <div class="tab-pane fade"
+                 id="pills-review"
+                 role="tabpanel"
+                 aria-labelledby="pills-review-tab"
+            >
+              <div class="product-drescription">
+                <ProductReviewIndexComponent :product="product"></ProductReviewIndexComponent>
+                <ProductReviewCreateOrEditComponent :product="product"></ProductReviewCreateOrEditComponent>
               </div>
             </div>
           </div>
@@ -196,9 +219,11 @@
 
 <script>
 import AddProductComponent from "@/components/Cart/AddProduct.vue";
+import ProductReviewIndexComponent from "@/components/ProductReview/Index.vue";
+import ProductReviewCreateOrEditComponent from "@/components/ProductReview/CreateOrEdit.vue";
 export default {
   name: 'ProductShow',
-  components: {AddProductComponent},
+  components: {AddProductComponent, ProductReviewIndexComponent, ProductReviewCreateOrEditComponent},
   mounted() {
     $(document).trigger('changed');
     this.getProduct();

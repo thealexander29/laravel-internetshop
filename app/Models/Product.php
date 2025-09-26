@@ -49,4 +49,20 @@ class Product extends Model
     {
         return $this->hasMany(ProductReview::class, 'product_id', 'id');
     }
+
+    public function productActiveReviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class, 'product_id', 'id')->where('active', 1);
+    }
+
+    public function getAverageRatingAttribute(): float
+    {
+        $ratingSum = 0;
+        $ratingCount = 0;
+        foreach ($this->productActiveReviews as $productReview) {
+            $ratingSum += $productReview->rating;
+            ++$ratingCount;
+        }
+        return $ratingCount > 0 ? round($ratingSum / $ratingCount, 2) : 0;
+    }
 }

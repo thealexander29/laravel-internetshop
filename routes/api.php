@@ -21,6 +21,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::patch('/order/{order}/click', [\App\Http\Controllers\API\Order\UpdateStatusController::class, 'click']);
     Route::patch('/order/{order}/cancel', [\App\Http\Controllers\API\Order\UpdateStatusController::class, 'cancel']);
     Route::patch('/order/{order}/pay', [\App\Http\Controllers\API\Order\UpdatePaymentStatusController::class, 'pay']);
+
+    Route::post('/product_reviews', \App\Http\Controllers\API\ProductReview\StoreController::class);
 });
 
 Route::post('/products', \App\Http\Controllers\API\Product\IndexController::class);

@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Product;
 
 use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\ProductReview\ProductReviewResource;
 use App\Http\Resources\Tag\TagResource;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -31,6 +32,9 @@ class ProductResource extends JsonResource
             'product_images' => ProductImageResource::collection($this->productImages),
             'group_products' => ProductMinResource::collection($products),
             'tags'           => TagResource::collection($this->tags),
+            'reviews'        => ProductReviewResource::collection($this->productActiveReviews),
+            'count_reviews'  => count($this->productActiveReviews),
+            'average_rating' => $this->averageRating,
         ];
     }
 }

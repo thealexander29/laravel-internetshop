@@ -4,6 +4,7 @@ namespace App\Http\Resources\Product;
 
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Color\ColorResource;
+use App\Http\Resources\ProductReview\ProductReviewResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,6 +28,9 @@ class ProductMinResource extends JsonResource
             'is_published'   => $this->is_published,
             'category'       => new CategoryResource($this->category),
             'colors'         => ColorResource::collection($this->colors),
+            'reviews'        => ProductReviewResource::collection($this->productActiveReviews),
+            'count_reviews'  => count($this->productActiveReviews),
+            'average_rating' => $this->averageRating,
         ];
     }
 }
