@@ -273,6 +273,9 @@ export default {
     this.getToken();
   },
   methods: {
+    hasToken() {
+      return this.getToken() !== null;
+    },
     getToken() {
       this.token = localStorage.getItem('access_token');
       return this.token;

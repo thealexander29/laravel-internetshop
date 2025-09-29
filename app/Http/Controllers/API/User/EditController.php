@@ -8,7 +8,6 @@ use Illuminate\Http\JsonResponse;
 
 class EditController extends Controller
 {
-
     public function __invoke(): JsonResponse|UserEditResource
     {
         return new UserEditResource(auth()->user());

@@ -8,7 +8,6 @@ use Illuminate\Http\JsonResponse;
 
 class ShowController extends Controller
 {
-
     public function __invoke(): JsonResponse|UserResource
     {
         return new UserResource(auth()->user());
