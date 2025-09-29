@@ -69,7 +69,7 @@
       </span>
     </div>
     <div class="form-group">
-      <input v-model="password_confirmation"
+      <input v-model="passwordConfirmation"
              type="password"
              id="password-confirmation-field"
              class="form-control"
@@ -77,7 +77,7 @@
       >
     </div>
     <div class="form-group">
-      <input v-model="old_password"
+      <input v-model="oldPassword"
              type="password"
              id="old-password-field"
              class="form-control"
@@ -108,8 +108,8 @@
         genders: null,
         address: null,
         password: null,
-        password_confirmation: null,
-        old_password: null,
+        passwordConfirmation: null,
+        oldPassword: null,
         errors: {},
         success: {},
       }
@@ -171,14 +171,14 @@
         this.success = {};
         axios.patch('/api/personal/password', {
           'password': this.password,
-          'password_confirmation': this.password_confirmation,
-          'old_password': this.old_password,
+          'password_confirmation': this.passwordConfirmation,
+          'old_password': this.oldPassword,
         })
         .then( res => {
           console.log(res);
           this.password = null;
-          this.password_confirmation = null;
-          this.old_password = null;
+          this.passwordConfirmation = null;
+          this.oldPassword = null;
           this.errors = {};
           this.success.user_password = 'Пароль успешно изменен';
         })

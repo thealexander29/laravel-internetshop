@@ -407,7 +407,7 @@
                   </li>
                   <li v-for="link in pagination.links">
                     <template v-if="Number(link.label)
-                                  && Math.abs(pagination.current_page - link.label) < pagination_step
+                                  && Math.abs(pagination.current_page - link.label) < paginationStep
                                   || Number(link.label) === 1
                                   || Number(link.label) === pagination.last_page
                               "
@@ -418,11 +418,11 @@
                       >{{ link.label }}</a>
                     </template>
                     <template v-if="Number(link.label)
-                                  && Math.abs(pagination.current_page - link.label) === pagination_step
+                                  && Math.abs(pagination.current_page - link.label) === paginationStep
                                   && (Number(link.label) > pagination.current_page
-                                    || pagination.current_page - pagination_step !== 1)
+                                    || pagination.current_page - paginationStep !== 1)
                                   && (Number(link.label) < pagination.current_page
-                                    || pagination.current_page + pagination_step !== pagination.last_page)
+                                    || pagination.current_page + paginationStep !== pagination.last_page)
                               "
                     >
                       <li><a href="#0">...</a></li>
@@ -464,7 +464,7 @@ export default {
       prices: [],
       tags: [],
       pagination: [],
-      pagination_step: 3,
+      paginationStep: 3,
     }
   },
   methods: {

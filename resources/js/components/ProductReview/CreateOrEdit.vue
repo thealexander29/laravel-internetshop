@@ -2,7 +2,7 @@
   <div class="review-from-box mt-30" v-if="successReview === false">
     <h6>Написать отзыв</h6>
     <form action="#" class="review-from">
-      <input type="hidden" v-model="product_id">
+      <input type="hidden" v-model="productId">
       <input type="hidden" v-model="rating">
       <div class="row">
         <div class="col-lg-12">
@@ -28,7 +28,7 @@
           <div class="form-group">
             <label for="review_user_name">Ваше имя</label>
             <input type="text"
-                   v-model="user_name"
+                   v-model="userName"
                    id="review_user_name"
                    class="form-control"
                    placeholder="Ваше имя"
@@ -87,14 +87,19 @@
 </template>
 
 <script>
+import App from "@/App.vue";
 export default {
   name: 'ProductReviewIndexComponent',
+  mounted() {
+    this.isAuth = App.methods.getToken();
+  },
   data() {
     return {
+      isAuth: false,
       ratingValues: [1, 2, 3, 4, 5],
-      product_id: this.product.id,
+      productId: this.product.id,
       rating: null,
-      user_name: null,
+      userName: null,
       title: null,
       review: null,
       successReview: false,
@@ -111,9 +116,9 @@ export default {
     storeReview() {
       this.errors = {};
       axios.post('/api/product_reviews', {
-        'product_id': this.product_id,
+        'product_id': this.productId,
         'rating': this.rating,
-        'user_name': this.user_name,
+        'user_name': this.userName,
         'title': this.title,
         'review': this.review
       })

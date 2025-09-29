@@ -19,7 +19,7 @@
       </span>
     </div>
     <div class="form-group">
-      <input v-model="password_confirmation"
+      <input v-model="passwordConfirmation"
              type="password"
              id="password-confirmation-field"
              class="form-control"
@@ -53,7 +53,7 @@ export default {
       name: null,
       email: null,
       password: null,
-      password_confirmation: null,
+      passwordConfirmation: null,
       agree: false,
       errors: {},
     }
@@ -72,7 +72,7 @@ export default {
           'name': this.name,
           'email': this.email,
           'password': this.password,
-          'password_confirmation': this.password_confirmation
+          'password_confirmation': this.passwordConfirmation
         })
         .then( res => {
           console.log(res);

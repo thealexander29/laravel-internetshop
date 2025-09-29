@@ -180,7 +180,7 @@
                     <p>Имя:</p>
                   </div>
                   <div class="right">
-                    <input type="text" v-model="contact_name">
+                    <input type="text" v-model="contactName">
                     <span v-if="errors.contact_name"
                           class="invalid-feedback"
                           role="alert"
@@ -195,7 +195,7 @@
                     <p>Фамилия:</p>
                   </div>
                   <div class="right">
-                    <input type="text" v-model="contact_surname">
+                    <input type="text" v-model="contactSurname">
                     <span v-if="errors.contact_surname"
                           class="invalid-feedback"
                           role="alert"
@@ -210,7 +210,7 @@
                     <p>Отчество:</p>
                   </div>
                   <div class="right">
-                    <input type="text" v-model="contact_patronymic">
+                    <input type="text" v-model="contactPatronymic">
                     <span v-if="errors.contact_patronymic"
                           class="invalid-feedback"
                           role="alert"
@@ -225,7 +225,7 @@
                     <p>Email:</p>
                   </div>
                   <div class="right">
-                    <input type="email" v-model="contact_email">
+                    <input type="email" v-model="contactEmail">
                     <span v-if="errors.contact_email"
                           class="invalid-feedback"
                           role="alert"
@@ -235,12 +235,12 @@
                     </span>
                   </div>
                 </li>
-                <li v-if="need_address">
+                <li v-if="needAddress">
                   <div class="left">
                     <p>Адрес:</p>
                   </div>
                   <div class="right">
-                    <input type="text" v-model="contact_address">
+                    <input type="text" v-model="contactAddress">
                     <span v-if="errors.contact_address"
                           class="invalid-feedback"
                           role="alert"
@@ -329,12 +329,12 @@ export default {
       payments: null,
       shipping: null,
       payment: null,
-      contact_name: null,
-      contact_surname: null,
-      contact_patronymic: null,
-      contact_email: null,
-      contact_address: null,
-      need_address: false,
+      contactName: null,
+      contactSurname: null,
+      contactPatronymic: null,
+      contactEmail: null,
+      contactAddress: null,
+      needAddress: false,
       errors: {},
       successOrder: false,
     }
@@ -431,7 +431,7 @@ export default {
         this.shippings.forEach((shipping) => {
           if (shipping.id === this.shipping) {
             this.delivery = Number(shipping.cost);
-            this.need_address = shipping.need_address;
+            this.needAddress = shipping.need_address;
           }
         });
       }
@@ -452,11 +452,11 @@ export default {
           return;
         }
         const user = res.data.data;
-        this.contact_name = user.name;
-        this.contact_surname = user.surname;
-        this.contact_patronymic = user.patronymic;
-        this.contact_email = user.email;
-        this.contact_address = user.address;
+        this.contactName = user.name;
+        this.contactSurname = user.surname;
+        this.contactPatronymic = user.patronymic;
+        this.contactEmail = user.email;
+        this.contactAddress = user.address;
       });
     },
     storeOrder() {
@@ -465,11 +465,11 @@ export default {
         'cart': Cart.getCart(),
         'shipping_id': this.shipping,
         'payment_id': this.payment,
-        'contact_name': this.contact_name,
-        'contact_surname': this.contact_surname,
-        'contact_patronymic': this.contact_patronymic,
-        'contact_email': this.contact_email,
-        'contact_address': this.need_address ? this.contact_address : ''
+        'contact_name': this.contactName,
+        'contact_surname': this.contactSurname,
+        'contact_patronymic': this.contactPatronymic,
+        'contact_email': this.contactEmail,
+        'contact_address': this.needAddress ? this.contactAddress : ''
       })
       .then( res => {
         console.log(res);
