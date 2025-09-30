@@ -21,7 +21,6 @@ export default {
   },
   data() {
     return {
-      ratingValues: [1, 2, 3, 4, 5],
       isAuth: null,
       user: null,
       loaded: false,
@@ -30,6 +29,7 @@ export default {
         'product': this.product,
         'user': null,
         'review': null,
+        'ratingValues': [1, 2, 3, 4, 5],
       },
     }
   },
