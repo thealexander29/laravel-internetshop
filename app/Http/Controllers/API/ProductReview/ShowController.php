@@ -17,9 +17,9 @@ class ShowController extends Controller
             'user_id'    => auth()->user()->id,
         ])->first();
         return $productReview ? new ProductReviewResource($productReview) : response()->json([
-            'response_code' => 404,
+            'response_code' => 200,
             'status'        => 'success',
-            'message'       => 'Product review is not found',
-        ], 404);
+            'message'       => 'User has not review for this product',
+        ]);
     }
 }

@@ -206,8 +206,7 @@
                  aria-labelledby="pills-review-tab"
             >
               <div class="product-drescription">
-                <ProductReviewIndexComponent :product="product"></ProductReviewIndexComponent>
-                <ProductReviewCreateOrEditComponent :product="product"></ProductReviewCreateOrEditComponent>
+                <ProductReviewMainComponent :product="product"></ProductReviewMainComponent>
               </div>
             </div>
           </div>
@@ -219,11 +218,10 @@
 
 <script>
 import AddProductComponent from "@/components/Cart/AddProduct.vue";
-import ProductReviewIndexComponent from "@/components/ProductReview/Index.vue";
-import ProductReviewCreateOrEditComponent from "@/components/ProductReview/CreateOrEdit.vue";
+import ProductReviewMainComponent from "@/components/ProductReview/Main.vue";
 export default {
   name: 'ProductShow',
-  components: {AddProductComponent, ProductReviewIndexComponent, ProductReviewCreateOrEditComponent},
+  components: {AddProductComponent, ProductReviewMainComponent},
   mounted() {
     $(document).trigger('changed');
     this.getProduct();

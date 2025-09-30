@@ -346,17 +346,14 @@
                       <div class="col-lg-6">
                         <div class="popup-right-content">
                           <h3>{{ popupProduct.title }}</h3>
-                          <div class="ratting"> <i
-                              class="flaticon-star"></i> <i
-                              class="flaticon-star"></i> <i
-                              class="flaticon-star"></i>
-                            <i class="flaticon-star"></i> <i
-                                class="flaticon-star"></i>
-                            <span>(112)</span> </div>
+                          <div class="ratting">
+                            <i class="flaticon-star-1"></i> {{ popupProduct.average_rating }}
+                            <span>(Отзывов: {{ popupProduct.count_reviews }})</span>
+                          </div>
                           <p class="text">{{ popupProduct.description }}</p>
                           <div class="price">
                             <h2>{{ popupProduct.price ? '$ ' + popupProduct.price : '' }}</h2>
-                            <h6> In stuck</h6>
+                            <h6>В наличии</h6>
                           </div>
                           <div class="color-varient">
                             <template v-for="groupProduct in popupProduct.group_products">
@@ -369,7 +366,6 @@
                             </template>
                           </div>
                           <div class="add-product">
-                            <h6>Qty:</h6>
                             <div class="button-group">
                               <div class="qtySelector text-center">
                                 <span class="decreaseQty"><i class="flaticon-minus"></i></span>
@@ -379,17 +375,6 @@
                               <AddProductComponent :product="popupProduct" :type="'popup'"></AddProductComponent>
                             </div>
                           </div>
-                          <div class="payment-method"> <a href="#0"> <img
-                              src="http://laravel-internetshop/assets/images/payment_method/method_1.png"
-                              alt=""> </a>
-                            <a href="#0"> <img
-                                src="http://laravel-internetshop/assets/images/payment_method/method_2.png"
-                                alt=""> </a> <a href="#0"> <img
-                                src="http://laravel-internetshop/assets/images/payment_method/method_3.png"
-                                alt=""> </a>
-                            <a href="#0"> <img
-                                src="http://laravel-internetshop/assets/images/payment_method/method_4.png"
-                                alt=""> </a> </div>
                         </div>
                       </div>
                     </div>

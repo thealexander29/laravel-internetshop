@@ -1,5 +1,5 @@
 <template>
-  <template v-if="isAuth === true">
+  <template v-if="params.user">
     <div class="review-from-box mt-30" v-if="successReview === false">
       <template v-if="productReviewId">
         <h6>Изменить отзыв</h6>
@@ -16,7 +16,7 @@
             <div class="ratting-box">
               <p>Рейтинг</p>
               <div class="ratting">
-                <template v-for="ratingValue in ratingValues">
+                <template v-for="ratingValue in params.ratingValues">
                   <i :class="`flaticon-star-1 ${ratingValue <= this.rating ? 'selected' : ''}`"
                      @click.prevent="setRating(ratingValue)"
                   ></i>
@@ -70,7 +70,7 @@
           <div class="col-12">
             <div class="form-group m-0">
               <label for="review_text">Текст отзыва</label>
-              <textarea v-model="review"
+              <textarea v-model="reviewText"
                         id="review_text"
                         placeholder="Напишите отзыв"
               ></textarea>
@@ -92,7 +92,7 @@
       <span>Отзыв будет опубликован после одобрения.</span>
     </div>
   </template>
-  <template v-else-if="isAuth === false">
+  <template v-else>
     <div class="review-from-box mt-30">
       <h6>Написать отзыв</h6>
       <span>Если хотите написать отзыв, пожалуйста,
@@ -103,56 +103,37 @@
 </template>
 
 <script>
-import App from "@/App.vue";
 export default {
   name: 'ProductReviewIndexComponent',
   mounted() {
-    this.isAuth = App.methods.hasToken();
-    if (this.isAuth) {
-      this.getUserReview();
+    if (this.params.review) {
+      this.setUserReview(this.params.review);
     }
   },
   data() {
     return {
-      isAuth: null,
-      ratingValues: [1, 2, 3, 4, 5],
       productReviewId: null,
-      productId: this.product.id,
+      productId: this.params.product.id,
       rating: null,
-      userName: null,
+      userName: this.params.user ? this.params.user.name : null,
       title: null,
-      review: null,
+      reviewText: null,
       successReview: false,
       errors: {},
     }
   },
   props: [
-    'product'
+    'params'
   ],
   methods: {
     setRating(value) {
       this.rating = value;
     },
-    getUserReview() {
-      axios.get(`/api/products/${this.productId}/review`)
-      .then( res => {
-        console.log(res);
-        if (res.data.data) {
-          this.setUserReview(res.data.data);
-        }
-      })
-      .catch(err => {
-        console.log(err.response);
-      })
-      .finally(v => {
-        $(document).trigger('changed');
-      });
-    },
     setUserReview(review) {
       this.setRating(review.rating);
       this.userName = review.user_name;
       this.title = review.title;
-      this.review = review.review;
+      this.reviewText = review.review;
       this.productReviewId = review.id;
     },
     storeReview() {
@@ -163,7 +144,7 @@ export default {
         'rating': this.rating,
         'user_name': this.userName,
         'title': this.title,
-        'review': this.review
+        'review': this.reviewText
       })
       .then( res => {
         console.log(res);
