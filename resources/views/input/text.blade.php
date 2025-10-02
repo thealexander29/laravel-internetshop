@@ -1,0 +1,11 @@
+<div class="mb-3">
+    <input type="text"
+           name="{{ $name }}"
+           class="form-control @error($name) is-invalid @enderror"
+           placeholder="{{ $placeholder ?? '' }}"
+           value="{{ old($name) ?? $entity->$name ?? '' }}"
+    >
+    @error($name)
+        <p class="text-danger">{{ $message }}</p>
+    @enderror
+</div>

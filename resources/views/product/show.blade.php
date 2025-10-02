@@ -8,126 +8,26 @@
     {{ Breadcrumbs::render('product', $product) }}
 @endsection
 
+@section('show_table_body')
+    @include('show.text', ['title' => 'ID', 'value' => $product->id])
+    @include('show.text', ['title' => 'Наименование', 'value' => $product->title])
+    @include('show.text', ['title' => 'Описание', 'value' => $product->description])
+    @include('show.text', ['title' => 'Контент', 'value' => $product->content])
+    @include('show.text', ['title' => 'SKU', 'value' => $product->sku])
+    @include('show.text', ['title' => 'Цена', 'value' => $product->price])
+    @include('show.text', ['title' => 'Старая цена', 'value' => $product->old_price])
+    @include('show.text', ['title' => 'Количество на складе', 'value' => $product->count])
+    @include('show.image', ['title' => 'Изображение', 'value' => $product->preview_image, 'alt' => 'preview_image'])
+    @include('show.image_multiple', ['title' => 'Изображения', 'values' => $product->productImages, 'alt' => 'product_image'])
+    @include('show.text', ['title' => 'Новинка', 'value' => $product->newTitle])
+    @include('show.text', ['title' => 'Хит', 'value' => $product->hitTitle])
+    @include('show.text', ['title' => 'Активность', 'value' => $product->activeTitle])
+    @include('show.entity', ['title' => 'Категория', 'value' => $product->category, 'route' => 'category.show'])
+    @include('show.entity_multiple', ['title' => 'Теги', 'values' => $product->tags, 'route' => 'tag.show'])
+    @include('show.entity_multiple', ['title' => 'Цвета', 'values' => $product->colors, 'route' => 'color.show'])
+    @include('show.entity', ['title' => 'Группа', 'value' => $product->group, 'route' => 'group.show'])
+@endsection
+
 @section('content')
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex p-3">
-                <div class="me-3">
-                    <a href="{{ route('product.edit', $product->id) }}" class="btn btn-primary">Редактировать</a>
-                </div>
-                <div>
-                    <form action="{{ route('product.delete', $product->id) }}" method="post">
-                        @csrf
-                        @method('delete')
-                        <input type="submit" class="btn btn-danger" value="Удалить">
-                    </form>
-                </div>
-            </div>
-            <!-- /.card-header -->
-            <div class="card-body table-responsive p-0">
-                <table class="table table-hover text-nowrap">
-                    <tbody>
-                        <tr>
-                            <td>ID</td>
-                            <td>{{ $product->id }}</td>
-                        </tr>
-                        <tr>
-                            <td>Наименование</td>
-                            <td>{{ $product->title }}</td>
-                        </tr>
-                        <tr>
-                            <td>Описание</td>
-                            <td>{{ $product->description }}</td>
-                        </tr>
-                        <tr>
-                            <td>Контент</td>
-                            <td>{{ $product->content }}</td>
-                        </tr>
-                        <tr>
-                            <td>Цена</td>
-                            <td>{{ $product->price }}</td>
-                        </tr>
-                        <tr>
-                            <td>Количество на складе</td>
-                            <td>{{ $product->count }}</td>
-                        </tr>
-                        <tr>
-                            <td>Изображение</td>
-                            <td>
-                                @if($product->preview_image)
-                                    <img src="{{ asset("storage/{$product->preview_image}") }}"
-                                         alt="preview_image"
-                                         width="100px"
-                                    >
-                                @endif
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Изображения</td>
-                            <td>
-                                @if($product->productImages)
-                                    @foreach($product->productImages as $productImage)
-                                        <img src="{{ asset("storage/{$productImage->file_path}") }}"
-                                             alt="product_image"
-                                             width="100px"
-                                        >
-                                    @endforeach
-                                @endif
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Категория</td>
-                            @if ($product->category)
-                                <td>
-                                    <a href="{{ route('category.show', $product->category->id) }}">
-                                        {{ $product->category->title }}
-                                    </a>
-                                </td>
-                            @else
-                                <td>Не выбрана</td>
-                            @endif
-                        </tr>
-                        <tr>
-                            <td>Теги</td>
-                            <td>
-                                @foreach($product->tags as $tag)
-                                    <div>
-                                        <a href="{{ route('tag.show', $tag->id) }}">
-                                            {{ $tag->title }}
-                                        </a>
-                                    </div>
-                                @endforeach
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Цвета</td>
-                            <td>
-                                @foreach($product->colors as $color)
-                                    <div>
-                                        <a href="{{ route('color.show', $color->id) }}">
-                                            {{ $color->title }}
-                                        </a>
-                                    </div>
-                                @endforeach
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Группа</td>
-                            @if ($product->group)
-                                <td>
-                                    <a href="{{ route('group.show', $product->group->id) }}">
-                                        {{ $product->group->title }}
-                                    </a>
-                                </td>
-                            @else
-                                <td>Не выбрана</td>
-                            @endif
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <!-- /.card-body -->
-        </div>
-        <!-- /.card -->
-    </div>
+    @include('page.show', ['entity' => 'product'])
 @endsection

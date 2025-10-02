@@ -2,15 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Traits\WithActive;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductReview extends Model
 {
-    const ACTIVE_TITLES = [
-        0 => 'Не активен',
-        1 => 'Активен',
-    ];
+    use WithActive;
 
     protected $table = 'product_reviews';
     protected $guarded = false;
@@ -18,10 +16,5 @@ class ProductReview extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
-    }
-
-    public function getActiveTitleAttribute(): string
-    {
-        return self::ACTIVE_TITLES[$this->active] ?? 'Не активен';
     }
 }

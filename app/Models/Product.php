@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Traits\Filterable;
+use App\Models\Traits\WithActive;
+use App\Models\Traits\WithBoolean;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Product extends Model
 {
     use Filterable;
+    use WithActive;
+    use WithBoolean;
 
     protected $table = 'products';
     protected $guarded = false;
@@ -64,5 +68,15 @@ class Product extends Model
             ++$ratingCount;
         }
         return $ratingCount > 0 ? round($ratingSum / $ratingCount, 2) : 0;
+    }
+
+    public function getNewTitleAttribute(): string
+    {
+        return $this->getBooleanTitle($this->new);
+    }
+
+    public function getHitTitleAttribute(): string
+    {
+        return $this->getBooleanTitle($this->hit);
     }
 }

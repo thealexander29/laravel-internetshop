@@ -23,6 +23,15 @@ class StoreController extends Controller
         $colorIds = $data['colors'] ?? [];
         $productImages = $data['product_images'] ?? [];
         unset($data['tags'], $data['colors'], $data['product_images']);
+        if (empty($data['new'])) {
+            $data['new'] = 0;
+        }
+        if (empty($data['hit'])) {
+            $data['hit'] = 0;
+        }
+        if (empty($data['active'])) {
+            $data['active'] = 0;
+        }
         $product = Product::firstOrCreate([
             'title' => $data['title'],
         ], $data);

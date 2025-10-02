@@ -8,122 +8,25 @@
     {{ Breadcrumbs::render('create_product') }}
 @endsection
 
+@section('form_data')
+    @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование'])
+    @include('input.text', ['name' => 'description', 'placeholder' => 'Описание'])
+    @include('input.textarea', ['name' => 'content', 'placeholder' => 'Контент'])
+    @include('input.text', ['name' => 'sku', 'placeholder' => 'SKU'])
+    @include('input.number', ['name' => 'price', 'placeholder' => 'Цена', 'min' => 0])
+    @include('input.number', ['name' => 'old_price', 'placeholder' => 'Старая цена', 'min' => 0])
+    @include('input.number', ['name' => 'count', 'placeholder' => 'Количество на складе', 'min' => 0])
+    @include('input.checkbox', ['name' => 'new', 'placeholder' => 'Новинка'])
+    @include('input.checkbox', ['name' => 'hit', 'placeholder' => 'Хит'])
+    @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность'])
+    @include('input.file', ['name' => 'preview_image', 'placeholder' => 'Изображение'])
+    @include('input.file_multiple', ['name' => 'product_images', 'placeholder' => 'Изображение', 'max' => 3])
+    @include('input.entity', ['name' => 'category_id', 'placeholder' => 'Выберите категорию', 'values' => $categories])
+    @include('input.entity_multiple', ['name' => 'tags', 'placeholder' => 'Выберите тег', 'values' => $tags])
+    @include('input.entity_multiple', ['name' => 'colors', 'placeholder' => 'Выберите цвет', 'values' => $colors])
+    @include('input.entity', ['name' => 'group_id', 'placeholder' => 'Выберите группу', 'values' => $groups])
+@endsection
+
 @section('content')
-    <form action="{{ route('product.store') }}" method="post" enctype="multipart/form-data">
-        @csrf
-        <div class="mb-3">
-            <input type="text"
-                   name="title"
-                   class="form-control @error('title') is-invalid @enderror"
-                   placeholder="Наименование"
-                   value="{{ old('title') }}"
-            >
-            @error('title')
-                <p class="text-danger">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="mb-3">
-            <input type="text"
-                   name="description"
-                   class="form-control @error('description') is-invalid @enderror"
-                   placeholder="Описание"
-                   value="{{ old('description') }}"
-            >
-            @error('description')
-                <p class="text-danger">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="mb-3">
-            <textarea name="content"
-                      class="form-control @error('content') is-invalid @enderror"
-                      placeholder="Контент"
-            >{{ old('content') }}</textarea>
-            @error('content')
-                <p class="text-danger">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="mb-3">
-            <input type="text"
-                   name="price"
-                   class="form-control @error('price') is-invalid @enderror"
-                   placeholder="Цена"
-                   value="{{ old('price') }}"
-            >
-            @error('price')
-                <p class="text-danger">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="mb-3">
-            <input type="text"
-                   name="count"
-                   class="form-control @error('count') is-invalid @enderror"
-                   placeholder="Количество на складе"
-                   value="{{ old('count') }}"
-            >
-            @error('count')
-                <p class="text-danger">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="mb-3">
-            <div class="input-group">
-                <input type="file"
-                       class="form-control @error('preview_image') is-invalid @enderror"
-                       id="preview_image"
-                       name="preview_image"
-                       value="{{ old('preview_image') }}"
-                >
-                <label class="input-group-text" for="preview_image">Изображение</label>
-            </div>
-            @error('preview_image')
-                <p class="text-danger">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="mb-3">
-            @for($i = 1; $i <= 3; ++$i)
-                <div class="input-group">
-                    <input type="file"
-                           class="form-control"
-                           id="product_images{{ $i }}"
-                           name="product_images[]"
-                    >
-                    <label class="input-group-text" for="product_images{{ $i }}">Изображение {{ $i }}</label>
-                </div>
-            @endfor
-        </div>
-        <div class="mb-3">
-            <select class="form-select" name="category_id">
-                <option selected="selected" disabled>Выберите категорию</option>
-                @foreach($categories as $category)
-                    <option value="{{ $category->id }}">{{ $category->title }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="mb-3">
-            <label>Выберите тег</label>
-            <select class="form-select" multiple="" name="tags[]">
-                @foreach($tags as $tag)
-                    <option value="{{ $tag->id }}">{{ $tag->title }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="mb-3">
-            <label>Выберите цвет</label>
-            <select class="form-select" multiple="" name="colors[]">
-                @foreach($colors as $color)
-                    <option value="{{ $color->id }}">{{ $color->title }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="mb-3">
-            <select class="form-select" name="group_id">
-                <option selected="selected" disabled>Выберите группу</option>
-                @foreach($groups as $group)
-                    <option value="{{ $group->id }}">{{ $group->title }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="mb-3">
-            <input type="submit" class="btn btn-primary" value="Добавить">
-        </div>
-    </form>
+    @include('page.create', ['entity' => 'product'])
 @endsection

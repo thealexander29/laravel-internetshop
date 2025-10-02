@@ -1,0 +1,9 @@
+@if($values)
+    @foreach($values as $value)
+        <div>
+            <a href="{{ route($route, $value->id) }}">
+                {{ $value->title }}
+            </a>
+        </div>
+    @endforeach
+@endif
