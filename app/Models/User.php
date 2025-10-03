@@ -60,10 +60,10 @@ class User extends Authenticatable
     static function getRoles(): array
     {
         return [
-            self::ROLE_USER,
-            self::ROLE_MANAGER,
-            self::ROLE_ADMIN,
-            self::ROLE_SUPERADMIN,
+            self::ROLE_USER       => self::ROLE_USER,
+            self::ROLE_MANAGER    => self::ROLE_MANAGER,
+            self::ROLE_ADMIN      => self::ROLE_ADMIN,
+            self::ROLE_SUPERADMIN => self::ROLE_SUPERADMIN,
         ];
     }
 

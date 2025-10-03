@@ -8,183 +8,55 @@
     {{ Breadcrumbs::render('order', $order) }}
 @endsection
 
+@section('show_table_body')
+    @if($order->isValid === false)
+        @include('show.text', ['title' => 'Заказ невалидный', 'value' => $order->error, 'classTd' => 'text-danger', 'strong' => true])
+    @endif
+    @include('show.text', ['title' => 'ID', 'value' => $order->id])
+    @can('viewAny', \App\Models\User::class)
+        @if($order->contact)
+            @include('show.table', ['title' => 'Пользователь', 'entities' => [$order->contact], 'values' => [
+                ['title' => 'Пользователь', 'type' => 'show', 'route' => 'user.show', 'value' => $order->user],
+                ['title' => 'Имя', 'field' => 'name', 'type' => 'text'],
+                ['title' => 'Фамилия', 'field' => 'surname', 'type' => 'text'],
+                ['title' => 'Отчество', 'field' => 'patronymic', 'type' => 'text'],
+                ['title' => 'Email', 'field' => 'email', 'type' => 'text'],
+                ['title' => 'Адрес', 'field' => 'address', 'type' => 'text'],
+            ]])
+        @else
+            @include('show.entity', ['title' => 'Пользователь', 'route' => 'user.show', 'value' => $order->user])
+        @endif
+    @else
+        @include('show.text', ['title' => 'Пользователь', 'value' => $order->user->id])
+    @endcan
+    @include('show.table', ['title' => 'Продукты', 'entities' => $order->products, 'values' => [
+        ['title' => 'ID', 'field' => 'product_id', 'type' => 'entity', 'route' => 'product.show'],
+        ['title' => 'Наименование', 'field' => 'title', 'type' => 'text'],
+        ['title' => 'Цена', 'field' => 'price', 'type' => 'text'],
+        ['title' => 'Количество', 'field' => 'quantity', 'type' => 'text'],
+        ['title' => 'Итого', 'field' => 'price_total', 'type' => 'text'],
+    ]])
+    @include('show.text', ['title' => 'Способ доставки', 'value' => $order->shippingTitle])
+    @include('show.text', ['title' => 'Способ оплаты', 'value' => $order->paymentTitle])
+    @include('show.text', ['title' => 'Статус заказа', 'value' => $order->statusTitle])
+    @include('show.text', ['title' => 'Статус оплаты', 'value' => $order->paymentStatusTitle])
+    @include('show.text', ['title' => 'Стоимость товаров', 'value' => $order->subTotal])
+    @include('show.text', ['title' => 'Стоимость доставки', 'value' => $order->shippingCost])
+    @include('show.text', ['title' => 'Стоимость заказа', 'value' => $order->total_price])
+@endsection
+
 @section('content')
-    <div class="col-12">
-        <div class="card">
-            @can('update', $order)
-                <div class="card-header d-flex p-3">
-                    @if ($order->canEdit)
-                        <div class="me-3">
-                            <a href="{{ route('order.edit', $order->id) }}" class="btn btn-primary">Редактировать</a>
-                        </div>
-                    @endif
-                    @if ($order->canNext)
-                        <div class="me-3">
-                            <form action="{{ route('order.status.next', $order->id) }}" method="post">
-                                @csrf
-                                @method('patch')
-                                <input type="submit" class="btn btn-success" value="Продвинуть">
-                            </form>
-                        </div>
-                    @endif
-                    @if ($order->canComplete)
-                        <div class="me-3">
-                            <form action="{{ route('order.status.complete', $order->id) }}" method="post">
-                                @csrf
-                                @method('patch')
-                                <input type="submit" class="btn btn-warning" value="Завершить">
-                            </form>
-                        </div>
-                    @endif
-                    @if ($order->canReset)
-                        <div class="me-3">
-                            <form action="{{ route('order.status.reset', $order->id) }}" method="post">
-                                @csrf
-                                @method('patch')
-                                <input type="submit" class="btn btn-secondary" value="Перезапустить">
-                            </form>
-                        </div>
-                    @endif
-                    @if ($order->canCancel)
-                        <div class="me-3">
-                            <form action="{{ route('order.status.cancel', $order->id) }}" method="post">
-                                @csrf
-                                @method('patch')
-                                <input type="submit" class="btn btn-danger" value="Отменить">
-                            </form>
-                        </div>
-                    @endif
-                    @if ($order->canPay)
-                        <div class="me-3">
-                            <form action="{{ route('order.payment_status.pay', $order->id) }}" method="post">
-                                @csrf
-                                @method('patch')
-                                <input type="submit" class="btn btn-success" value="Принять оплату">
-                            </form>
-                        </div>
-                    @endif
-                    @if ($order->canRefund)
-                        <div class="me-3">
-                            <form action="{{ route('order.payment_status.refund', $order->id) }}" method="post">
-                                @csrf
-                                @method('patch')
-                                <input type="submit" class="btn btn-danger" value="Вернуть оплату">
-                            </form>
-                        </div>
-                    @endif
-                </div>
-            @endcan
-            <!-- /.card-header -->
-            <div class="card-body table-responsive p-0">
-                <table class="table table-hover text-nowrap">
-                    <tbody>
-                        @if($order->isValid === false)
-                            <tr>
-                                <td class="text-danger"><strong>Заказ невалидный</strong></td>
-                                <td class="text-danger"><strong>{{ $order->error }}</strong></td>
-                            </tr>
-                        @endif
-                        <tr>
-                            <td>ID</td>
-                            <td>{{ $order->id }}</td>
-                        </tr>
-                        <tr>
-                            <td>Пользователь</td>
-                            <td>
-                                @can('viewAny', \App\Models\User::class)
-                                    <table class="table">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">ID</th>
-                                                <th scope="col">Имя</th>
-                                                <th scope="col">Фамилия</th>
-                                                <th scope="col">Отчество</th>
-                                                <th scope="col">Email</th>
-                                                <th scope="col">Адрес</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td>
-                                                    <a href="{{ route('user.show', $order->user->id) }}">{{ $order->user->id }}</a>
-                                                </td>
-                                                <td>{{ $order->contact?->name }}</td>
-                                                <td>{{ $order->contact?->surname }}</td>
-                                                <td>{{ $order->contact?->patronymic }}</td>
-                                                <td>{{ $order->contact?->email }}</td>
-                                                <td>{{ $order->contact?->address }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                @else
-                                    {{ $order->user->id }}
-                                @endcan
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Продукты</td>
-                            <td>
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">ID</th>
-                                            <th scope="col">Название</th>
-                                            <th scope="col">Цена</th>
-                                            <th scope="col">Количество</th>
-                                            <th scope="col">Итого</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach($order->products as $orderProduct)
-                                            <tr>
-                                                <td>
-                                                    <a href="{{ route('product.show', $orderProduct->product_id) }}">
-                                                        {{ $orderProduct->product_id }}
-                                                    </a>
-                                                </td>
-                                                <td>{{ $orderProduct->title }}</td>
-                                                <td>{{ $orderProduct->price }}</td>
-                                                <td>{{ $orderProduct->quantity }}</td>
-                                                <td>{{ $orderProduct->price_total }}</td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Способ доставки</td>
-                            <td>{{ $order->shippingTitle }}</td>
-                        </tr>
-                        <tr>
-                            <td>Способ оплаты</td>
-                            <td>{{ $order->paymentTitle }}</td>
-                        </tr>
-                        <tr>
-                            <td>Статус заказа</td>
-                            <td>{{ $order->statusTitle }}</td>
-                        </tr>
-                        <tr>
-                            <td>Статус оплаты</td>
-                            <td>{{ $order->paymentStatusTitle }}</td>
-                        </tr>
-                        <tr>
-                            <td>Стоимость товаров</td>
-                            <td>{{ $order->subTotal }}</td>
-                        </tr>
-                        <tr>
-                            <td>Стоимость доставки</td>
-                            <td>{{ $order->shippingCost }}</td>
-                        </tr>
-                        <tr>
-                            <td>Стоимость заказа</td>
-                            <td>{{ $order->total_price }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <!-- /.card-body -->
-        </div>
-        <!-- /.card -->
-    </div>
+    @can('update', $order)
+        @include('page.show', ['entity' => 'order', 'withPolicy' => true, 'buttons' => [
+            ['name' => 'edit', 'policy' => 'update', 'entity' => $order, 'condition' => $order->canEdit],
+            ['name' => 'patch', 'route' => 'order.status.next', 'value' => 'Продвинуть', 'class' => 'btn-success', 'entity' => $order, 'condition' => $order->canNext],
+            ['name' => 'patch', 'route' => 'order.status.complete', 'value' => 'Завершить', 'class' => 'btn-warning', 'entity' => $order, 'condition' => $order->canComplete],
+            ['name' => 'patch', 'route' => 'order.status.reset', 'value' => 'Перезапустить', 'class' => 'btn-secondary', 'entity' => $order, 'condition' => $order->canReset],
+            ['name' => 'patch', 'route' => 'order.status.cancel', 'value' => 'Отменить', 'class' => 'btn-danger', 'entity' => $order, 'condition' => $order->canCancel],
+            ['name' => 'patch', 'route' => 'order.payment_status.pay', 'value' => 'Принять оплату', 'class' => 'btn-success', 'entity' => $order, 'condition' => $order->canPay],
+            ['name' => 'patch', 'route' => 'order.payment_status.refund', 'value' => 'Вернуть оплату', 'class' => 'btn-danger', 'entity' => $order, 'condition' => $order->canRefund],
+        ]])
+    @else
+        @include('page.show', ['entity' => 'order', 'withPolicy' => true, 'buttons' => []])
+    @endcan
 @endsection

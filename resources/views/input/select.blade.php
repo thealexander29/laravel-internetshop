@@ -1,0 +1,16 @@
+<div class="mb-3">
+    <select name="{{ $name }}"
+            class="custom-select form-control-border @error($name) is-invalid @enderror"
+            id="{{ $name }}"
+    >
+        <option disabled selected>{{ $placeholder ?? '' }}</option>
+        @foreach($values as $key => $value)
+            <option {{ isset($entity) && ((string)old($name) === (string)$key || $entity->$name === $key) ? 'selected' : '' }}
+                    value="{{ $key }}"
+            >{{ $value }}</option>
+        @endforeach
+    </select>
+    @error($name)
+        <p class="text-danger">{{ $message }}</p>
+    @enderror
+</div>

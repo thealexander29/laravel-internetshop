@@ -3,7 +3,7 @@
            name="{{ $name }}"
            class="form-control @error($name) is-invalid @enderror"
            placeholder="{{ $placeholder ?? '' }}"
-           value="{{ old($name) ?? $entity->$name ?? '' }}"
+           value="{{ old($name) ?? $value ?? $entity->$name ?? '' }}"
            @if (isset($min))
                min="{{ $min }}"
            @endif

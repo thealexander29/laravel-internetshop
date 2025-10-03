@@ -1,8 +1,8 @@
 @if($values)
     @foreach($values as $value)
         <div>
-            <a href="{{ route($route, $value->id) }}">
-                {{ $value->title }}
+            <a href="{{ route($route, $value) }}">
+                {{ $value }}
             </a>
         </div>
     @endforeach

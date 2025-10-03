@@ -1,8 +1,12 @@
 <div class="col-12">
     <div class="card">
-        <div class="card-header">
-            <a href="{{ route("{$entity}.create") }}" class="btn btn-primary">Добавить</a>
-        </div>
+        @if(empty($withPolicy) === false)
+            @can('create', auth()->user())
+                @include('button.create', ['entity' => $entity])
+            @endcan
+        @else
+            @include('button.create', ['entity' => $entity])
+        @endif
         <!-- /.card-header -->
         <div class="card-body table-responsive p-0">
             <table class="table table-hover text-nowrap">
@@ -18,9 +22,15 @@
                     <tr>
                         @foreach($values as $value)
                             @php
-                                $field = $value['field'];
                                 $fieldKey = empty($value['is_multiple']) ? 'value' : 'values';
-                                $fieldValue = $value['type'] === 'show' ? $entityItem : $entityItem->$field;
+                                if (isset($value['value'])) {
+                                    $fieldValue = $value['value'];
+                                } elseif ($value['type'] === 'show') {
+                                    $fieldValue = $entityItem;
+                                } else {
+                                    $field = $value['field'];
+                                    $fieldValue = $entityItem->$field;
+                                }
                             @endphp
                             <td>
                                 @include("index.{$value['type']}", array_merge($value, [

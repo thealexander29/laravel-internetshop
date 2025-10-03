@@ -1,16 +1,25 @@
+@php
+    if (isset($buttons) === false) {
+        $buttons = [
+            ['name' => 'edit', 'policy' => 'update', 'entity' => $entity ?? null],
+            ['name' => 'delete', 'policy' => 'update', 'entity' => $entity ?? null],
+        ];
+    }
+@endphp
 <div class="col-12">
     <div class="card">
         <div class="card-header d-flex p-3">
-            <div class="me-3">
-                <a href="{{ route("{$entity}.edit", $$entity->id) }}" class="btn btn-primary">Редактировать</a>
-            </div>
-            <div>
-                <form action="{{ route("{$entity}.delete", $$entity->id) }}" method="post">
-                    @csrf
-                    @method('delete')
-                    <input type="submit" class="btn btn-danger" value="Удалить">
-                </form>
-            </div>
+            @foreach($buttons as $button)
+                @if(isset($button['condition']) === false || $button['condition'])
+                    @if(empty($withPolicy) === false && empty($button['policy']) === false)
+                        @can($button['policy'], $entity)
+                            @include("button.{$button['name']}", $button)
+                        @endcan
+                    @else
+                        @include("button.{$button['name']}", $button)
+                    @endif
+                @endif
+            @endforeach
         </div>
         <!-- /.card-header -->
         <div class="card-body table-responsive p-0">

@@ -5,7 +5,7 @@
             @foreach($values as $value)
                 <div>
                     <a href="{{ route($route, $value->id) }}">
-                        {{ $value->title }}
+                        {{ $value->title ?? $value->name }}
                     </a>
                 </div>
             @endforeach
