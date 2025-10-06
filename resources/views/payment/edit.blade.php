@@ -8,22 +8,12 @@
     {{ Breadcrumbs::render('edit_payment', $payment) }}
 @endsection
 
+@section('form_data')
+    @include('input.hidden', ['name' => 'payment_id', 'value' => $payment->id])
+    @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование', 'entity' => $payment])
+    @include('input.text', ['name' => 'code', 'placeholder' => 'Код', 'entity' => $payment])
+@endsection
+
 @section('content')
-    <form action="{{ route('payment.update', $payment->id) }}" method="post">
-        @csrf
-        @method('patch')
-        <input type="hidden" name="payment_id" value="{{ $payment->id }}">
-        <div class="mb-3">
-            <input type="text" name="title" class="form-control" placeholder="Наименование" value="{{ $payment->title }}">
-        </div>
-        <div class="mb-3">
-            <input type="text" name="code" class="form-control" placeholder="Код" value="{{ $payment->code }}">
-            @error('code')
-                <p class="text-danger">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="mb-3">
-            <input type="submit" class="btn btn-primary" value="Редактировать">
-        </div>
-    </form>
+    @include('page.edit', ['entityName' => 'payment', 'entity' => $payment])
 @endsection

@@ -8,15 +8,11 @@
     {{ Breadcrumbs::render('edit_tag', $tag) }}
 @endsection
 
+@section('form_data')
+    @include('input.hidden', ['name' => 'tag_id', 'value' => $tag->id])
+    @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование', 'entity' => $tag])
+@endsection
+
 @section('content')
-    <form action="{{ route('tag.update', $tag->id) }}" method="post">
-        @csrf
-        @method('patch')
-        <div class="mb-3">
-            <input type="text" name="title" class="form-control" placeholder="Наименование" value="{{ $tag->title }}">
-        </div>
-        <div class="mb-3">
-            <input type="submit" class="btn btn-primary" value="Редактировать">
-        </div>
-    </form>
+    @include('page.edit', ['entityName' => 'tag', 'entity' => $tag])
 @endsection

@@ -8,20 +8,11 @@
     {{ Breadcrumbs::render('create_payment') }}
 @endsection
 
+@section('form_data')
+    @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование'])
+    @include('input.text', ['name' => 'code', 'placeholder' => 'Код'])
+@endsection
+
 @section('content')
-    <form action="{{ route('payment.store') }}" method="post">
-        @csrf
-        <div class="mb-3">
-            <input type="text" name="title" class="form-control" placeholder="Наименование">
-        </div>
-        <div class="mb-3">
-            <input type="text" name="code" class="form-control" placeholder="Код">
-            @error('code')
-                <p class="text-danger">{{ $message }}</p>
-            @enderror
-        </div>
-        <div class="mb-3">
-            <input type="submit" class="btn btn-primary" value="Добавить">
-        </div>
-    </form>
+    @include('page.create', ['entityName' => 'payment'])
 @endsection
