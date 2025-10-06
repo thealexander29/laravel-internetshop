@@ -1,12 +1,23 @@
+@php
+    if (isset($buttons) === false) {
+        $buttons = [
+            ['name' => 'create', 'policy' => 'create', 'entityName' => $entityName ?? ''],
+        ];
+    }
+@endphp
 <div class="col-12">
     <div class="card">
-        @if(empty($withPolicy) === false)
-            @can('create', auth()->user())
-                @include('button.create', ['entity' => $entity])
-            @endcan
-        @else
-            @include('button.create', ['entity' => $entity])
-        @endif
+        @foreach($buttons as $button)
+            @if(isset($button['condition']) === false || $button['condition'])
+                @if(empty($withPolicy) === false && empty($button['policy']) === false)
+                    @can($button['policy'], $entity)
+                        @include("button.{$button['name']}", $button)
+                    @endcan
+                @else
+                    @include("button.{$button['name']}", $button)
+                @endif
+            @endif
+        @endforeach
         <!-- /.card-header -->
         <div class="card-body table-responsive p-0">
             <table class="table table-hover text-nowrap">
@@ -18,7 +29,7 @@
                 </tr>
                 </thead>
                 <tbody>
-                @foreach($$entities as $entityItem)
+                @foreach($entities as $entityItem)
                     <tr>
                         @foreach($values as $value)
                             @php

@@ -47,16 +47,16 @@
 
 @section('content')
     @can('update', $order)
-        @include('page.show', ['entity' => 'order', 'withPolicy' => true, 'buttons' => [
-            ['name' => 'edit', 'policy' => 'update', 'entity' => $order, 'condition' => $order->canEdit],
-            ['name' => 'patch', 'route' => 'order.status.next', 'value' => 'Продвинуть', 'class' => 'btn-success', 'entity' => $order, 'condition' => $order->canNext],
-            ['name' => 'patch', 'route' => 'order.status.complete', 'value' => 'Завершить', 'class' => 'btn-warning', 'entity' => $order, 'condition' => $order->canComplete],
-            ['name' => 'patch', 'route' => 'order.status.reset', 'value' => 'Перезапустить', 'class' => 'btn-secondary', 'entity' => $order, 'condition' => $order->canReset],
-            ['name' => 'patch', 'route' => 'order.status.cancel', 'value' => 'Отменить', 'class' => 'btn-danger', 'entity' => $order, 'condition' => $order->canCancel],
-            ['name' => 'patch', 'route' => 'order.payment_status.pay', 'value' => 'Принять оплату', 'class' => 'btn-success', 'entity' => $order, 'condition' => $order->canPay],
-            ['name' => 'patch', 'route' => 'order.payment_status.refund', 'value' => 'Вернуть оплату', 'class' => 'btn-danger', 'entity' => $order, 'condition' => $order->canRefund],
+        @include('page.show', ['entityName' => 'order', 'entity' => $order, 'withPolicy' => true, 'buttons' => [
+            ['name' => 'edit', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canEdit],
+            ['name' => 'patch', 'route' => 'order.status.next', 'value' => 'Продвинуть', 'class' => 'btn-success', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canNext],
+            ['name' => 'patch', 'route' => 'order.status.complete', 'value' => 'Завершить', 'class' => 'btn-warning', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canComplete],
+            ['name' => 'patch', 'route' => 'order.status.reset', 'value' => 'Перезапустить', 'class' => 'btn-secondary', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canReset],
+            ['name' => 'patch', 'route' => 'order.status.cancel', 'value' => 'Отменить', 'class' => 'btn-danger', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canCancel],
+            ['name' => 'patch', 'route' => 'order.payment_status.pay', 'value' => 'Принять оплату', 'class' => 'btn-success', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canPay],
+            ['name' => 'patch', 'route' => 'order.payment_status.refund', 'value' => 'Вернуть оплату', 'class' => 'btn-danger', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canRefund],
         ]])
     @else
-        @include('page.show', ['entity' => 'order', 'withPolicy' => true, 'buttons' => []])
+        @include('page.show', ['entityName' => 'order', 'entity' => $order, 'withPolicy' => true, 'buttons' => []])
     @endcan
 @endsection

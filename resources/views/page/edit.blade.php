@@ -1,4 +1,4 @@
-<form action="{{ route("{$entity}.update", $$entity->id) }}" method="post" enctype="multipart/form-data">
+<form action="{{ route("{$entityName}.update", $entity->id) }}" method="post" enctype="multipart/form-data">
     @csrf
     @method('patch')
     @yield('form_data')

@@ -1,6 +1,6 @@
 @if ($value)
-    <a href="{{ route($route, $value) }}">
-        {{ $value }}
+    <a href="{{ route($route, $value->id) }}">
+        {{ $value->title ?? $value->name }}
     </a>
 @else
     Не выбрано

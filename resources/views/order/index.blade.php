@@ -9,6 +9,18 @@
 @endsection
 
 @section('content')
+    @include('page.index', ['entityName' => 'order', 'entities' => $orders, 'values' => [
+        ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
+        ['title' => 'Пользователь', 'field' => 'user', 'type' => 'entity', 'route' => 'user.show'],
+        ['title' => 'Способ доставки', 'field' => 'shippingTitle', 'type' => 'text'],
+        ['title' => 'Способ оплаты', 'field' => 'paymentTitle', 'type' => 'text'],
+        ['title' => 'Статус заказа', 'field' => 'statusTitle', 'type' => 'text'],
+        ['title' => 'Статус оплаты', 'field' => 'paymentStatusTitle', 'type' => 'text'],
+        ['title' => 'Стоимость заказа', 'field' => 'total_price', 'type' => 'text'],
+    ], 'buttons' => []])
+@endsection
+
+@section('content2')
     <div class="col-12">
         <div class="card">
             <!-- /.card-header -->

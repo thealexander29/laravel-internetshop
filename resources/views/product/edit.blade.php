@@ -28,5 +28,5 @@
 @endsection
 
 @section('content')
-    @include('page.edit', ['entity' => 'product'])
+    @include('page.edit', ['entityName' => 'product', 'entity' => $product])
 @endsection

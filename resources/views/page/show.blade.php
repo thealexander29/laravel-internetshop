@@ -1,8 +1,8 @@
 @php
     if (isset($buttons) === false) {
         $buttons = [
-            ['name' => 'edit', 'policy' => 'update', 'entity' => $entity ?? null],
-            ['name' => 'delete', 'policy' => 'update', 'entity' => $entity ?? null],
+            ['name' => 'edit', 'policy' => 'update', 'entityName' => $entityName ?? '', 'entity' => $entity ?? null],
+            ['name' => 'delete', 'policy' => 'update', 'entityName' => $entityName ?? '', 'entity' => $entity ?? null],
         ];
     }
 @endphp

@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-    @include('page.index', ['entity' => 'user', 'entities' => 'users', 'withPolicy' => true, 'values' => [
+    @include('page.index', ['entityName' => 'user', 'entities' => $users, 'withPolicy' => true, 'values' => [
         ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
         ['title' => 'Имя', 'field' => 'name', 'type' => 'show', 'route' => 'user.show'],
         ['title' => 'Фамилия', 'field' => 'surname', 'type' => 'text'],

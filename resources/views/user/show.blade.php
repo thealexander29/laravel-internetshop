@@ -22,5 +22,5 @@
 @endsection
 
 @section('content')
-    @include('page.show', ['entity' => 'user', 'withPolicy' => true])
+    @include('page.show', ['entityName' => 'user', 'entity' => $user, 'withPolicy' => true])
 @endsection
