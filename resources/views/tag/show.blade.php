@@ -9,10 +9,10 @@
 @endsection
 
 @section('show_table_body')
-    @include('show.text', ['title' => 'ID', 'value' => $color->id])
-    @include('show.text', ['title' => 'Наименование', 'value' => $color->title])
+    @include('show.text', ['title' => 'ID', 'value' => $tag->id])
+    @include('show.text', ['title' => 'Наименование', 'value' => $tag->title])
 @endsection
 
 @section('content')
-    @include('page.show', ['entityName' => 'color', 'entity' => $color])
+    @include('page.show', ['entityName' => 'tag', 'entity' => $tag])
 @endsection
