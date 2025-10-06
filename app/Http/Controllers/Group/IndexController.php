@@ -10,7 +10,7 @@ class IndexController extends Controller
 {
     public function __invoke(): View
     {
-        $categories = Group::all();
-        return view('group.index', compact('categories'));
+        $groups = Group::all();
+        return view('group.index', compact('groups'));
     }
 }
