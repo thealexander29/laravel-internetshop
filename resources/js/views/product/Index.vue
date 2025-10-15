@@ -90,13 +90,8 @@
             <div class="shop-grid-sidebar"> <button class="remove-sidebar d-lg-none d-block"> <i
                 class="flaticon-cross"> </i> </button>
               <div class="sidebar-holder">
-                <form action="#0" class="footer-default__subscrib-form m-0 p-0 wow fadeInUp animated">
-                  <div class="footer-input-box p-0 "> <input type="email" placeholder="Email address"
-                                                             name="email"> <button type="submit" class="subscribe_btn"> <i
-                      class="flaticon-magnifying-glass"></i> </button> </div>
-                </form>
                 <div class="single-sidebar-box mt-30 wow fadeInUp animated ">
-                  <h4>Select Categories</h4>
+                  <h4>Категория</h4>
                   <div class="checkbox-item">
                     <form>
                       <div v-for="category in filterList.categories"
@@ -113,7 +108,7 @@
                   </div>
                 </div>
                 <div class="single-sidebar-box mt-30 wow fadeInUp animated">
-                  <h4>Color Option </h4>
+                  <h4>Цвет</h4>
                   <ul class="color-option">
                     <li v-for="color in filterList.colors">
                       <a href="#0"
@@ -127,7 +122,17 @@
                   </ul>
                 </div>
                 <div class="single-sidebar-box mt-30 wow fadeInUp animated">
-                  <h4>Filter By Price</h4>
+                  <h4>Теги</h4>
+                  <ul class="popular-tag">
+                    <li v-for="tag in filterList.tags">
+                      <a href="#0"
+                         @click.prevent="toggleTag(tag.id)"
+                      >{{ tag.title }}</a>
+                    </li>
+                  </ul>
+                </div>
+                <div class="single-sidebar-box mt-30 wow fadeInUp animated pb-0 border-bottom-0 ">
+                  <h4>Цена</h4>
                   <div class="slider-box">
                     <div id="price-range" class="slider"></div>
                     <div class="output-price">
@@ -137,18 +142,8 @@
                     <button class="filterbtn"
                             type="submit"
                             @click.prevent="filterProducts"
-                    > Filter </button>
+                    >Фильтровать</button>
                   </div>
-                </div>
-                <div class="single-sidebar-box mt-30 wow fadeInUp animated pb-0 border-bottom-0 ">
-                  <h4>Tags </h4>
-                  <ul class="popular-tag">
-                    <li v-for="tag in filterList.tags">
-                      <a href="#0"
-                         @click.prevent="toggleTag(tag.id)"
-                      >{{ tag.title }}</a>
-                    </li>
-                  </ul>
                 </div>
               </div>
             </div>
@@ -158,42 +153,50 @@
               <div class="col-xl-12">
                 <div
                     class="shop-grid-page-top-info p-0 justify-content-md-between justify-content-center">
-                  <div class="left-box wow fadeInUp animated">
-                    <p>Showing 1–12 of 50 Results</p>
+                  <div class="left-box wow fadeInUp animated" v-if="pagination">
+                    <p>Показано {{ pagination.from }} - {{ pagination.to }} из {{ pagination.total }}</p>
                   </div>
-                  <div
-                      class="right-box justify-content-md-between justify-content-center wow fadeInUp animated">
+                  <div class="right-box justify-content-md-between justify-content-center wow fadeInUp animated">
                     <div class="short-by">
                       <div class="select-box">
                         <select class="wide">
-                          <option data-display="Short by latest">Featured </option>
-                          <option value="1">Best selling </option>
-                          <option value="2">Alphabetically, A-Z</option>
-                          <option value="3">Alphabetically, Z-A</option>
-                          <option value="3">Price, low to high</option>
-                          <option value="3">Price, high to low</option>
-                          <option value="3">Date, old to new</option>
+                          <option data-display="Сортировка">По популярности</option>
+                          <option value="2">По алфавиту А-Я</option>
+                          <option value="2">По алфавиту Я-А</option>
+                          <option value="3">По возрастанию цены</option>
+                          <option value="3">По убыванию цены</option>
+                          <option value="3">По новизне</option>
                         </select>
                       </div>
                     </div>
                     <div class="product-view-style d-flex justify-content-md-between justify-content-center">
                       <ul class="nav nav-pills" id="pills-tab" role="tablist">
                         <li class="nav-item" role="presentation">
-                          <button class="nav-link active" id="pills-grid-tab"
-                                  data-bs-toggle="pill" data-bs-target="#pills-grid" type="button"
-                                  role="tab"  aria-selected="true">
+                          <button class="nav-link active"
+                                  id="pills-grid-tab"
+                                  data-bs-toggle="pill"
+                                  data-bs-target="#pills-grid"
+                                  type="button"
+                                  role="tab"
+                                  aria-selected="true"
+                          >
                             <i class="flaticon-grid"></i>
                           </button>
                         </li>
                         <li class="nav-item" role="presentation">
-                          <button class="nav-link"  id="pills-list-tab" data-bs-toggle="pill"
-                                  data-bs-target="#pills-list" type="button" role="tab"
-                                  aria-selected="false">
+                          <button class="nav-link"
+                                  id="pills-list-tab"
+                                  data-bs-toggle="pill"
+                                  data-bs-target="#pills-list"
+                                  type="button"
+                                  role="tab"
+                                  aria-selected="false"
+                          >
                             <i class="flaticon-list"></i>
                           </button>
                         </li>
                       </ul>
-                      <button class="slidebarfilter d-lg-none d-flex"><i  class="flaticon-edit"></i></button>
+                      <button class="slidebarfilter d-lg-none d-flex"><i class="flaticon-edit"></i></button>
                     </div>
                   </div>
                 </div>
@@ -202,95 +205,62 @@
             <div class="row">
               <div class="col-12">
                 <div class="tab-content" id="pills-tabContent">
-                  <div class="tab-pane fade show active" id="pills-grid" role="tabpanel"
-                       aria-labelledby="pills-grid-tab">
+                  <div class="tab-pane fade show active"
+                       id="pills-grid"
+                       role="tabpanel"
+                       aria-labelledby="pills-grid-tab"
+                  >
                     <div class="row">
                       <div v-for="product in products" class="col-xl-4 col-lg-6 col-6 ">
                         <div class="products-three-single w-100  mt-30">
                           <div class="products-three-single-img">
-                            <router-link :to="{name: 'product.show', params: {id: product.id}}" class="d-block">
-                              <img :src="product.image_url"
-                                   class="first-img" alt=""
-                              />
-                              <img src="http://laravel-internetshop/assets/images/home-three/productss2-hover-1.png"
-                                   alt="" class="hover-img"
-                              />
-                            </router-link>
-                            <div class="products-grid-one__badge-box"> <span
-                                class="bg_base badge new ">New</span>
-                            </div>
-                            <AddProductComponent :product="product" :type="'list'"></AddProductComponent>
+                            <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
+                            <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
+                            <CartAddProductComponent :product="product" :type="type"></CartAddProductComponent>
                             <div class="products-grid__usefull-links">
-                              <ul>
-                                <li><a href="wishlist.html"> <i class="flaticon-heart">
-                                </i> <span>
-                                                                            wishlist</span> </a> </li>
-                                <li><a href="compare.html"> <i
-                                    class="flaticon-left-and-right-arrows"></i>
-                                  <span>
-                                                                            compare</span> </a> </li>
-                                <li><a @click="getProduct(product.id)"
-                                       href="#popup"
-                                       class="popup_link"
-                                    > <i class="flaticon-visibility"></i>
-                                      <span> quick view</span>
-                                    </a>
-                                </li>
-                              </ul>
+                              <ProductLinksComponent :product="product"
+                                                     :type="type"
+                                                     @change-product="(id) => getProduct(id)"
+                              ></ProductLinksComponent>
                             </div>
                           </div>
-                          <div class="products-three-single-content text-center"> <span>{{ product.category?.title }}</span>
-                            <h5>
-                              <router-link :to="{name: 'product.show', params: {id: product.id}}">
-                                {{ product.title }}
-                              </router-link>
-                            </h5>
-                            <p>{{ product.price ? '$ ' + product.price : '' }}</p>
+                          <div class="products-three-single-content text-center">
+                            <ProductCategoryTitleComponent :product="product" :type="type"></ProductCategoryTitleComponent>
+                            <ProductTitleComponent :product="product" :type="type"></ProductTitleComponent>
+                            <ProductPriceComponent :product="product" :type="type"></ProductPriceComponent>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div class="tab-pane fade" id="pills-list" role="tabpanel"
-                       aria-labelledby="pills-list-tab">
+                  <div class="tab-pane fade"
+                       id="pills-list"
+                       role="tabpanel"
+                       aria-labelledby="pills-list-tab"
+                  >
                     <div class="row ">
                       <div class="col-12" v-for="product in products">
                         <div class="product-grid-two list mt-30 ">
                           <div class="product-grid-two__img">
-                            <router-link :to="{name: 'product.show', params: {id: product.id}}" class="d-block">
-                              <img :src="product.image_url"
-                                   class="first-img" alt=""
-                              />
-                              <img src="http://laravel-internetshop/assets/images/home-three/products-hover-1.png"
-                                   alt="" class="hover-img"
-                              />
-                            </router-link>
-                            <div class="products-grid-one__badge-box"> <span
-                                class="badge discount">Best</span> </div>
+                            <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
+                            <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
                           </div>
                           <div class="product-grid-two-content text-center">
-                            <span>Modern</span>
-                            <h5>
-                              <router-link :to="{name: 'product.show', params: {id: product.id}}">
-                                {{ product.title }}
-                              </router-link>
-                            </h5>
-                            <p>{{ product.price ? '$ ' + product.price : '' }}</p>
-                            <p class="text">{{ product.description }}</p>
+                            <ProductCategoryTitleComponent :product="product" :type="type"></ProductCategoryTitleComponent>
+                            <ProductTitleComponent :product="product" :type="type"></ProductTitleComponent>
+                            <ProductPriceComponent :product="product" :type="type"></ProductPriceComponent>
+                            <ProductDescriptionComponent :product="product" :type="type"></ProductDescriptionComponent>
                             <div class="product-grid-two__overlay-box">
                               <div class="title">
-                                <h6><AddProductComponent :product="product" :type="'list'"></AddProductComponent></h6>
+                                <h6>
+                                  <CartAddProductComponent :product="product" :type="type"></CartAddProductComponent>
+                                </h6>
                               </div>
                               <div class="icon">
-                                <ul>
-                                  <li><a @click="getProduct(product.id)"
-                                         href="#popup"
-                                         class="popup_link"
-                                      ><i class="flaticon-eye"></i></a>
-                                  </li>
-                                  <li><a href="wishlist.html"><i
-                                      class="flaticon-heart"></i></a> </li>
-                                </ul>
+                                <ProductLinksComponent :product="product"
+                                                       :type="type"
+                                                       @change-product="(id) => getProduct(id)"
+                                ></ProductLinksComponent>
                               </div>
                             </div>
                           </div>
@@ -299,90 +269,12 @@
                     </div>
                   </div>
                 </div>
-                <div id="popup" class="product-gird__quick-view-popup mfp-hide">
-                  <div v-if="popupProduct" class="container">
-                    <div class="row justify-content-between align-items-center">
-                      <div class="col-lg-6">
-                        <div class="quick-view__left-content">
-                          <div class="tabs">
-                            <div class="popup-product-thumb-box" v-if="popupProduct.product_images.length > 0">
-                              <ul>
-                                <li class="tab-nav popup-product-thumb">
-                                  <a :href="`#tabb${popupProduct.image_url}`"><img :src="popupProduct.image_url" alt="" /></a>
-                                </li>
-                                <li v-for="productImage in popupProduct.product_images"
-                                    class="tab-nav popup-product-thumb"
-                                >
-                                  <a :href="`#tabb${productImage.id}`"><img :src="productImage.url" alt="" /></a>
-                                </li>
-                              </ul>
-                            </div>
-                            <div class="popup-product-main-image-box">
-                              <div :id="`tabb${popupProduct.image_url}`"
-                                   class="tab-item popup-product-image"
-                              >
-                                <div class="popup-product-single-image">
-                                  <img :src="popupProduct.image_url" alt="" />
-                                </div>
-                              </div>
-                              <div v-for="productImage in popupProduct.product_images"
-                                   :id="`tabb${productImage.id}`"
-                                   class="tab-item popup-product-image"
-                              >
-                                <div class="popup-product-single-image">
-                                  <img :src="productImage.url" alt="" />
-                                </div>
-                              </div>
-                              <button class="prev" v-if="popupProduct.product_images.length > 0">
-                                <i class="flaticon-back"></i>
-                              </button>
-                              <button class="next" v-if="popupProduct.product_images.length > 0">
-                                <i class="flaticon-next"></i>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="col-lg-6">
-                        <div class="popup-right-content">
-                          <h3>{{ popupProduct.title }}</h3>
-                          <div class="ratting">
-                            <i class="flaticon-star-1"></i> {{ popupProduct.average_rating }}
-                            <span>(Отзывов: {{ popupProduct.count_reviews }})</span>
-                          </div>
-                          <p class="text">{{ popupProduct.description }}</p>
-                          <div class="price">
-                            <h2>{{ popupProduct.price ? '$ ' + popupProduct.price : '' }}</h2>
-                            <h6>В наличии</h6>
-                          </div>
-                          <div class="color-varient">
-                            <template v-for="groupProduct in popupProduct.group_products">
-                              <a v-for="color in groupProduct.colors"
-                                 @click.prevent="getProduct(groupProduct.id)"
-                                 :style="`background: #${color.title};`"
-                                 href="#0"
-                                 class="color-name"
-                              ><span>#{{ color.title }}</span></a>
-                            </template>
-                          </div>
-                          <div class="add-product">
-                            <div class="button-group">
-                              <div class="qtySelector text-center">
-                                <span class="decreaseQty"><i class="flaticon-minus"></i></span>
-                                <input type="number" class="qtyValue" value="1" min="1" :max="popupProduct.count" />
-                                <span class="increaseQty"> <i class="flaticon-plus"></i></span>
-                              </div>
-                              <AddProductComponent :product="popupProduct" :type="'popup'"></AddProductComponent>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <ProductPopupComponent :product="popupProduct"
+                                       @change-popup-product="(id) => getProduct(id)"
+                ></ProductPopupComponent>
               </div>
             </div>
-            <div class="row" v-if="pagination.last_page > 1">
+            <div class="row" v-if="pagination && pagination.last_page > 1">
               <div class="col-12 d-flex justify-content-center wow fadeInUp animated">
                 <ul class="pagination text-center">
                   <li class="next" v-if="pagination.current_page !== 1">
@@ -430,10 +322,29 @@
 </template>
 
 <script>
-import AddProductComponent from "@/components/Cart/AddProduct.vue";
+import CartAddProductComponent from "@/components/Cart/AddProduct.vue";
+import ProductBadgesComponent from "@/components/Product/Badges.vue";
+import ProductCategoryTitleComponent from "@/components/Product/CategoryTitle.vue";
+import ProductDescriptionComponent from "@/components/Product/Description.vue";
+import ProductImageShowComponent from "@/components/Product/Image/Show.vue";
+import ProductLinksComponent from "@/components/Product/Links.vue";
+import ProductPopupComponent from "@/components/Product/Popup.vue";
+import ProductPriceComponent from "@/components/Product/Price.vue";
+import ProductTitleComponent from "@/components/Product/Title.vue";
+
 export default {
   name: 'ProductIndex',
-  components: {AddProductComponent},
+  components: {
+    CartAddProductComponent,
+    ProductBadgesComponent,
+    ProductCategoryTitleComponent,
+    ProductDescriptionComponent,
+    ProductImageShowComponent,
+    ProductLinksComponent,
+    ProductPopupComponent,
+    ProductPriceComponent,
+    ProductTitleComponent
+  },
   mounted() {
     $(document).trigger('changed');
     this.getProducts();
@@ -442,14 +353,15 @@ export default {
   data() {
     return {
       products: [],
-      popupProduct: null,
       filterList: [],
       categories: [],
       colors: [],
       prices: [],
       tags: [],
-      pagination: [],
+      pagination: null,
       paginationStep: 3,
+      popupProduct: null,
+      type: 'index',
     }
   },
   methods: {
@@ -470,19 +382,7 @@ export default {
         $(document).trigger('changed');
       })
     },
-    getProduct(id) {
-      this.popupProduct = null;
-      this.axios.get(`/api/products/${id}`)
-      .then( res => {
-        console.log(res);
-        this.popupProduct = res.data.data ?? [];
-      })
-      .finally(v => {
-        $(document).trigger('changed');
-      })
-    },
     getFilterList() {
-      this.popupProduct = null;
       this.axios.get(`/api/products/filters`)
       .then( res => {
         console.log(res);
@@ -531,6 +431,17 @@ export default {
       } else {
         this.tags.push(id);
       }
+    },
+    getProduct(id) {
+      this.popupProduct = null;
+      axios.get(`/api/products/${id}`)
+      .then( res => {
+        console.log(res);
+        this.popupProduct = res.data.data ?? [];
+      })
+      .finally(v => {
+        $(document).trigger('changed');
+      })
     }
   }
 }

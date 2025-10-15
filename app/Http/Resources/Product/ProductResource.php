@@ -18,23 +18,30 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $products = Product::where('group_id', $this->group_id)->get();
+        $groupProducts = Product::query()->where('group_id', $this->group_id)->get();
         return [
-            'id'             => $this->id,
-            'title'          => $this->title,
-            'description'    => $this->description,
-            'content'        => $this->content,
-            'image_url'      => $this->imageUrl,
-            'price'          => $this->price,
-            'count'          => $this->count,
-            'is_published'   => $this->is_published,
-            'category'       => new CategoryResource($this->category),
-            'product_images' => ProductImageResource::collection($this->productImages),
-            'group_products' => ProductMinResource::collection($products),
-            'tags'           => TagResource::collection($this->tags),
-            'reviews'        => ProductReviewResource::collection($this->productActiveReviews),
-            'count_reviews'  => count($this->productActiveReviews),
-            'average_rating' => $this->averageRating,
+            'id'              => $this->id,
+            'title'           => $this->title,
+            'description'     => $this->description,
+            'content'         => $this->content,
+            'sku'             => $this->sku,
+            'image_url'       => $this->imageUrl,
+            'price'           => $this->price,
+            'print_price'     => $this->printPrice,
+            'old_price'       => $this->old_price,
+            'print_old_price' => $this->printOldPrice,
+            'count'           => $this->count,
+            'category'        => new CategoryResource($this->category),
+            'product_images'  => ProductImageResource::collection($this->productImages),
+            'group_products'  => ProductGroupResource::collection($groupProducts),
+            'tags'            => TagResource::collection($this->tags),
+            'reviews'         => ProductReviewResource::collection($this->productActiveReviews),
+            'count_reviews'   => count($this->productActiveReviews),
+            'average_rating'  => $this->averageRating,
+            'new'             => $this->new,
+            'hit'             => $this->hit,
+            'sale'            => $this->sale,
+            'print_sale'      => $this->printSale,
         ];
     }
 }

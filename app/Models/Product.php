@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Traits\Filterable;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithBoolean;
+use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -18,6 +19,20 @@ class Product extends Model
 
     protected $table = 'products';
     protected $guarded = false;
+    private ?ProductService $productService = null;
+
+    public function initProductService(): void
+    {
+        $this->productService = new ProductService($this);
+    }
+
+    public function getProductService(): ProductService
+    {
+        if ($this->productService === null) {
+            $this->initProductService();
+        }
+        return $this->productService;
+    }
 
     public function category(): BelongsTo
     {
@@ -78,5 +93,25 @@ class Product extends Model
     public function getHitTitleAttribute(): string
     {
         return $this->getBooleanTitle($this->hit);
+    }
+
+    public function getPrintPriceAttribute(): string
+    {
+        return $this->price ? $this->getProductService()->getPrintPrice() : '';
+    }
+
+    public function getPrintOldPriceAttribute(): string
+    {
+        return $this->old_price ? $this->getProductService()->getPrintOldPrice() : '';
+    }
+
+    public function getSaleAttribute(): int
+    {
+        return $this->getProductService()->getSale();
+    }
+
+    public function getPrintSaleAttribute(): ?string
+    {
+        return $this->getProductService()->getPrintSale();
     }
 }
