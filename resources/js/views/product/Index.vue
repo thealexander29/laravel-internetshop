@@ -151,10 +151,9 @@
           <div class="col-xl-9 col-lg-8">
             <div class="row">
               <div class="col-xl-12">
-                <div
-                    class="shop-grid-page-top-info p-0 justify-content-md-between justify-content-center">
-                  <div class="left-box wow fadeInUp animated" v-if="pagination">
-                    <p>Показано {{ pagination.from }} - {{ pagination.to }} из {{ pagination.total }}</p>
+                <div class="shop-grid-page-top-info p-0 justify-content-md-between justify-content-center">
+                  <div class="left-box wow fadeInUp animated">
+                    <p v-if="pagination">Показано {{ pagination.from }} - {{ pagination.to }} из {{ pagination.total }}</p>
                   </div>
                   <div class="right-box justify-content-md-between justify-content-center wow fadeInUp animated">
                     <div class="short-by">

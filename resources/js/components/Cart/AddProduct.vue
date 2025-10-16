@@ -1,12 +1,16 @@
 <template>
-  <button v-if="type === 'show' || type === 'popup'" @click.prevent="addToCart(product, false)"
-          :class="`btn--primary ${type === 'show' ? 'style2' : ''}`"
-          type="submit"
-  >В корзину</button>
-  <a v-if="type === 'index'" @click.prevent="addToCart(product)"
-     href="#"
-     class="addcart btn--primary style2"
-  >В корзину</a>
+  <template v-if="product.count > 0">
+    <button v-if="type === 'show' || type === 'popup'"
+            @click.prevent="addToCart(product, false)"
+            :class="`btn--primary ${type === 'show' ? 'style2' : ''}`"
+            type="submit"
+    >В корзину</button>
+    <a v-if="type === 'index'"
+       @click.prevent="addToCart(product)"
+       href="#"
+       class="addcart btn--primary style2"
+    >В корзину</a>
+  </template>
 </template>
 
 <script>
