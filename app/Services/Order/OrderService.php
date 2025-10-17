@@ -244,7 +244,7 @@ class OrderService implements OrderServiceInterface
         try {
             DB::beginTransaction();
             $orderDataService = $this->getOrderDataService();
-            $order = Order::create([
+            $order = Order::query()->create([
                 'user_id'     => $orderDataService->getUserId(),
                 'shipping_id' => $orderDataService->getShippingId(),
                 'payment_id'  => $orderDataService->getPaymentId(),
@@ -269,7 +269,7 @@ class OrderService implements OrderServiceInterface
         $orderProducts = [];
         foreach ($this->getCartService()->getCart() as $item) {
             $product = $item['product'];
-            $orderProduct = OrderProduct::create([
+            $orderProduct = OrderProduct::query()->create([
                 'order_id'    => $this->getOrder()->id,
                 'product_id'  => $product['id'],
                 'title'       => $product['title'],
@@ -285,7 +285,7 @@ class OrderService implements OrderServiceInterface
     private function storeOrderContacts(): OrderContact
     {
         $orderDataService = $this->getOrderDataService();
-        return OrderContact::create([
+        return OrderContact::query()->create([
             'order_id'   => $this->getOrder()->id,
             'name'       => $orderDataService->getContactName(),
             'surname'    => $orderDataService->getContactSurname(),
@@ -295,14 +295,14 @@ class OrderService implements OrderServiceInterface
         ]);
     }
 
-    public function updateOrder(): Order|false
+    public function updateOrder(): Order
     {
+        $order = $this->getOrder();
         if ($this->isValidData() === false) {
-            return false;
+            return $order;
         }
         try {
             DB::beginTransaction();
-            $order = $this->getOrder();
             $orderDataService = $this->getOrderDataService();
             $order->update([
                 'shipping_id' => $orderDataService->getShippingId(),
@@ -312,7 +312,7 @@ class OrderService implements OrderServiceInterface
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return false;
+            return $order;
         }
         return $order;
     }

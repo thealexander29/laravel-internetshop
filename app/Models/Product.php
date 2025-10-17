@@ -44,14 +44,33 @@ class Product extends Model
         return $this->belongsToMany(Tag::class, 'product_tags', 'product_id', 'tag_id');
     }
 
+    public function getTagIdsAttribute(): array
+    {
+        $tagIds = [];
+        foreach ($this->tags as $tag) {
+            $tagIds[] = $tag->id;
+        }
+        return $tagIds;
+    }
+
     public function colors(): BelongsToMany
     {
         return $this->belongsToMany(Color::class, 'color_products', 'product_id', 'color_id');
     }
 
+    public function getColorIdsAttribute(): array
+    {
+        $colorIds = [];
+        foreach ($this->colors as $color) {
+            $colorIds[] = $color->id;
+        }
+        return $colorIds;
+    }
+
     public function getImageUrlAttribute(): string
     {
-        return url("storage/$this->preview_image");
+        $image = $this->preview_image ?: $this->getProductService()->getDefaultImage();
+        return url("storage/{$image}");
     }
 
     public function group(): BelongsTo

@@ -22,8 +22,8 @@
     @include('input.file', ['name' => 'preview_image', 'placeholder' => 'Изображение'])
     @include('input.file_multiple', ['name' => 'product_images', 'placeholder' => 'Изображение', 'max' => 3])
     @include('input.entity', ['name' => 'category_id', 'placeholder' => 'Выберите категорию', 'values' => $categories, 'entity' => $product])
-    @include('input.entity_multiple', ['name' => 'tags', 'placeholder' => 'Выберите тег', 'values' => $tags, 'entity' => $product])
-    @include('input.entity_multiple', ['name' => 'colors', 'placeholder' => 'Выберите цвет', 'values' => $colors, 'entity' => $product])
+    @include('input.entity_multiple', ['name' => 'tag_ids', 'entitiesName' => 'tags', 'placeholder' => 'Выберите тег', 'values' => $tags, 'entity' => $product])
+    @include('input.entity_multiple', ['name' => 'color_ids', 'entitiesName' => 'colors', 'placeholder' => 'Выберите цвет', 'values' => $colors, 'entity' => $product])
     @include('input.entity', ['name' => 'group_id', 'placeholder' => 'Выберите группу', 'values' => $groups, 'entity' => $product])
 @endsection
 

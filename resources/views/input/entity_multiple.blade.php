@@ -3,7 +3,7 @@
     <select class="form-select" multiple="" name="{{ $name }}[]">
         @foreach($values as $value)
             <option value="{{ $value->id }}"
-                {{ isset($entity) && $entity->$name->contains($value) ? ' selected' : '' }}
+                {{ isset($entity) && $entity->$entitiesName->contains($value) ? ' selected' : '' }}
             >{{ $value->title }}</option>
         @endforeach
     </select>

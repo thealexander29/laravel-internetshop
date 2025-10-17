@@ -2,13 +2,26 @@
 
 namespace App\Services\Product;
 
-use App\Http\Resources\Product\ProductResource;
+use App\Http\Filters\ProductFilter;
+use App\Models\Category;
+use App\Models\Color;
+use App\Models\ColorProduct;
 use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductTag;
+use App\Models\Tag;
+use Exception;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class ProductService implements ProductServiceInterface
 {
     const CONFIG_NAME = 'product';
+    const DEFAULT_PAGE_SIZE = 10;
 
     private array $config = [];
     private ?Product $product = null;
@@ -43,7 +56,23 @@ class ProductService implements ProductServiceInterface
     private function initFromProduct(Product $product, ?ProductDataService $productDataService = null): void
     {
         $this->initFromProductDataService(new ProductDataService([
-            'data' => $productDataService?->getData() ?: new ProductResource($product),
+            'title'             => $productDataService?->getTitle() ?: $product->title,
+            'description'       => $productDataService?->getDescription() ?: $product->description,
+            'content'           => $productDataService?->getContent() ?: $product->content,
+            'sku'               => $productDataService?->getSku() ?? $product->sku,
+            'preview_image'     => $productDataService?->getPreviewImage() ?? null,
+            'preview_image_url' => $productDataService?->getPreviewImageUrl() ?? $product->preview_image,
+            'price'             => $productDataService?->getPrice() ?? $product->price,
+            'old_price'         => $productDataService?->getOldPrice() ?? $product->old_price,
+            'count'             => $productDataService?->getCount() ?? $product->count,
+            'new'               => $productDataService ? $productDataService->getNew() : $product->new,
+            'hit'               => $productDataService ? $productDataService->getHit() : $product->hit,
+            'active'            => $productDataService ? $productDataService->getActive() : $product->active,
+            'category_id'       => $productDataService?->getCategoryId() ?? $product->category_id,
+            'tag_ids'           => $productDataService?->getTagIds() ?? $product->tagIds,
+            'color_ids'         => $productDataService?->getColorIds() ?? $product->colorIds,
+            'group_id'          => $productDataService?->getGroupId() ?? $product->group_id,
+            'product_images'    => $productDataService?->getProductImages() ?? (array)$product->productImages,
         ]));
         $this->setProduct($product);
     }
@@ -51,11 +80,6 @@ class ProductService implements ProductServiceInterface
     private function initFromProductDataService(ProductDataService $productDataService): void
     {
         $this->setProductDataService($productDataService);
-    }
-
-    public function getProductDataService(): ProductDataService
-    {
-        return $this->productDataService;
     }
 
     private function setProductDataService(ProductDataService $productDataService): void
@@ -73,6 +97,11 @@ class ProductService implements ProductServiceInterface
         $this->product = $product;
     }
 
+    public function getProductDataService(): ProductDataService
+    {
+        return $this->productDataService;
+    }
+
     public function getCurrency(): string
     {
         return $this->getConfig()['currency'] ?? '';
@@ -86,6 +115,36 @@ class ProductService implements ProductServiceInterface
     public function getPrintSaleTemplate(): string
     {
         return $this->getConfig()['print_sale_template'] ?? '';
+    }
+
+    public function getImagePath(): string
+    {
+        return $this->getConfig()['image_path'] ?? '';
+    }
+
+    public function getDefaultImage(): string
+    {
+        return $this->getConfig()['default_image'] ?? '';
+    }
+
+    public function getPageSize(): int
+    {
+        return $this->getConfig()['page_size'] ?? self::DEFAULT_PAGE_SIZE;
+    }
+
+    public function getMinPrice(): int
+    {
+        return $this->getConfig()['min_price'] ?? 0;
+    }
+
+    public function getMaxPrice(): int
+    {
+        return $this->getConfig()['max_price'] ?? PHP_INT_MAX;
+    }
+
+    private function putImageToStorage(UploadedFile $image): string
+    {
+        return Storage::disk('public')->put($this->getImagePath(), $image);
     }
 
     public function getPrintPrice(): string
@@ -118,5 +177,175 @@ class ProductService implements ProductServiceInterface
     {
         $sale = $this->getSale();
         return $sale > 0 ? str_replace('{value}', $sale, $this->getPrintSaleTemplate()) : null;
+    }
+
+    private function getProductFormData(): array
+    {
+        $productDataService = $this->getProductDataService();
+        return [
+            'title'          => $productDataService->getTitle(),
+            'description'    => $productDataService->getDescription(),
+            'content'        => $productDataService->getContent(),
+            'sku'            => $productDataService->getSku(),
+            'preview_image'  => $productDataService->getPreviewImageUrl(),
+            'price'          => $productDataService->getPrice(),
+            'old_price'      => $productDataService->getOldPrice(),
+            'count'          => $productDataService->getCount(),
+            'new'            => $productDataService->getNew() ?? false,
+            'hit'            => $productDataService->getHit() ?? false,
+            'active'         => $productDataService->getActive() ?? false,
+            'category_id'    => $productDataService->getCategoryId(),
+            'group_id'       => $productDataService->getGroupId(),
+        ];
+    }
+
+    public function storeProduct(): Product|false
+    {
+        try {
+            DB::beginTransaction();
+            $this->preparePreviewImage();
+            $product = Product::query()->create($this->getProductFormData());
+            if ($product) {
+                $this->setProduct($product);
+                $this->storeProductTags();
+                $this->storeProductColors();
+                $this->storeProductImages();
+            }
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return $product;
+    }
+
+    private function preparePreviewImage(): void
+    {
+        $productDataService = $this->getProductDataService();
+        $previewImage = $productDataService->getPreviewImage();
+        if (empty($previewImage)) {
+            return;
+        }
+        $previewImageUrl = $this->putImageToStorage($previewImage);
+        $productDataService->setPreviewImageUrl($previewImageUrl);
+    }
+
+    private function storeProductTags(): array
+    {
+        $productTags = [];
+        $productDataService = $this->getProductDataService();
+        foreach ($productDataService->getTagIds() as $tagId) {
+            $productTag = ProductTag::query()->firstOrCreate([
+                'product_id' => $this->getProduct()->id,
+                'tag_id'     => $tagId,
+            ]);
+            $productTags[$productTag->id] = $productTag;
+        }
+        return $productTags;
+    }
+
+    private function storeProductColors(): array
+    {
+        $productColors = [];
+        $productDataService = $this->getProductDataService();
+        foreach ($productDataService->getColorIds() as $colorId) {
+            $productColor = ColorProduct::query()->firstOrCreate([
+                'product_id' => $this->getProduct()->id,
+                'color_id'   => $colorId,
+            ]);
+            $productColors[$productColor->id] = $productColor;
+        }
+        return $productColors;
+    }
+
+    private function storeProductImages(): array
+    {
+        $productImages = [];
+        $productDataService = $this->getProductDataService();
+        foreach ($productDataService->getProductImages() as $productImage) {
+            $filePath = $this->putImageToStorage($productImage);
+            $newProductImage = ProductImage::query()->firstOrCreate([
+                'file_path'  => $filePath,
+                'product_id' => $this->getProduct()->id,
+            ]);
+            $productImages[$newProductImage->id] = $newProductImage;
+        }
+        return $productImages;
+    }
+
+    public function updateProduct(): Product
+    {
+        $product = $this->getProduct();
+        try {
+            DB::beginTransaction();
+            $this->preparePreviewImage();
+            $this->syncProduct();
+            $product->update($this->getProductFormData());
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return $product;
+        }
+        return $product;
+    }
+
+    private function syncProduct(): void
+    {
+        $this->syncProductTags();
+        $this->syncProductColors();
+        $this->syncProductImages();
+    }
+
+    private function syncProductTags(): void
+    {
+        $product = $this->getProduct();
+        $productDataService = $this->getProductDataService();
+        $product->tags()->withTimeStamps()->sync($productDataService->getTagIds());
+    }
+
+    private function syncProductColors(): void
+    {
+        $product = $this->getProduct();
+        $productDataService = $this->getProductDataService();
+        $product->colors()->withTimeStamps()->sync($productDataService->getColorIds());
+    }
+
+    private function syncProductImages(): void
+    {
+        $product = $this->getProduct();
+        $productDataService = $this->getProductDataService();
+        foreach ($product->productImages as $productImage) {
+            $productImage->delete();
+        }
+        foreach ($productDataService->getProductImages() as $productImage) {
+            $filePath = $this->putImageToStorage($productImage);
+            ProductImage::query()->create([
+                'file_path'  => $filePath,
+                'product_id' => $product->id,
+            ]);
+        }
+    }
+
+    public function getProducts(array $data): LengthAwarePaginator
+    {
+        $filter = app()->make(ProductFilter::class, ['queryParams' => array_filter($data)]);
+        $page = (int)($data['page'] ?? 1);
+        return Product::query()->filter($filter)->paginate($this->getPageSize(), ['*'], 'page', $page);
+    }
+
+    public function getFilterData(): array
+    {
+        $productQuery = Product::query();
+        $maxPrice = $productQuery->orderBy('price', 'DESC')->first()->price ?? $this->getMaxPrice();
+        $minPrice = $productQuery->orderBy('price', 'ASC')->first()->price ?? $this->getMinPrice();
+        return [
+            'categories' => Category::all(),
+            'colors'     => Color::all(),
+            'tags'       => Tag::all(),
+            'price'      => [
+                'max' => $maxPrice,
+                'min' => $minPrice,
+            ],
+        ];
     }
 }
