@@ -30,5 +30,12 @@ export default {
 </script>
 
 <style scoped>
-
+.popup-product-single-image img {
+  width: 300px;
+  height: 300px;
+}
+.slick-slide img {
+  width: 500px;
+  height: 500px;
+}
 </style>
