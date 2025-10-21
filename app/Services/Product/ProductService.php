@@ -22,6 +22,7 @@ class ProductService implements ProductServiceInterface
 {
     const CONFIG_NAME = 'product';
     const DEFAULT_PAGE_SIZE = 10;
+    const DEFAULT_SORT = 'id-asc';
 
     private array $config = [];
     private ?Product $product = null;
@@ -132,14 +133,14 @@ class ProductService implements ProductServiceInterface
         return $this->getConfig()['page_size'] ?? self::DEFAULT_PAGE_SIZE;
     }
 
-    public function getMinPrice(): int
+    public function getDefaultMinPrice(): int
     {
-        return $this->getConfig()['min_price'] ?? 0;
+        return $this->getConfig()['default_min_price'] ?? 0;
     }
 
-    public function getMaxPrice(): int
+    public function getDefaultMaxPrice(): int
     {
-        return $this->getConfig()['max_price'] ?? PHP_INT_MAX;
+        return $this->getConfig()['default_max_price'] ?? PHP_INT_MAX;
     }
 
     private function putImageToStorage(UploadedFile $image): string
@@ -330,22 +331,43 @@ class ProductService implements ProductServiceInterface
     {
         $filter = app()->make(ProductFilter::class, ['queryParams' => array_filter($data)]);
         $page = (int)($data['page'] ?? 1);
-        return Product::query()->filter($filter)->paginate($this->getPageSize(), ['*'], 'page', $page);
+        list($sort, $order) = $this->getSortFromData($data);
+        $products = Product::query()->orderBy($sort, $order)->filter($filter);
+        return $products->paginate($this->getPageSize(), ['*'], 'page', $page);
+    }
+
+    private function getSortFromData(array $data): array
+    {
+        $sort = $data['sort'] ?? '';
+        $sortData = $this->getSortData();
+        if (empty($sortData[$sort])) {
+            $sort = $this->getDefaultSort();
+        }
+        return explode('-', $sort);
     }
 
     public function getFilterData(): array
     {
-        $productQuery = Product::query();
-        $maxPrice = $productQuery->orderBy('price', 'DESC')->first()->price ?? $this->getMaxPrice();
-        $minPrice = $productQuery->orderBy('price', 'ASC')->first()->price ?? $this->getMinPrice();
+        $maxPrice = Product::query()->orderBy('price', 'DESC')->first()->price;
+        $minPrice = Product::query()->orderBy('price', 'ASC')->first()->price;
         return [
             'categories' => Category::all(),
             'colors'     => Color::all(),
             'tags'       => Tag::all(),
             'price'      => [
-                'max' => $maxPrice,
-                'min' => $minPrice,
+                'max' => $maxPrice ?? $this->getDefaultMaxPrice(),
+                'min' => $minPrice ?? $this->getDefaultMinPrice(),
             ],
         ];
+    }
+
+    public function getSortData(): array
+    {
+        return $this->getConfig()['sort_data'] ?? [];
+    }
+
+    public function getDefaultSort(): string
+    {
+        return $this->getConfig()['default_sort'] ?? self::DEFAULT_SORT;
     }
 }

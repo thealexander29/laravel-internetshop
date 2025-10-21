@@ -156,16 +156,15 @@
                     <p v-if="pagination">Показано {{ pagination.from }} - {{ pagination.to }} из {{ pagination.total }}</p>
                   </div>
                   <div class="right-box justify-content-md-between justify-content-center wow fadeInUp animated">
-                    <div class="short-by">
+                    <div class="short-by" v-if="sortList">
                       <div class="select-box">
-                        <select class="wide">
-                          <option data-display="Сортировка">По популярности</option>
-                          <option value="2">По алфавиту А-Я</option>
-                          <option value="2">По алфавиту Я-А</option>
-                          <option value="3">По возрастанию цены</option>
-                          <option value="3">По убыванию цены</option>
-                          <option value="3">По новизне</option>
-                        </select>
+                        <div class="sort-select">
+                          <select class="wide" name="sort" @click.prevent="getProducts()">
+                            <template v-for="(sortTitle, sortValue) in sortList">
+                              <option :value="`${sortValue}`">{{ sortTitle }}</option>
+                            </template>
+                          </select>
+                        </div>
                       </div>
                     </div>
                     <div class="product-view-style d-flex justify-content-md-between justify-content-center">
@@ -348,11 +347,14 @@ export default {
     $(document).trigger('changed');
     this.getProducts();
     this.getFilterList();
+    this.getSortList();
   },
   data() {
     return {
       products: [],
       filterList: [],
+      sortList: [],
+      sort: null,
       categories: [],
       colors: [],
       prices: [],
@@ -365,11 +367,13 @@ export default {
   },
   methods: {
     getProducts(page = 1) {
-      this.axios.post('/api/products', {
+      this.setSort();
+      axios.post('/api/products', {
         'categories': this.categories,
         'colors': this.colors,
         'prices': this.prices,
         'tags': this.tags,
+        'sort': this.sort,
         'page': page
       })
       .then( res => {
@@ -381,8 +385,14 @@ export default {
         $(document).trigger('changed');
       })
     },
+    setSort() {
+      const sort = $('select[name="sort"]').val();
+      if (sort) {
+        this.sort = sort;
+      }
+    },
     getFilterList() {
-      this.axios.get(`/api/products/filters`)
+      axios.get('/api/products/filters')
       .then( res => {
         console.log(res);
         this.filterList = res.data ?? [];
@@ -430,6 +440,22 @@ export default {
       } else {
         this.tags.push(id);
       }
+    },
+    getSortList() {
+      const component = this;
+      $(document).on('click', '.nice-select .option:not(.disabled)', function(event) {
+        $('select[name="sort"]').val($(this).attr('data-value'));
+        component.getProducts();
+      });
+      axios.get('/api/products/sorts')
+      .then( res => {
+        console.log(res);
+        this.sortList = res.data ?? [];
+      })
+      .finally(v => {
+        $('select').niceSelect('update');
+        $(document).trigger('changed');
+      })
     },
     getProduct(id) {
       this.popupProduct = null;

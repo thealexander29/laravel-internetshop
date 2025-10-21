@@ -25,9 +25,9 @@ interface ProductServiceInterface
 
     public function getPageSize(): int;
 
-    public function getMinPrice(): int;
+    public function getDefaultMinPrice(): int;
 
-    public function getMaxPrice(): int;
+    public function getDefaultMaxPrice(): int;
 
     public function getPrintPrice(): string;
 
@@ -44,4 +44,6 @@ interface ProductServiceInterface
     public function getProducts(array $data): LengthAwarePaginator;
 
     public function getFilterData(): array;
+
+    public function getSortData(): array;
 }
