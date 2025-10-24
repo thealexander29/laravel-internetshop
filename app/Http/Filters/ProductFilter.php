@@ -10,14 +10,16 @@ class ProductFilter extends AbstractFilter
     const COLORS = 'colors';
     const PRICES = 'prices';
     const TAGS = 'tags';
+    const ACTIVE = 'active';
+    const ACTIVE_VALUE = 1;
 
     protected function getCallbacks(): array
     {
         return [
-            self::CATEGORIES => [$this, 'categories'],
-            self::COLORS     => [$this, 'colors'],
-            self::PRICES     => [$this, 'prices'],
-            self::TAGS       => [$this, 'tags'],
+            self::CATEGORIES => [$this, self::CATEGORIES],
+            self::COLORS     => [$this, self::COLORS],
+            self::PRICES     => [$this, self::PRICES],
+            self::TAGS       => [$this, self::TAGS],
         ];
     }
 
@@ -43,5 +45,10 @@ class ProductFilter extends AbstractFilter
         $builder->whereHas('tags', function (Builder $b) use ($value) {
             $b->whereIn('tag_id', $value);
         });
+    }
+
+    protected function before(Builder $builder): void
+    {
+        $builder->where(self::ACTIVE, self::ACTIVE_VALUE);
     }
 }

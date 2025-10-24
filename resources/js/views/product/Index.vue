@@ -153,7 +153,7 @@
               <div class="col-xl-12">
                 <div class="shop-grid-page-top-info p-0 justify-content-md-between justify-content-center">
                   <div class="left-box wow fadeInUp animated">
-                    <p v-if="pagination">Показано {{ pagination.from }} - {{ pagination.to }} из {{ pagination.total }}</p>
+                    <p v-if="pagination">Показано {{ pagination.from ?? 0 }} - {{ pagination.to ?? 0 }} из {{ pagination.total ?? 0 }}</p>
                   </div>
                   <div class="right-box justify-content-md-between justify-content-center wow fadeInUp animated">
                     <div class="short-by" v-if="sortList">
@@ -208,7 +208,7 @@
                        role="tabpanel"
                        aria-labelledby="pills-grid-tab"
                   >
-                    <div class="row">
+                    <div class="row" v-if="products.length > 0">
                       <div v-for="product in products" class="col-xl-4 col-lg-6 col-6 ">
                         <div class="products-three-single w-100  mt-30">
                           <div class="products-three-single-img">
@@ -229,6 +229,9 @@
                           </div>
                         </div>
                       </div>
+                    </div>
+                    <div class="row" v-else>
+                      Результаты не найдены
                     </div>
                   </div>
                   <div class="tab-pane fade"

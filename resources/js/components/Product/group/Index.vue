@@ -1,32 +1,36 @@
 <template>
-  <div class="color-varient" v-if="type === 'popup'">
-    <template v-for="groupProduct in product.group_products">
-      <a v-for="color in groupProduct.colors"
-         @click.prevent="$emit('change-product', groupProduct.id)"
-         :style="`background: #${color.title};`"
-         href="#0"
-         class="color-name"
-      >
-        <span>#{{ color.title }}</span>
-      </a>
-    </template>
-  </div>
-  <div class="shop-details-top-color-sky-box" v-else-if="type === 'show'">
-    <h4>Цвет:</h4>
-    <ul class="varients">
+  <template v-if="type === 'popup'">
+    <div class="color-varient" v-if="hasColors">
       <template v-for="groupProduct in product.group_products">
-        <li>
-          <template v-for="color in groupProduct.colors">
-            <router-link :to="{name: 'product.show', params: {id: groupProduct.id}}"
-                         class="shop-details-top-color-sky-img"
-            >
-              <div :style="`width: 70px; height: 70px; background: #${color.title}`"></div>
-            </router-link>
-          </template>
-        </li>
+        <a v-for="color in groupProduct.colors"
+           @click.prevent="$emit('change-product', groupProduct.id)"
+           :style="`background: #${color.title};`"
+           href="#0"
+           class="color-name"
+        >
+          <span>#{{ color.title }}</span>
+        </a>
       </template>
-    </ul>
-  </div>
+    </div>
+  </template>
+  <template v-else-if="type === 'show'">
+    <div class="shop-details-top-color-sky-box" v-if="hasColors">
+      <h4>Цвет:</h4>
+      <ul class="varients">
+        <template v-for="groupProduct in product.group_products">
+          <li>
+            <template v-for="color in groupProduct.colors">
+              <router-link :to="{name: 'product.show', params: {id: groupProduct.id}}"
+                           class="shop-details-top-color-sky-img"
+              >
+                <div :style="`width: 70px; height: 70px; background: #${color.title}`"></div>
+              </router-link>
+            </template>
+          </li>
+        </template>
+      </ul>
+    </div>
+  </template>
 </template>
 
 <script>
@@ -35,7 +39,27 @@ export default {
   props: [
     'product',
     'type'
-  ]
+  ],
+  data() {
+    return {
+      hasColors: null,
+    }
+  },
+  mounted() {
+    this.getHasColors();
+  },
+  methods: {
+    getHasColors() {
+      this.hasColors = false;
+      if (this.product.group_products) {
+        this.product.group_products.forEach((groupProduct) => {
+          if (groupProduct.colors.length > 0) {
+            this.hasColors = true;
+          }
+        });
+      }
+    }
+  }
 }
 </script>
 
