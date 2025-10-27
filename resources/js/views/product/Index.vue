@@ -87,86 +87,17 @@
       <div class="container">
         <div class="row gx-4">
           <div class="col-xl-3 col-lg-4">
-            <div class="shop-grid-sidebar"> <button class="remove-sidebar d-lg-none d-block"> <i
-                class="flaticon-cross"> </i> </button>
-              <div class="sidebar-holder">
-                <div class="single-sidebar-box mt-30 wow fadeInUp animated ">
-                  <h4>Категория</h4>
-                  <div class="checkbox-item">
-                    <form>
-                      <div v-for="category in filterList.categories"
-                           class="form-group"
-                      >
-                        <input type="checkbox"
-                               v-model="categories"
-                               :id="`category-${category.id}`"
-                               :value="category.id"
-                        >
-                        <label :for="`category-${category.id}`">{{ category.title }}</label>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-                <div class="single-sidebar-box mt-30 wow fadeInUp animated">
-                  <h4>Цвет</h4>
-                  <ul class="color-option">
-                    <li v-for="color in filterList.colors">
-                      <a href="#0"
-                         class="color-option-single"
-                         :style="`background: #${color.title};`"
-                         @click.prevent="toggleColor(color.id)"
-                      >
-                        <span>{{ color.title }}</span>
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-                <div class="single-sidebar-box mt-30 wow fadeInUp animated">
-                  <h4>Теги</h4>
-                  <ul class="popular-tag">
-                    <li v-for="tag in filterList.tags">
-                      <a href="#0"
-                         @click.prevent="toggleTag(tag.id)"
-                      >{{ tag.title }}</a>
-                    </li>
-                  </ul>
-                </div>
-                <div class="single-sidebar-box mt-30 wow fadeInUp animated pb-0 border-bottom-0 ">
-                  <h4>Цена</h4>
-                  <div class="slider-box">
-                    <div id="price-range" class="slider"></div>
-                    <div class="output-price">
-                      <label for="priceRange">Price:</label>
-                      <input type="text" id="priceRange" readonly>
-                    </div>
-                    <button class="filterbtn"
-                            type="submit"
-                            @click.prevent="filterProducts"
-                    >Фильтровать</button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ProductFilterIndexComponent @apply-filter="(newFilter) => applyFilter(newFilter)"
+            ></ProductFilterIndexComponent>
           </div>
           <div class="col-xl-9 col-lg-8">
             <div class="row">
               <div class="col-xl-12">
                 <div class="shop-grid-page-top-info p-0 justify-content-md-between justify-content-center">
-                  <div class="left-box wow fadeInUp animated">
-                    <p v-if="pagination">Показано {{ pagination.from ?? 0 }} - {{ pagination.to ?? 0 }} из {{ pagination.total ?? 0 }}</p>
-                  </div>
+                  <PaginationCounterComponent :pagination="pagination"></PaginationCounterComponent>
                   <div class="right-box justify-content-md-between justify-content-center wow fadeInUp animated">
-                    <div class="short-by" v-if="sortList">
-                      <div class="select-box">
-                        <div class="sort-select">
-                          <select class="wide" name="sort" @click.prevent="getProducts()">
-                            <template v-for="(sortTitle, sortValue) in sortList">
-                              <option :value="`${sortValue}`">{{ sortTitle }}</option>
-                            </template>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
+                    <ProductSortIndexComponent @apply-sort="(newSort) => applySort(newSort)"
+                    ></ProductSortIndexComponent>
                     <div class="product-view-style d-flex justify-content-md-between justify-content-center">
                       <ul class="nav nav-pills" id="pills-tab" role="tablist">
                         <li class="nav-item" role="presentation">
@@ -275,45 +206,9 @@
                 ></ProductPopupComponent>
               </div>
             </div>
-            <div class="row" v-if="pagination && pagination.last_page > 1">
-              <div class="col-12 d-flex justify-content-center wow fadeInUp animated">
-                <ul class="pagination text-center">
-                  <li class="next" v-if="pagination.current_page !== 1">
-                    <a href="#0"
-                       @click.prevent="getProducts(pagination.current_page - 1)"
-                    ><i class="flaticon-left-arrows" aria-hidden="true"></i></a>
-                  </li>
-                  <li v-for="link in pagination.links">
-                    <template v-if="Number(link.label)
-                                  && Math.abs(pagination.current_page - link.label) < paginationStep
-                                  || Number(link.label) === 1
-                                  || Number(link.label) === pagination.last_page
-                              "
-                    >
-                      <a href="#0"
-                         @click.prevent="getProducts(link.label)"
-                         :class="link.active ? 'active' : ''"
-                      >{{ link.label }}</a>
-                    </template>
-                    <template v-if="Number(link.label)
-                                  && Math.abs(pagination.current_page - link.label) === paginationStep
-                                  && (Number(link.label) > pagination.current_page
-                                    || pagination.current_page - paginationStep !== 1)
-                                  && (Number(link.label) < pagination.current_page
-                                    || pagination.current_page + paginationStep !== pagination.last_page)
-                              "
-                    >
-                      <li><a href="#0">...</a></li>
-                    </template>
-                  </li>
-                  <li class="next" v-if="pagination.current_page !== pagination.last_page">
-                    <a href="#0"
-                       @click.prevent="getProducts(pagination.current_page + 1)"
-                    ><i class="flaticon-next-1" aria-hidden="true"></i></a>
-                  </li>
-                </ul>
-              </div>
-            </div>
+            <PaginationIndexComponent :pagination="pagination"
+                                      @apply-pagination="(page) => getProducts(page)"
+            ></PaginationIndexComponent>
           </div>
         </div>
       </div>
@@ -324,58 +219,57 @@
 
 <script>
 import CartAddProductComponent from "@/components/Cart/AddProduct.vue";
+import PaginationCounterComponent from "@/components/Pagination/Counter.vue";
+import PaginationIndexComponent from "@/components/Pagination/Index.vue";
 import ProductBadgesComponent from "@/components/Product/Badges.vue";
 import ProductCategoryTitleComponent from "@/components/Product/CategoryTitle.vue";
 import ProductDescriptionComponent from "@/components/Product/Description.vue";
+import ProductFilterIndexComponent from "@/components/Product/Filter/Index.vue";
 import ProductImageShowComponent from "@/components/Product/Image/Show.vue";
 import ProductLinksComponent from "@/components/Product/Links.vue";
 import ProductPopupComponent from "@/components/Product/Popup.vue";
 import ProductPriceComponent from "@/components/Product/Price.vue";
+import ProductSortIndexComponent from "@/components/Product/Sort/Index.vue";
 import ProductTitleComponent from "@/components/Product/Title.vue";
 
 export default {
   name: 'ProductIndex',
   components: {
     CartAddProductComponent,
+    PaginationCounterComponent,
+    PaginationIndexComponent,
     ProductBadgesComponent,
     ProductCategoryTitleComponent,
     ProductDescriptionComponent,
+    ProductFilterIndexComponent,
     ProductImageShowComponent,
     ProductLinksComponent,
     ProductPopupComponent,
     ProductPriceComponent,
+    ProductSortIndexComponent,
     ProductTitleComponent
   },
   mounted() {
     $(document).trigger('changed');
     this.getProducts();
-    this.getFilterList();
-    this.getSortList();
   },
   data() {
     return {
       products: [],
-      filterList: [],
-      sortList: [],
       sort: null,
-      categories: [],
-      colors: [],
-      prices: [],
-      tags: [],
+      filter: [],
       pagination: null,
-      paginationStep: 3,
       popupProduct: null,
       type: 'index',
     }
   },
   methods: {
     getProducts(page = 1) {
-      this.setSort();
       axios.post('/api/products', {
-        'categories': this.categories,
-        'colors': this.colors,
-        'prices': this.prices,
-        'tags': this.tags,
+        'categories': this.filter.categories ?? [],
+        'colors': this.filter.colors ?? [],
+        'prices': this.filter.prices ?? [],
+        'tags': this.filter.tags ?? [],
         'sort': this.sort,
         'page': page
       })
@@ -388,77 +282,13 @@ export default {
         $(document).trigger('changed');
       })
     },
-    setSort() {
-      const sort = $('select[name="sort"]').val();
-      if (sort) {
-        this.sort = sort;
-      }
-    },
-    getFilterList() {
-      axios.get('/api/products/filters')
-      .then( res => {
-        console.log(res);
-        this.filterList = res.data ?? [];
-        this.filterPrice(this.filterList.price.min, this.filterList.price.max);
-      })
-      .finally(v => {
-        $(document).trigger('changed');
-      })
-    },
-    filterPrice(minPrice, maxPrice) {
-      const priceRange = $("#price-range");
-      if (priceRange.length === 0) {
-        return;
-      }
-      priceRange.slider({
-        range: true,
-        min: minPrice,
-        max: maxPrice,
-        values: [minPrice, maxPrice],
-        slide: function (event, ui) {
-          $("#priceRange").val("$" + ui.values[0] + " - $" + ui.values[1]);
-        }
-      });
-      $("#priceRange").val("$" + priceRange.slider("values", 0) + " - $" + priceRange.slider("values", 1));
-    },
-    filterProducts() {
-      const priceRange = $("#priceRange").val();
-      this.prices = priceRange.replace(/[\s+]|[$]/g, '').split('-');
+    applyFilter(filter) {
+      this.filter = filter;
       this.getProducts();
     },
-    toggleColor(id) {
-      if (this.colors.includes(id)) {
-        this.colors = this.colors.filter(elem => {
-          return elem !== id;
-        });
-      } else {
-        this.colors.push(id);
-      }
-    },
-    toggleTag(id) {
-      if (this.tags.includes(id)) {
-        this.tags = this.tags.filter(elem => {
-          return elem !== id;
-        });
-      } else {
-        this.tags.push(id);
-      }
-    },
-    getSortList() {
-      const component = this;
-      $(document).on('click', '.nice-select .option:not(.disabled)', function(event) {
-        $('select[name="sort"]').val($(this).attr('data-value'));
-        component.getProducts();
-      });
-      axios.get('/api/products/sorts')
-      .then( res => {
-        console.log(res);
-        this.sortList = res.data ?? [];
-      })
-      .finally(v => {
-        $('select').niceSelect('update');
-        $(document).trigger('changed');
-      })
+    applySort(sort) {
+      this.sort = sort;
+      this.getProducts();
     },
     getProduct(id) {
       this.popupProduct = null;
