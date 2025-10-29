@@ -6,49 +6,80 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ProductFilter extends AbstractFilter
 {
-    const CATEGORIES = 'categories';
-    const COLORS = 'colors';
-    const PRICES = 'prices';
-    const TAGS = 'tags';
-    const ACTIVE = 'active';
-    const ACTIVE_VALUE = 1;
+    const FILTER_CALLBACK_NAMES = [
+        'categories',
+        'colors',
+        'prices',
+        'tags',
+        'new',
+        'hit',
+        'sale',
+        'available',
+    ];
 
     protected function getCallbacks(): array
     {
-        return [
-            self::CATEGORIES => [$this, self::CATEGORIES],
-            self::COLORS     => [$this, self::COLORS],
-            self::PRICES     => [$this, self::PRICES],
-            self::TAGS       => [$this, self::TAGS],
-        ];
+        $callbacks = [];
+        foreach (self::FILTER_CALLBACK_NAMES as $callbackName) {
+            $callbacks[$callbackName] = [$this, $callbackName];
+        }
+        return $callbacks;
     }
 
-    public function categories(Builder $builder, $value): void
+    public function categories(Builder $builder, array $values): void
     {
-        $builder->whereIn('category_id', $value);
+        $builder->whereIn('category_id', $values);
     }
 
-    public function colors(Builder $builder, $value): void
+    public function colors(Builder $builder, array $values): void
     {
-        $builder->whereHas('colors', function (Builder $b) use ($value) {
-            $b->whereIn('color_id', $value);
+        $builder->whereHas('colors', function (Builder $b) use ($values) {
+            $b->whereIn('color_id', $values);
         });
     }
 
-    public function prices(Builder $builder, $value): void
+    public function prices(Builder $builder, array $values): void
     {
-        $builder->whereBetween('price', $value);
+        $builder->whereBetween('price', $values);
     }
 
-    public function tags(Builder $builder, $value): void
+    public function tags(Builder $builder, array $values): void
     {
-        $builder->whereHas('tags', function (Builder $b) use ($value) {
-            $b->whereIn('tag_id', $value);
+        $builder->whereHas('tags', function (Builder $b) use ($values) {
+            $b->whereIn('tag_id', $values);
         });
+    }
+
+    public function new(Builder $builder, bool $value): void
+    {
+        if ($value) {
+            $builder->where('new', 1);
+        }
+    }
+
+    public function hit(Builder $builder, bool $value): void
+    {
+        if ($value) {
+            $builder->where('hit', 1);
+        }
+    }
+
+    public function sale(Builder $builder, bool $value): void
+    {
+        if ($value) {
+            $builder->where('old_price', '>', 'price');
+        }
+    }
+
+    public function available(Builder $builder, bool $value): void
+    {
+        if ($value) {
+            $builder->where('count', '>', 0);
+        }
     }
 
     protected function before(Builder $builder): void
     {
-        $builder->where(self::ACTIVE, self::ACTIVE_VALUE);
+        $builder->where('active', 1);
     }
 }

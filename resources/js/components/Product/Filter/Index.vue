@@ -19,12 +19,17 @@
                                    @toggle-tag="(newFilter) => setFilter(newFilter)"
       ></ProductFilterTagComponent>
       <ProductFilterPriceComponent></ProductFilterPriceComponent>
+      <ProductFilterBooleanParametersComponent :parametersList="booleanParameters"
+                                               :filter="filter"
+                                               @change-boolean-parameters="(newFilter) => setFilter(newFilter)"
+      ></ProductFilterBooleanParametersComponent>
       <ProductFilterSubmitComponent @submit-filter="applyFilter"></ProductFilterSubmitComponent>
     </div>
   </div>
 </template>
 
 <script>
+import ProductFilterBooleanParametersComponent from "@/components/Product/Filter/BooleanParameters.vue";
 import ProductFilterColorComponent from "@/components/Product/Filter/Color.vue";
 import ProductFilterElementComponent from "@/components/Product/Filter/Element.vue";
 import ProductFilterPriceComponent from "@/components/Product/Filter/Price.vue";
@@ -34,6 +39,7 @@ import ProductFilterTagComponent from "@/components/Product/Filter/Tag.vue";
 export default {
   name: 'ProductFilterIndexComponent',
   components: {
+    ProductFilterBooleanParametersComponent,
     ProductFilterColorComponent,
     ProductFilterElementComponent,
     ProductFilterPriceComponent,
@@ -48,6 +54,16 @@ export default {
         'colors': [],
         'prices': [],
         'tags': [],
+        'new': false,
+        'hit': false,
+        'sale': false,
+        'available': false,
+      },
+      booleanParameters: {
+        'new': 'Новинка',
+        'hit': 'Хит',
+        'sale': 'Со скидкой',
+        'available': 'В наличии',
       },
     }
   },

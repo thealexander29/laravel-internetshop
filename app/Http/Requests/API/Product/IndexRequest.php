@@ -26,6 +26,10 @@ class IndexRequest extends FormRequest
             'colors'         => 'nullable|array',
             'tags'           => 'nullable|array',
             'prices'         => 'nullable|array',
+            'new'            => 'nullable|boolean',
+            'hit'            => 'nullable|boolean',
+            'sale'           => 'nullable|boolean',
+            'available'      => 'nullable|boolean',
             'sort'           => 'nullable|string',
             'page'           => 'required|integer',
         ];

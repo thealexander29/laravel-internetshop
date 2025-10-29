@@ -270,6 +270,10 @@ export default {
         'colors': this.filter.colors ?? [],
         'prices': this.filter.prices ?? [],
         'tags': this.filter.tags ?? [],
+        'new': this.filter.new ?? false,
+        'hit': this.filter.hit ?? false,
+        'sale': this.filter.sale ?? false,
+        'available': this.filter.available ?? false,
         'sort': this.sort,
         'page': page
       })
