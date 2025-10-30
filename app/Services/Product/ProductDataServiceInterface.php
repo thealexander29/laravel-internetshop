@@ -84,7 +84,7 @@ interface ProductDataServiceInterface
 
     public function setProductImages(array $productImages): void;
 
-    public function getProductImagesClear(): bool;
+    public function getProductImagesClear(): array;
 
-    public function setProductImagesClear(bool $productImagesClear): void;
+    public function setProductImagesClear(array $productImagesClear): void;
 }

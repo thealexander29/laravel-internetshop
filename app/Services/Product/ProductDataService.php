@@ -24,7 +24,7 @@ class ProductDataService implements ProductDataServiceInterface
     private array $color_ids = [];
     private ?int $group_id;
     private array $product_images = [];
-    private bool $product_images_clear;
+    private array $product_images_clear = [];
 
     public function __construct(?array $data = [])
     {
@@ -53,7 +53,7 @@ class ProductDataService implements ProductDataServiceInterface
         $this->color_ids = $data['color_ids'] ?? [];
         $this->group_id = $data['group_id'] ?? null;
         $this->product_images = $data['product_images'] ?? [];
-        $this->product_images_clear = $data['product_images_clear'] ?? false;
+        $this->product_images_clear = $data['product_images_clear'] ?? [];
     }
 
     public function toArray(): array
@@ -266,12 +266,12 @@ class ProductDataService implements ProductDataServiceInterface
         $this->product_images = $productImages;
     }
 
-    public function getProductImagesClear(): bool
+    public function getProductImagesClear(): array
     {
         return $this->product_images_clear;
     }
 
-    public function setProductImagesClear(bool $productImagesClear): void
+    public function setProductImagesClear(array $productImagesClear): void
     {
         $this->product_images_clear = $productImagesClear;
     }

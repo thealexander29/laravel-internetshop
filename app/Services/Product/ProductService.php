@@ -74,7 +74,7 @@ class ProductService implements ProductServiceInterface
             'color_ids'            => $productDataService?->getColorIds() ?? $product->colorIds,
             'group_id'             => $productDataService?->getGroupId() ?? $product->group_id,
             'product_images'       => $productDataService?->getProductImages() ?? (array)$product->productImages,
-            'product_images_clear' => $productDataService && $productDataService->getProductImagesClear(),
+            'product_images_clear' => $productDataService?->getProductImagesClear() ?? [],
         ]));
         $this->setProduct($product);
     }
@@ -334,8 +334,8 @@ class ProductService implements ProductServiceInterface
     {
         $product = $this->getProduct();
         $productDataService = $this->getProductDataService();
-        if ($productDataService->getProductImagesClear()) {
-            foreach ($product->productImages as $productImage) {
+        foreach ($product->productImages as $productImage) {
+            if (in_array($productImage->file_path, $productDataService->getProductImagesClear(), true)) {
                 $this->deleteImageFromStorage($productImage->file_path);
                 $productImage->delete();
             }

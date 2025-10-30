@@ -39,7 +39,7 @@ class UpdateRequest extends FormRequest
             'color_ids'            => 'nullable|array',
             'group_id'             => 'nullable|integer',
             'product_images'       => 'nullable|array',
-            'product_images_clear' => 'nullable|integer',
+            'product_images_clear' => 'nullable|array',
         ];
     }
 }

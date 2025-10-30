@@ -1,5 +1,12 @@
 <div class="mb-3">
     @if(empty($entity) === false && empty($entity->$name) === false)
+        <div>
+            <img src="{{ asset("storage/{$entity->$name}") }}"
+                 alt="{{ $entity->$name }}"
+                 width="100px"
+                 height="100px"
+            >
+        </div>
         <div class="form-check">
             <input class="form-check-input"
                    type="checkbox"
@@ -8,14 +15,8 @@
                    value="1"
             >
             <label class="form-check-label" for="{{ $name }}-clear">
-                Удалить старый файл
+                Удалить
             </label>
-        </div>
-        <div>
-            <img src="{{ asset("storage/{$entity->$name}") }}"
-                 alt="{{ $entity->$name }}"
-                 width="100px"
-            >
         </div>
     @endif
     <div class="input-group">
