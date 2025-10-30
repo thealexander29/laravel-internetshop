@@ -1,4 +1,23 @@
 <div class="mb-3">
+    @if(empty($entity) === false && empty($entity->$name) === false)
+        <div class="form-check">
+            <input class="form-check-input"
+                   type="checkbox"
+                   name="{{ $name }}_clear"
+                   id="{{ $name }}-clear"
+                   value="1"
+            >
+            <label class="form-check-label" for="{{ $name }}-clear">
+                Удалить старый файл
+            </label>
+        </div>
+        <div>
+            <img src="{{ asset("storage/{$entity->$name}") }}"
+                 alt="{{ $entity->$name }}"
+                 width="100px"
+            >
+        </div>
+    @endif
     <div class="input-group">
         <input type="file"
                class="form-control @error($name) is-invalid @enderror"

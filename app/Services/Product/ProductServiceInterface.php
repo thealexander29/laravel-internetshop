@@ -46,4 +46,6 @@ interface ProductServiceInterface
     public function getFilterData(): array;
 
     public function getSortData(): array;
+
+    public function getDefaultSort(): string;
 }

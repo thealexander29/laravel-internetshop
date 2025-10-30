@@ -12,6 +12,7 @@ class ProductDataService implements ProductDataServiceInterface
     private ?string $sku;
     private ?UploadedFile $preview_image;
     private ?string $preview_image_url;
+    private bool $preview_image_clear;
     private ?int $price;
     private ?int $old_price;
     private ?int $count;
@@ -23,6 +24,7 @@ class ProductDataService implements ProductDataServiceInterface
     private array $color_ids = [];
     private ?int $group_id;
     private array $product_images = [];
+    private bool $product_images_clear;
 
     public function __construct(?array $data = [])
     {
@@ -39,6 +41,7 @@ class ProductDataService implements ProductDataServiceInterface
         $this->sku = $data['sku'] ?? null;
         $this->preview_image = $data['preview_image'] ?? null;
         $this->preview_image_url = $data['preview_image_url'] ?? null;
+        $this->preview_image_clear = $data['preview_image_clear'] ?? false;
         $this->price = $data['price'] ?? null;
         $this->old_price = $data['old_price'] ?? null;
         $this->count = $data['count'] ?? null;
@@ -50,28 +53,31 @@ class ProductDataService implements ProductDataServiceInterface
         $this->color_ids = $data['color_ids'] ?? [];
         $this->group_id = $data['group_id'] ?? null;
         $this->product_images = $data['product_images'] ?? [];
+        $this->product_images_clear = $data['product_images_clear'] ?? false;
     }
 
     public function toArray(): array
     {
         return [
-            'title'             => $this->getTitle(),
-            'description'       => $this->getDescription(),
-            'content'           => $this->getContent(),
-            'sku'               => $this->getSku(),
-            'preview_image'     => $this->getPreviewImage(),
-            'preview_image_url' => $this->getPreviewImageUrl(),
-            'price'             => $this->getPrice(),
-            'old_price'         => $this->getOldPrice(),
-            'count'             => $this->getCount(),
-            'new'               => $this->getNew(),
-            'hit'               => $this->getHit(),
-            'active'            => $this->getActive(),
-            'category_id'       => $this->getCategoryId(),
-            'tag_ids'           => $this->getTagIds(),
-            'color_ids'         => $this->getColorIds(),
-            'group_id'          => $this->getGroupId(),
-            'product_images'    => $this->getProductImages(),
+            'title'                => $this->getTitle(),
+            'description'          => $this->getDescription(),
+            'content'              => $this->getContent(),
+            'sku'                  => $this->getSku(),
+            'preview_image'        => $this->getPreviewImage(),
+            'preview_image_url'    => $this->getPreviewImageUrl(),
+            'preview_image_clear'  => $this->getPreviewImageClear(),
+            'price'                => $this->getPrice(),
+            'old_price'            => $this->getOldPrice(),
+            'count'                => $this->getCount(),
+            'new'                  => $this->getNew(),
+            'hit'                  => $this->getHit(),
+            'active'               => $this->getActive(),
+            'category_id'          => $this->getCategoryId(),
+            'tag_ids'              => $this->getTagIds(),
+            'color_ids'            => $this->getColorIds(),
+            'group_id'             => $this->getGroupId(),
+            'product_images'       => $this->getProductImages(),
+            'product_images_clear' => $this->getProductImagesClear(),
         ];
     }
 
@@ -133,6 +139,21 @@ class ProductDataService implements ProductDataServiceInterface
     public function setPreviewImageUrl(string $previewImageUrl): void
     {
         $this->preview_image_url = $previewImageUrl;
+    }
+
+    public function clearPreviewImageUrl(): void
+    {
+        $this->preview_image_url = null;
+    }
+
+    public function getPreviewImageClear(): bool
+    {
+        return $this->preview_image_clear;
+    }
+
+    public function setPreviewImageClear(bool $previewImageClear): void
+    {
+        $this->preview_image_clear = $previewImageClear;
     }
 
     public function getPrice(): ?int
@@ -243,5 +264,15 @@ class ProductDataService implements ProductDataServiceInterface
     public function setProductImages(array $productImages): void
     {
         $this->product_images = $productImages;
+    }
+
+    public function getProductImagesClear(): bool
+    {
+        return $this->product_images_clear;
+    }
+
+    public function setProductImagesClear(bool $productImagesClear): void
+    {
+        $this->product_images_clear = $productImagesClear;
     }
 }

@@ -11,7 +11,6 @@ use App\Models\ProductImage;
 use App\Models\ProductTag;
 use App\Models\Tag;
 use Exception;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Config;
@@ -57,23 +56,25 @@ class ProductService implements ProductServiceInterface
     private function initFromProduct(Product $product, ?ProductDataService $productDataService = null): void
     {
         $this->initFromProductDataService(new ProductDataService([
-            'title'             => $productDataService?->getTitle() ?: $product->title,
-            'description'       => $productDataService?->getDescription() ?: $product->description,
-            'content'           => $productDataService?->getContent() ?: $product->content,
-            'sku'               => $productDataService?->getSku() ?? $product->sku,
-            'preview_image'     => $productDataService?->getPreviewImage() ?? null,
-            'preview_image_url' => $productDataService?->getPreviewImageUrl() ?? $product->preview_image,
-            'price'             => $productDataService?->getPrice() ?? $product->price,
-            'old_price'         => $productDataService?->getOldPrice() ?? $product->old_price,
-            'count'             => $productDataService?->getCount() ?? $product->count,
-            'new'               => $productDataService ? $productDataService->getNew() : $product->new,
-            'hit'               => $productDataService ? $productDataService->getHit() : $product->hit,
-            'active'            => $productDataService ? $productDataService->getActive() : $product->active,
-            'category_id'       => $productDataService?->getCategoryId() ?? $product->category_id,
-            'tag_ids'           => $productDataService?->getTagIds() ?? $product->tagIds,
-            'color_ids'         => $productDataService?->getColorIds() ?? $product->colorIds,
-            'group_id'          => $productDataService?->getGroupId() ?? $product->group_id,
-            'product_images'    => $productDataService?->getProductImages() ?? (array)$product->productImages,
+            'title'                => $productDataService?->getTitle() ?: $product->title,
+            'description'          => $productDataService?->getDescription() ?: $product->description,
+            'content'              => $productDataService?->getContent() ?: $product->content,
+            'sku'                  => $productDataService?->getSku() ?? $product->sku,
+            'preview_image'        => $productDataService?->getPreviewImage() ?? null,
+            'preview_image_url'    => $productDataService?->getPreviewImageUrl() ?? $product->preview_image,
+            'preview_image_clear'  => $productDataService && $productDataService->getPreviewImageClear(),
+            'price'                => $productDataService?->getPrice() ?? $product->price,
+            'old_price'            => $productDataService?->getOldPrice() ?? $product->old_price,
+            'count'                => $productDataService?->getCount() ?? $product->count,
+            'new'                  => $productDataService ? $productDataService->getNew() : $product->new,
+            'hit'                  => $productDataService ? $productDataService->getHit() : $product->hit,
+            'active'               => $productDataService ? $productDataService->getActive() : $product->active,
+            'category_id'          => $productDataService?->getCategoryId() ?? $product->category_id,
+            'tag_ids'              => $productDataService?->getTagIds() ?? $product->tagIds,
+            'color_ids'            => $productDataService?->getColorIds() ?? $product->colorIds,
+            'group_id'             => $productDataService?->getGroupId() ?? $product->group_id,
+            'product_images'       => $productDataService?->getProductImages() ?? (array)$product->productImages,
+            'product_images_clear' => $productDataService && $productDataService->getProductImagesClear(),
         ]));
         $this->setProduct($product);
     }
@@ -146,6 +147,11 @@ class ProductService implements ProductServiceInterface
     private function putImageToStorage(UploadedFile $image): string
     {
         return Storage::disk('public')->put($this->getImagePath(), $image);
+    }
+
+    private function deleteImageFromStorage(string $imagePath): void
+    {
+        Storage::disk('public')->delete($imagePath);
     }
 
     public function getPrintPrice(): string
@@ -225,6 +231,9 @@ class ProductService implements ProductServiceInterface
         $productDataService = $this->getProductDataService();
         $previewImage = $productDataService->getPreviewImage();
         if (empty($previewImage)) {
+            if ($productDataService->getPreviewImageClear()) {
+                $productDataService->clearPreviewImageUrl();
+            }
             return;
         }
         $previewImageUrl = $this->putImageToStorage($previewImage);
@@ -292,9 +301,19 @@ class ProductService implements ProductServiceInterface
 
     private function syncProduct(): void
     {
+        $this->syncProductImage();
         $this->syncProductTags();
         $this->syncProductColors();
         $this->syncProductImages();
+    }
+
+    private function syncProductImage(): void
+    {
+        $product = $this->getProduct();
+        $productDataService = $this->getProductDataService();
+        if ($product->preview_image && $productDataService->getPreviewImageUrl() !== $product->preview_image) {
+            $this->deleteImageFromStorage($product->preview_image);
+        }
     }
 
     private function syncProductTags(): void
@@ -315,8 +334,11 @@ class ProductService implements ProductServiceInterface
     {
         $product = $this->getProduct();
         $productDataService = $this->getProductDataService();
-        foreach ($product->productImages as $productImage) {
-            $productImage->delete();
+        if ($productDataService->getProductImagesClear()) {
+            foreach ($product->productImages as $productImage) {
+                $this->deleteImageFromStorage($productImage->file_path);
+                $productImage->delete();
+            }
         }
         foreach ($productDataService->getProductImages() as $productImage) {
             $filePath = $this->putImageToStorage($productImage);

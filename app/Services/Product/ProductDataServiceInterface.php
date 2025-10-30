@@ -34,6 +34,12 @@ interface ProductDataServiceInterface
 
     public function setPreviewImageUrl(string $previewImageUrl): void;
 
+    public function clearPreviewImageUrl(): void;
+
+    public function getPreviewImageClear(): bool;
+
+    public function setPreviewImageClear(bool $previewImageClear): void;
+
     public function getPrice(): ?int;
 
     public function setPrice(int $price): void;
@@ -77,4 +83,8 @@ interface ProductDataServiceInterface
     public function getProductImages(): array;
 
     public function setProductImages(array $productImages): void;
+
+    public function getProductImagesClear(): bool;
+
+    public function setProductImagesClear(bool $productImagesClear): void;
 }
