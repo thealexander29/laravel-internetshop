@@ -1,11 +1,17 @@
 <div class="mb-3">
     @if(empty($entity) === false && empty($entity->$name) === false)
         <div>
-            <img src="{{ asset("storage/{$entity->$name}") }}"
-                 alt="{{ $entity->$name }}"
-                 width="100px"
-                 height="100px"
-            >
+            @switch($type)
+                @case('image')
+                    <img src="{{ asset("storage/{$entity->$name}") }}"
+                         alt="{{ $entity->$name }}"
+                         width="100px"
+                         height="100px"
+                    >
+                    @break
+                @default
+                    <a href="{{ asset("storage/{$entity->$name}") }}">{{ $entity->$name }}</a>
+            @endswitch
         </div>
         <div class="form-check">
             <input class="form-check-input"
@@ -25,6 +31,7 @@
                id="{{ $name }}"
                name="{{ $name }}"
                value="{{ old($name) }}"
+               accept="{{ $type }}/*"
         >
         <label class="input-group-text" for="{{ $name }}">{{ $placeholder ?? '' }}</label>
     </div>

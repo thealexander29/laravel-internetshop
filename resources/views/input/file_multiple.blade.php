@@ -3,11 +3,17 @@
         <div class="d-flex flex-row bd-highlight">
             @foreach($values as $key => $value)
                 <div class="p-2 bd-highlight">
-                    <img src="{{ asset("storage/{$value->file_path}") }}"
-                         alt="{{ $value->file_path }}"
-                         width="100px"
-                         height="100px"
-                    >
+                    @switch($type)
+                        @case('image')
+                            <img src="{{ asset("storage/{$value->file_path}") }}"
+                                 alt="{{ $value->file_path }}"
+                                 width="100px"
+                                 height="100px"
+                            >
+                            @break
+                        @default
+                            <a href="{{ asset("storage/{$value->file_path}") }}">{{ $value->file_path }}</a>
+                    @endswitch
                     <div>
                         <input class="form-check-input"
                                type="checkbox"
@@ -29,6 +35,7 @@
                    class="form-control"
                    id="{{ $name }}{{ $i }}"
                    name="{{ $name }}[]"
+                   accept="{{ $type }}/*"
             >
             <label class="input-group-text" for="{{ $name }}{{ $i }}">{{ $placeholder ?? '' }} {{ $i }}</label>
         </div>
