@@ -145,7 +145,9 @@
                           <div class="products-three-single-img">
                             <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
                             <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
-                            <CartAddProductComponent :product="product" :type="type"></CartAddProductComponent>
+                            <CartButtonAddProductComponent :product="product"
+                                                           :type="type"
+                            ></CartButtonAddProductComponent>
                             <div class="products-grid__usefull-links">
                               <ProductLinksComponent :product="product"
                                                      :type="type"
@@ -185,7 +187,9 @@
                             <div class="product-grid-two__overlay-box">
                               <div class="title">
                                 <h6>
-                                  <CartAddProductComponent :product="product" :type="type"></CartAddProductComponent>
+                                  <CartButtonAddProductComponent :product="product"
+                                                                 :type="type"
+                                  ></CartButtonAddProductComponent>
                                 </h6>
                               </div>
                               <div class="icon">
@@ -218,7 +222,7 @@
 </template>
 
 <script>
-import CartAddProductComponent from "@/components/Cart/AddProduct.vue";
+import CartButtonAddProductComponent from "@/components/Cart/Button/AddProduct.vue";
 import PaginationCounterComponent from "@/components/Pagination/Counter.vue";
 import PaginationIndexComponent from "@/components/Pagination/Index.vue";
 import ProductBadgesComponent from "@/components/Product/Badges.vue";
@@ -235,7 +239,7 @@ import ProductTitleComponent from "@/components/Product/Title.vue";
 export default {
   name: 'ProductIndex',
   components: {
-    CartAddProductComponent,
+    CartButtonAddProductComponent,
     PaginationCounterComponent,
     PaginationIndexComponent,
     ProductBadgesComponent,

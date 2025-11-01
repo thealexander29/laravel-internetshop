@@ -7,7 +7,9 @@
           <input type="number" class="qtyValue" value="1" min="1" :max="product.count" />
           <span class="increaseQty"> <i class="flaticon-plus"></i></span>
         </div>
-        <CartAddProductComponent :product="product" :type="type"></CartAddProductComponent>
+        <CartButtonAddProductComponent :product="product"
+                                       :type="type"
+        ></CartButtonAddProductComponent>
       </div>
     </div>
   </template>
@@ -31,17 +33,19 @@
       </div>
     </div>
     <div class="shop-details-top-cart-box-btn" v-if="product.count">
-      <CartAddProductComponent :product="product" :type="type"></CartAddProductComponent>
+      <CartButtonAddProductComponent :product="product"
+                                     :type="type"
+      ></CartButtonAddProductComponent>
     </div>
   </template>
 </template>
 
 <script>
-import CartAddProductComponent from "@/components/Cart/AddProduct.vue";
+import CartButtonAddProductComponent from "@/components/Cart/Button/AddProduct.vue";
 
 export default {
   name: 'ProductAddToCartComponent',
-  components: {CartAddProductComponent},
+  components: {CartButtonAddProductComponent},
   props: [
     'product',
     'type'

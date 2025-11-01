@@ -14,7 +14,7 @@
                       <router-link :to="{name: 'main.index'}">
                         <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
                       </router-link>
-                      <CartButtonComponent :type="'mobile'"></CartButtonComponent>
+                      <CartButtonIndexComponent :type="'mobile'"></CartButtonIndexComponent>
                     </div>
                   </div>
                 </div>
@@ -91,7 +91,7 @@
                         <div class="right d-flex align-items-center justify-content-end">
                           <ul class="main-menu__widge-box d-flex align-items-center ">
                             <li class="cartm">
-                              <CartButtonComponent :type="'desktop'"></CartButtonComponent>
+                              <CartButtonIndexComponent :type="'desktop'"></CartButtonIndexComponent>
                             </li>
                           </ul>
                         </div>
@@ -114,7 +114,7 @@
                   <router-link :to="{name: 'main.index'}">
                     <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
                   </router-link>
-                  <CartButtonComponent :type="'mobile'"></CartButtonComponent>
+                  <CartButtonIndexComponent :type="'mobile'"></CartButtonIndexComponent>
                 </div>
               </div>
             </div>
@@ -256,10 +256,10 @@
     </footer>
 </template>
 <script>
-import CartButtonComponent from "@/components/Cart/CartButton.vue";
+import CartButtonIndexComponent from "@/components/Cart/Button/Index.vue";
 export default {
   name: 'App',
-  components: {CartButtonComponent},
+  components: {CartButtonIndexComponent},
   data() {
     return {
       token: null,

@@ -19,7 +19,7 @@
 
 <script>
 export default {
-  name: 'CartButtonComponent',
+  name: 'CartButtonIndexComponent',
   props: [
     'type'
   ]
