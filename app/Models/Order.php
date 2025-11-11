@@ -123,16 +123,6 @@ class Order extends Model
         return implode(', ', $messages);
     }
 
-    public function getSubTotalAttribute(): float
-    {
-        return $this->getCartService()->getSubTotal();
-    }
-
-    public function getShippingCostAttribute(): ?float
-    {
-        return $this->getShippingService()?->getCost();
-    }
-
     public function getCanEditAttribute(): bool
     {
         return $this->getOrderService()->canEdit();

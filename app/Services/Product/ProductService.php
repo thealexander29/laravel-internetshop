@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductTag;
 use App\Models\Tag;
+use App\Services\SiteTrait;
 use Exception;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductService implements ProductServiceInterface
 {
+    use SiteTrait;
+
     const CONFIG_NAME = 'product';
     const DEFAULT_PAGE_SIZE = 10;
     const DEFAULT_SORT = 'id-asc';
@@ -104,29 +107,9 @@ class ProductService implements ProductServiceInterface
         return $this->productDataService;
     }
 
-    public function getCurrency(): string
-    {
-        return $this->getConfig()['currency'] ?? '';
-    }
-
-    public function getPrintPriceTemplate(): string
-    {
-        return $this->getConfig()['print_price_template'] ?? '';
-    }
-
     public function getPrintSaleTemplate(): string
     {
         return $this->getConfig()['print_sale_template'] ?? '';
-    }
-
-    public function getImagePath(): string
-    {
-        return $this->getConfig()['image_path'] ?? '';
-    }
-
-    public function getDefaultImage(): string
-    {
-        return $this->getConfig()['default_image'] ?? '';
     }
 
     public function getPageSize(): int
@@ -144,30 +127,9 @@ class ProductService implements ProductServiceInterface
         return $this->getConfig()['default_max_price'] ?? PHP_INT_MAX;
     }
 
-    private function putImageToStorage(UploadedFile $image): string
-    {
-        return Storage::disk('public')->put($this->getImagePath(), $image);
-    }
-
     private function deleteImageFromStorage(string $imagePath): void
     {
         Storage::disk('public')->delete($imagePath);
-    }
-
-    public function getPrintPrice(): string
-    {
-        return str_replace(['{price}', '{currency}'], [
-            $this->getProduct()?->price ?? 0,
-            $this->getCurrency(),
-        ], $this->getPrintPriceTemplate());
-    }
-
-    public function getPrintOldPrice(): string
-    {
-        return str_replace(['{price}', '{currency}'], [
-            $this->getProduct()?->old_price ?? 0,
-            $this->getCurrency(),
-        ], $this->getPrintPriceTemplate());
     }
 
     public function getSale(): int

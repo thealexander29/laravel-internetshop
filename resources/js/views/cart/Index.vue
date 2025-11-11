@@ -93,7 +93,14 @@ export default {
       cart: null,
       cartComponent: Cart,
       totals: {
+        print: {
+          subtotal: null,
+          discount: null,
+          delivery: null,
+          total: null,
+        },
         subtotal: 0,
+        discount: 0,
         delivery: 0,
         total: 0,
       },
@@ -116,22 +123,49 @@ export default {
     },
     loadCart() {
       axios.post('/api/cart', {
-        'cart': Cart.getCart()
+        'cart': Cart.getCart(),
+        'shipping_id': this.shipping,
+        'payment_id': this.payment
       })
       .then( res => {
-        console.log(res.data.data);
-        this.cart = res.data.data.cart ?? null;
+        const data = res.data.data;
+        console.log(data);
+        this.cart = data.cart ?? null;
+        this.shippings = data.shippings.length > 0 ? data.shippings : null;
+        this.payments = data.payments.length > 0 ? data.payments : null;
+        this.contact.needAddress = data.need_address ?? false;
+        this.updateTotals(data);
         this.updateCart();
       });
     },
     clearCart() {
       this.cart = null;
+      this.shippings = null;
+      this.payments = null;
+      this.updateTotals();
       this.updateCart();
     },
+    updateTotals(data = null) {
+      this.totals = {
+        print: {
+          subtotal: data.print_totals.sub_total ?? null,
+          discount: data.print_totals.discount ?? null,
+          delivery: data.print_totals.delivery ?? null,
+          total: data.print_totals.total ?? null,
+        },
+        subtotal: data.totals.sub_total ?? 0,
+        discount: data.totals.discount ?? 0,
+        delivery: data.totals.delivery ?? 0,
+        total: data.totals.total ?? 0,
+      };
+    },
     updateCart() {
-      this.getShippings();
-      this.updateSubtotal();
-      this.cartLoaded = true;
+      if (this.cartLoaded === false) {
+        this.cartLoaded = true;
+      }
+      if (this.orderLoaded === false) {
+        this.orderLoaded = true;
+      }
     },
     minusProduct(product) {
       Cart.minusProduct(product);
@@ -145,76 +179,13 @@ export default {
       Cart.removeProduct(product);
       this.getCart();
     },
-    getDefaultElement(elements) {
-      let defaultElement = null;
-      elements.forEach((element) => {
-        if (element.is_valid && (element.is_default === true || defaultElement === null)) {
-          defaultElement = element.id;
-        }
-      });
-      return defaultElement;
-    },
-    getShippings() {
-      axios.post('/api/shippings', {
-        'cart': Cart.getCart()
-      })
-      .then( res => {
-        console.log(res);
-        this.shippings = res.data.data ?? [];
-        this.shipping = this.getDefaultElement(this.shippings);
-        this.updateShipping();
-      });
-    },
-    getPayments() {
-      axios.post('/api/payments', {
-        'cart': Cart.getCart(),
-        'shipping_id': this.shipping
-      })
-      .then( res => {
-        console.log(res);
-        this.payments = res.data.data ?? [];
-        this.payment = this.getDefaultElement(this.payments);
-        this.updatePayment();
-      });
-    },
-    updateSubtotal() {
-      this.totals.subtotal = 0;
-      if (this.cart) {
-        this.cart.forEach((cartItem) => {
-          this.totals.subtotal += Number(cartItem.product.price) * Number(cartItem.quantity);
-        });
-      }
-      this.getTotal();
-    },
     setShipping(shipping) {
       this.shipping = shipping;
-      this.updateShipping();
-    },
-    updateShipping() {
-      this.totals.delivery = 0;
-      if (this.shippings) {
-        this.shippings.forEach((shipping) => {
-          if (shipping.id === this.shipping) {
-            this.totals.delivery = Number(shipping.cost);
-            this.contact.needAddress = shipping.need_address;
-          }
-        });
-      }
-      this.getPayments();
-      this.getTotal();
+      this.getCart();
     },
     setPayment(payment) {
       this.payment = payment;
-      this.updatePayment();
-    },
-    updatePayment() {
-      this.getTotal();
-      if (this.orderLoaded === false) {
-        this.orderLoaded = true;
-      }
-    },
-    getTotal() {
-      this.totals.total = this.totals.subtotal + this.totals.delivery;
+      this.getCart();
     },
     getUser() {
       axios.get('/api/personal')

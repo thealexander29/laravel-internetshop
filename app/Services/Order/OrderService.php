@@ -12,11 +12,14 @@ use App\Services\Payment\AbstractPaymentService;
 use App\Services\Payment\AllPaymentsService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
+use App\Services\SiteTrait;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
 class OrderService implements OrderServiceInterface
 {
+    use SiteTrait;
+
     private ?Order $order = null;
     private OrderDataService $orderDataService;
     private CartService $cartService;
@@ -42,9 +45,9 @@ class OrderService implements OrderServiceInterface
     {
         $this->initFromOrderDataService(new OrderDataService([
             'cart'               => $orderDataService?->getCart() ?: $order->cart,
-            'shipping_id'        => $orderDataService?->getShippingId() ?: $order->shipping_id,
-            'payment_id'         => $orderDataService?->getPaymentId() ?: $order->payment_id,
-            'user_id'            => $orderDataService?->getUserId() ?: $order->user_id,
+            'shipping_id'        => $orderDataService?->getShippingId() ?? $order->shipping_id,
+            'payment_id'         => $orderDataService?->getPaymentId() ?? $order->payment_id,
+            'user_id'            => $orderDataService?->getUserId() ?? $order->user_id,
             'contact_name'       => $orderDataService?->getContactName() ?? $order->contact?->name,
             'contact_surname'    => $orderDataService?->getContactSurname() ?? $order->contact?->surname,
             'contact_patronymic' => $orderDataService?->getContactPatronymic() ?? $order->contact?->patronymic,
@@ -77,7 +80,7 @@ class OrderService implements OrderServiceInterface
     private function initShippingService(): void
     {
         $shippingId = $this->getOrderDataService()->getShippingId();
-        if ($shippingId === 0) {
+        if ($shippingId === null) {
             return;
         }
         $allShippings = new AllShippingsService($this);
@@ -94,7 +97,7 @@ class OrderService implements OrderServiceInterface
     private function initPaymentService(): void
     {
         $paymentId = $this->getOrderDataService()->getPaymentId();
-        if ($paymentId === 0) {
+        if ($paymentId === null) {
             return;
         }
         $allPayments = new AllPaymentsService($this);
@@ -248,7 +251,10 @@ class OrderService implements OrderServiceInterface
                 'user_id'     => $orderDataService->getUserId(),
                 'shipping_id' => $orderDataService->getShippingId(),
                 'payment_id'  => $orderDataService->getPaymentId(),
-                'total_price' => $this->getTotal(),
+                'sub_total'   => $this->getSubTotal(),
+                'discount'    => $this->getDiscount(),
+                'delivery'    => $this->getDelivery(),
+                'total'       => $this->getTotal(),
             ]);
             if ($order) {
                 $this->setOrder($order);
@@ -270,12 +276,17 @@ class OrderService implements OrderServiceInterface
         foreach ($this->getCartService()->getCart() as $item) {
             $product = $item['product'];
             $orderProduct = OrderProduct::query()->create([
-                'order_id'    => $this->getOrder()->id,
-                'product_id'  => $product['id'],
-                'title'       => $product['title'],
-                'price'       => $product['price'],
-                'quantity'    => $item['quantity'],
-                'price_total' => $product['price'] * $item['quantity'],
+                'order_id'      => $this->getOrder()->id,
+                'product_id'    => $product['id'],
+                'title'         => $product['title'],
+                'sku'           => $product['sku'],
+                'preview_image' => $product['preview_image'],
+                'price'         => $product['price'],
+                'old_price'     => $product['old_price'],
+                'quantity'      => $item['quantity'],
+                'sub_total'     => $item['sub_total'],
+                'discount'      => $item['discount'],
+                'total'         => $item['total'],
             ]);
             $orderProducts[$orderProduct->id] = $orderProduct;
         }
@@ -330,13 +341,74 @@ class OrderService implements OrderServiceInterface
         return $order->contact;
     }
 
+    public function getSubTotal(): float
+    {
+        $order = $this->getOrder();
+        if ($order) {
+            return $order->sub_total ?? 0;
+        }
+        return $this->getCartService()->getSubTotal();
+    }
+
+    public function getDiscount(): float
+    {
+        $order = $this->getOrder();
+        if ($order) {
+            return $order->discount ?? 0;
+        }
+        return $this->getCartService()->getDiscount();
+    }
+
+    public function getDelivery(): float
+    {
+        $order = $this->getOrder();
+        if ($order) {
+            return $order->delivery ?? 0;
+        }
+        return $this->getShippingService()?->getCost() ?? 0;
+    }
+
     public function getTotal(): float
     {
-        return $this->getCartService()->getSubTotal() + $this->getShippingService()->getCost();
+        $order = $this->getOrder();
+        if ($order) {
+            return $order->total ?? 0;
+        }
+        return $this->getCartService()->getTotal() + $this->getDelivery();
     }
 
     public function canEdit(): bool
     {
         return $this->getPaymentStatusService()->isPaid() === false;
+    }
+
+    public function getValidShippings(): array
+    {
+        $allShippings = Shipping::all();
+        $allShippingsService = new AllShippingsService($this);
+        $validShippings = [];
+        foreach ($allShippings as $shipping) {
+            $shippingService = $allShippingsService->getShippingByCode($shipping->code);
+            if ($shippingService?->isValid() === false) {
+                continue;
+            }
+            $validShippings[] = $shipping;
+        }
+        return $validShippings;
+    }
+
+    public function getValidPayments(): array
+    {
+        $allPayments = Payment::all();
+        $allPaymentsService = new AllPaymentsService($this);
+        $validPayments = [];
+        foreach ($allPayments as $payment) {
+            $paymentService = $allPaymentsService->getPaymentByCode($payment->code);
+            if ($paymentService?->isValid() === false) {
+                continue;
+            }
+            $validPayments[] = $payment;
+        }
+        return $validPayments;
     }
 }

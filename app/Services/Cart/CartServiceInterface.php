@@ -12,5 +12,9 @@ interface CartServiceInterface
 
     public function getSubTotal(): float;
 
+    public function getDiscount(): float;
+
+    public function getTotal(): float;
+
     public function isValid(): bool;
 }

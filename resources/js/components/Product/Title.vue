@@ -14,6 +14,19 @@
       </router-link>
     </h5>
   </template>
+  <template v-else-if="type === 'cart'">
+    <td>
+      <div class="thumb-box">
+        <router-link :to="{name: 'product.show', params: {id: product.id}}" class="thumb">
+          <img :src="product.image_url" :alt="product.title">
+        </router-link>
+        <router-link :to="{name: 'product.show', params: {id: product.id}}" class="title">
+          <h5>{{ product.title }}</h5>
+          <span class="sku">{{ product.sku }}</span>
+        </router-link>
+      </div>
+    </td>
+  </template>
 </template>
 
 <script>
@@ -27,5 +40,8 @@ export default {
 </script>
 
 <style scoped>
-
+.sku {
+  font-size: 14px;
+  color: var(--thm-gray);
+}
 </style>

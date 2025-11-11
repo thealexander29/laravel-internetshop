@@ -38,7 +38,7 @@
               </tr>
               <tr>
                 <td class="shipping-cost">Стоимость доставки</td>
-                <td class="shipping-cost">{{ totals.delivery ? '$ ' + totals.delivery : '$0' }}</td>
+                <td class="shipping-cost">{{ totals.print.delivery }}</td>
               </tr>
               </tbody>
             </table>
@@ -72,6 +72,12 @@
                       </li>
                     </template>
                   </ul>
+                  <div v-else-if="shipping === null">
+                    Выберите метод доставки
+                  </div>
+                  <div v-else>
+                    Нет доступных методов оплаты
+                  </div>
                   <span v-if="errors.payment_id" class="invalid-feedback" role="alert" style="display: block;">
                     <strong v-for="error in errors.payment_id">{{ error }}</strong>
                   </span>
@@ -169,21 +175,29 @@
         </div>
         <div class="cart-check-out mt-30">
           <h3>Итого</h3>
-          <ul class="cart-check-out-list">
+          <ul class="cart-check-out-list totals">
             <li>
               <div class="left">
                 <p>Стоимость заказа</p>
               </div>
               <div class="right">
-                <p>{{ totals.subtotal ? '$ ' + totals.subtotal : '$0' }}</p>
+                <p>{{ totals.print.subtotal }}</p>
+              </div>
+            </li>
+            <li v-if="totals.discount > 0">
+              <div class="left">
+                <p>Размер скидки</p>
+              </div>
+              <div class="right">
+                <p class="discount">- {{ totals.print.discount }}</p>
               </div>
             </li>
             <li>
               <div class="left">
-                <p>Доставка</p>
+                <p>Стоимость доставки</p>
               </div>
               <div class="right">
-                <p>{{ totals.delivery ? '$ ' + totals.delivery : '$0' }}</p>
+                <p>{{ totals.print.delivery }}</p>
               </div>
             </li>
             <li>
@@ -191,7 +205,7 @@
                 <p>Итого за заказ</p>
               </div>
               <div class="right">
-                <p>{{ totals.total ? '$ ' + totals.total : '$0' }}</p>
+                <p class="total">{{ totals.print.total }}</p>
               </div>
             </li>
             <li>
@@ -292,5 +306,13 @@ input {
 }
 .cart-contact .right {
   width: 80%;
+}
+.totals .discount {
+  color: var(--thm-black);
+  font-weight: 500;
+}
+.totals .total {
+  color: var(--thm-base);
+  font-weight: 700;
 }
 </style>

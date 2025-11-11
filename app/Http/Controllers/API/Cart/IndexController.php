@@ -15,6 +15,6 @@ class IndexController extends Controller
     {
         $data = $request->validated();
         $orderService = new OrderService(orderDataService: new OrderDataService($data));
-        return new CartResource($orderService->getCartService());
+        return new CartResource($orderService);
     }
 }

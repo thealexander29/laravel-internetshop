@@ -5,14 +5,14 @@ namespace App\Services\Order;
 class OrderDataService implements OrderDataServiceInterface
 {
     private array $cart = [];
-    private int $shipping_id = 0;
-    private int $payment_id = 0;
-    private int $user_id = 0;
-    private ?string $contact_name;
-    private ?string $contact_surname;
-    private ?string $contact_patronymic;
-    private ?string $contact_email;
-    private ?string $contact_address;
+    private ?int $shipping_id = null;
+    private ?int $payment_id = null;
+    private ?int $user_id = null;
+    private ?string $contact_name = null;
+    private ?string $contact_surname = null;
+    private ?string $contact_patronymic = null;
+    private ?string $contact_email = null;
+    private ?string $contact_address = null;
 
     public function __construct(?array $data = [])
     {
@@ -24,9 +24,9 @@ class OrderDataService implements OrderDataServiceInterface
     public function fromArray(array $data): void
     {
         $this->cart = $data['cart'] ?? [];
-        $this->shipping_id = (int)($data['shipping_id'] ?? 0);
-        $this->payment_id = (int)($data['payment_id'] ?? 0);
-        $this->user_id = (int)($data['user_id'] ?? 0);
+        $this->shipping_id = isset($data['shipping_id']) ? (int)$data['shipping_id'] : null;
+        $this->payment_id = isset($data['payment_id']) ? (int)$data['payment_id'] : null;
+        $this->user_id = isset($data['user_id']) ? (int)$data['user_id'] : null;
         $this->contact_name = $data['contact_name'] ?? null;
         $this->contact_surname = $data['contact_surname'] ?? null;
         $this->contact_patronymic = $data['contact_patronymic'] ?? null;
@@ -59,7 +59,7 @@ class OrderDataService implements OrderDataServiceInterface
         $this->cart = $cart;
     }
 
-    public function getShippingId(): int
+    public function getShippingId(): ?int
     {
         return $this->shipping_id;
     }
@@ -69,7 +69,7 @@ class OrderDataService implements OrderDataServiceInterface
         $this->shipping_id = $shippingId;
     }
 
-    public function getPaymentId(): int
+    public function getPaymentId(): ?int
     {
         return $this->payment_id;
     }
@@ -79,7 +79,7 @@ class OrderDataService implements OrderDataServiceInterface
         $this->payment_id = $paymentId;
     }
 
-    public function getUserId(): int
+    public function getUserId(): ?int
     {
         return $this->user_id;
     }

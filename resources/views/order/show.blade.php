@@ -30,19 +30,23 @@
         @include('show.text', ['title' => 'Пользователь', 'value' => $order->user->id])
     @endcan
     @include('show.table', ['title' => 'Продукты', 'entities' => $order->products, 'values' => [
-        ['title' => 'ID', 'field' => 'product_id', 'type' => 'entity', 'route' => 'product.show'],
+        ['title' => 'ID', 'field' => 'product_id', 'type' => 'show', 'route' => 'product.show'],
         ['title' => 'Наименование', 'field' => 'title', 'type' => 'text'],
         ['title' => 'Цена', 'field' => 'price', 'type' => 'text'],
+        ['title' => 'Цена без скидки', 'field' => 'old_price', 'type' => 'text'],
         ['title' => 'Количество', 'field' => 'quantity', 'type' => 'text'],
-        ['title' => 'Итого', 'field' => 'price_total', 'type' => 'text'],
+        ['title' => 'Стоимость', 'field' => 'sub_total', 'type' => 'text'],
+        ['title' => 'Скидка', 'field' => 'discount', 'type' => 'text'],
+        ['title' => 'Итого', 'field' => 'total', 'type' => 'text'],
     ]])
     @include('show.text', ['title' => 'Способ доставки', 'value' => $order->shippingTitle])
     @include('show.text', ['title' => 'Способ оплаты', 'value' => $order->paymentTitle])
     @include('show.text', ['title' => 'Статус заказа', 'value' => $order->statusTitle])
     @include('show.text', ['title' => 'Статус оплаты', 'value' => $order->paymentStatusTitle])
-    @include('show.text', ['title' => 'Стоимость товаров', 'value' => $order->subTotal])
-    @include('show.text', ['title' => 'Стоимость доставки', 'value' => $order->shippingCost])
-    @include('show.text', ['title' => 'Стоимость заказа', 'value' => $order->total_price])
+    @include('show.text', ['title' => 'Стоимость товаров', 'value' => $order->sub_total])
+    @include('show.text', ['title' => 'Размер скидки', 'value' => $order->discount])
+    @include('show.text', ['title' => 'Стоимость доставки', 'value' => $order->delivery])
+    @include('show.text', ['title' => 'Стоимость заказа', 'value' => $order->total])
 @endsection
 
 @section('content')

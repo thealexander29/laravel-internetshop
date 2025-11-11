@@ -19,7 +19,9 @@ class OrderProductResource extends JsonResource
             'title'      => $this->title,
             'price'      => $this->price,
             'quantity'   => $this->quantity,
-            'total'      => $this->price_total,
+            'sub_total'  => $this->sub_total,
+            'discount'   => $this->discount,
+            'total'      => $this->total,
         ];
     }
 }

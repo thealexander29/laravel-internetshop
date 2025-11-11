@@ -22,7 +22,8 @@ class IndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'cart' => 'required|array',
+            'cart'        => 'required|array',
+            'shipping_id' => 'required|integer',
         ];
     }
 }

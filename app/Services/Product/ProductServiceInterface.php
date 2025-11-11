@@ -13,25 +13,11 @@ interface ProductServiceInterface
 
     public function getProductDataService(): ProductDataService;
 
-    public function getCurrency(): string;
-
-    public function getPrintPriceTemplate(): string;
-
-    public function getPrintSaleTemplate(): string;
-
-    public function getImagePath(): string;
-
-    public function getDefaultImage(): string;
-
     public function getPageSize(): int;
 
     public function getDefaultMinPrice(): int;
 
     public function getDefaultMaxPrice(): int;
-
-    public function getPrintPrice(): string;
-
-    public function getPrintOldPrice(): string;
 
     public function getSale(): int;
 

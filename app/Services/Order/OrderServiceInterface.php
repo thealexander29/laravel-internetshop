@@ -41,6 +41,12 @@ interface OrderServiceInterface
 
     public function updateOrder(): Order|false;
 
+    public function getSubTotal(): float;
+
+    public function getDiscount(): float;
+
+    public function getDelivery(): float;
+
     public function getTotal(): float;
 
     public function canEdit(): bool;

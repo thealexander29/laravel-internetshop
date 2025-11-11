@@ -92,12 +92,16 @@
               <td>{{ order.sub_total }}</td>
             </tr>
             <tr>
+              <td>Размер скидки</td>
+              <td>{{ order.discount }}</td>
+            </tr>
+            <tr>
               <td>Стоимость доставки</td>
-              <td>{{ order.shipping_cost }}</td>
+              <td>{{ order.delivery }}</td>
             </tr>
             <tr>
               <td>Стоимость заказа</td>
-              <td><strong>{{ order.total_price }}</strong></td>
+              <td><strong>{{ order.total }}</strong></td>
             </tr>
             </tbody>
           </table>

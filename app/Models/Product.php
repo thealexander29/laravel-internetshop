@@ -116,12 +116,12 @@ class Product extends Model
 
     public function getPrintPriceAttribute(): string
     {
-        return $this->price ? $this->getProductService()->getPrintPrice() : '';
+        return $this->price ? $this->getProductService()->getPrintPrice($this->price) : '';
     }
 
     public function getPrintOldPriceAttribute(): string
     {
-        return $this->old_price ? $this->getProductService()->getPrintOldPrice() : '';
+        return $this->old_price ? $this->getProductService()->getPrintPrice($this->old_price) : '';
     }
 
     public function getSaleAttribute(): int

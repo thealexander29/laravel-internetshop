@@ -17,39 +17,18 @@
               </thead>
               <tbody>
               <tr v-for="cartItem in cart">
-                <td>
-                  <div class="thumb-box">
-                    <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="thumb">
-                      <img :src="cartItem.product.image_url" :alt="cartItem.product.title">
-                    </router-link>
-                    <router-link :to="{name: 'product.show', params: {id: cartItem.product.id}}" class="title">
-                      <h5>{{ cartItem.product.title }}</h5>
-                    </router-link>
-                  </div>
-                </td>
-                <td>{{ cartItem.product.price ? '$ ' + cartItem.product.price : '' }}</td>
-                <td class="qty">
-                  <div class="qtySelector text-center">
-                    <span @click.prevent="minusProduct(cartItem.product)" class="decreaseQty"><i class="flaticon-minus"></i> </span>
-                    <input type="number" class="qtyValue" :value="cartItem.quantity" min="1" :max="cartItem.product.count" />
-                    <span @click.prevent="plusProduct(cartItem.product)" class="increaseQty"> <i class="flaticon-plus"></i> </span>
-                  </div>
-                </td>
-                <td class="sub-total">{{ cartItem.product.price ? '$ ' + cartItem.product.price * cartItem.quantity : '' }}</td>
-                <td>
-                  <div @click.prevent="removeProduct(cartItem.product)" class="remove"> <i class="flaticon-cross"></i> </div>
-                </td>
+                <ProductTitleComponent :product="cartItem.product" :type="type"></ProductTitleComponent>
+                <ProductPriceComponent :product="cartItem.product" :type="type"></ProductPriceComponent>
+                <CartItemQuantityComponent :cartItem="cartItem"
+                                           @minus-product="(product) => minusProduct(product)"
+                                           @plus-product="(product) => plusProduct(product)"
+                ></CartItemQuantityComponent>
+                <CartItemTotalComponent :cartItem="cartItem"></CartItemTotalComponent>
+                <CartItemRemoveComponent :cartItem="cartItem"
+                                         @remove-product="(product) => removeProduct(product)"
+                ></CartItemRemoveComponent>
               </tr>
-              <tr v-if="errors.cart">
-                <td colspan="4">
-                  <span class="invalid-feedback"
-                        role="alert"
-                        style="display: block;"
-                  >
-                    <strong v-for="error in errors.cart">{{ error }}</strong>
-                  </span>
-                </td>
-              </tr>
+              <CartErrorsComponent :errors="errors"></CartErrorsComponent>
               </tbody>
             </table>
           </div>
@@ -60,12 +39,24 @@
 </template>
 
 <script>
+import CartErrorsComponent from "@/components/Cart/Errors.vue";
+import CartItemRemoveComponent from "@/components/Cart/Item/Remove.vue";
+import CartItemTotalComponent from "@/components/Cart/Item/Total.vue";
+import CartItemQuantityComponent from "@/components/Cart/Item/Quantity.vue";
 import CartTitleComponent from "@/components/Cart/Title.vue";
+import ProductPriceComponent from "@/components/Product/Price.vue";
+import ProductTitleComponent from "@/components/Product/Title.vue";
 
 export default {
   name: 'CartIndexComponent',
   components: {
-    CartTitleComponent
+    CartErrorsComponent,
+    CartItemRemoveComponent,
+    CartItemTotalComponent,
+    CartItemQuantityComponent,
+    CartTitleComponent,
+    ProductPriceComponent,
+    ProductTitleComponent
   },
   props: [
     'cart',

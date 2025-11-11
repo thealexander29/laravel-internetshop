@@ -12,7 +12,7 @@ class CourierShippingService extends AbstractShippingService
     public function getCost(): float
     {
         $config = $this->getConfig();
-        $cartTotal = $this->getOrderService()->getCartService()->getSubTotal();
+        $cartTotal = $this->getOrderService()->getCartService()->getTotal();
         return $cartTotal < $config['cart_total']['to'] ? $config['cost']['value'] : 0;
     }
 }

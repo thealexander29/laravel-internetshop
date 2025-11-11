@@ -10,7 +10,7 @@
 
 @section('content')
     @include('page.index', ['entityName' => 'order', 'entities' => $orders, 'values' => [
-        ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
+        ['title' => 'ID', 'field' => 'id', 'type' => 'show', 'route' => 'order.show'],
         ['title' => 'Пользователь', 'field' => 'user', 'type' => 'entity', 'route' => 'user.show'],
         ['title' => 'Способ доставки', 'field' => 'shippingTitle', 'type' => 'text'],
         ['title' => 'Способ оплаты', 'field' => 'paymentTitle', 'type' => 'text'],
@@ -55,7 +55,7 @@
                                 <td>{{ $order->paymentTitle }}</td>
                                 <td>{{ $order->statusTitle }}</td>
                                 <td>{{ $order->paymentStatusTitle }}</td>
-                                <td>{{ $order->total_price }}</td>
+                                <td>{{ $order->total }}</td>
                             </tr>
                         @endforeach
                     </tbody>
