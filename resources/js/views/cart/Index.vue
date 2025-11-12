@@ -134,7 +134,18 @@ export default {
         this.shippings = data.shippings.length > 0 ? data.shippings : null;
         this.payments = data.payments.length > 0 ? data.payments : null;
         this.contact.needAddress = data.need_address ?? false;
-        this.updateTotals(data);
+        this.totals = {
+          print: {
+            subtotal: data.print_totals.sub_total,
+            discount: data.print_totals.discount,
+            delivery: data.print_totals.delivery,
+            total: data.print_totals.total,
+          },
+          subtotal: data.totals.sub_total,
+          discount: data.totals.discount,
+          delivery: data.totals.delivery,
+          total: data.totals.total,
+        };
         this.updateCart();
       });
     },
@@ -142,22 +153,19 @@ export default {
       this.cart = null;
       this.shippings = null;
       this.payments = null;
-      this.updateTotals();
-      this.updateCart();
-    },
-    updateTotals(data = null) {
       this.totals = {
         print: {
-          subtotal: data.print_totals.sub_total ?? null,
-          discount: data.print_totals.discount ?? null,
-          delivery: data.print_totals.delivery ?? null,
-          total: data.print_totals.total ?? null,
+          subtotal: null,
+          discount: null,
+          delivery: null,
+          total: null,
         },
-        subtotal: data.totals.sub_total ?? 0,
-        discount: data.totals.discount ?? 0,
-        delivery: data.totals.delivery ?? 0,
-        total: data.totals.total ?? 0,
+        subtotal: 0,
+        discount: 0,
+        delivery: 0,
+        total: 0,
       };
+      this.updateCart();
     },
     updateCart() {
       if (this.cartLoaded === false) {

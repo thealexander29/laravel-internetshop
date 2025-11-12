@@ -15,6 +15,8 @@
         ['title' => 'SKU', 'field' => 'sku', 'type' => 'text'],
         ['title' => 'Изображение', 'field' => 'preview_image', 'type' => 'image', 'alt' => 'preview_image'],
         ['title' => 'Цена', 'field' => 'price', 'type' => 'text'],
+        ['title' => 'Цена без скидки', 'field' => 'old_price', 'type' => 'text'],
+        ['title' => 'Количество на складе', 'field' => 'count', 'type' => 'text'],
         ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
     ]])
 @endsection

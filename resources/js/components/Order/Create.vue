@@ -17,7 +17,7 @@
                 <td class="selact-box1">
                   <ul class="shop-select-option-box-1" v-if="shippings">
                     <template v-for="shippingMethod in shippings">
-                      <li v-if="shippingMethod.is_valid">
+                      <li>
                         <input class="form-check-input"
                                type="radio"
                                v-model="shippingModel"
@@ -58,7 +58,7 @@
                 <td class="selact-box1">
                   <ul class="shop-select-option-box-1" v-if="payments">
                     <template v-for="paymentMethod in payments">
-                      <li v-if="paymentMethod.is_valid">
+                      <li>
                         <input class="form-check-input"
                                type="radio"
                                v-model="paymentModel"

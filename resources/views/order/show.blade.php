@@ -30,8 +30,10 @@
         @include('show.text', ['title' => 'Пользователь', 'value' => $order->user->id])
     @endcan
     @include('show.table', ['title' => 'Продукты', 'entities' => $order->products, 'values' => [
-        ['title' => 'ID', 'field' => 'product_id', 'type' => 'show', 'route' => 'product.show'],
-        ['title' => 'Наименование', 'field' => 'title', 'type' => 'text'],
+        ['title' => 'ID', 'field' => 'product_id', 'type' => 'text'],
+        ['title' => 'Наименование','entityKey' => 'product_id', 'type' => 'show', 'route' => 'product.show'],
+        ['title' => 'SKU', 'field' => 'sku', 'type' => 'text'],
+        ['title' => 'Изображение', 'field' => 'preview_image', 'type' => 'image', 'alt' => 'preview_image'],
         ['title' => 'Цена', 'field' => 'price', 'type' => 'text'],
         ['title' => 'Цена без скидки', 'field' => 'old_price', 'type' => 'text'],
         ['title' => 'Количество', 'field' => 'quantity', 'type' => 'text'],

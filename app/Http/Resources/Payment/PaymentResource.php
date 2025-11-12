@@ -14,13 +14,10 @@ class PaymentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $this->initOrderService($request->post());
         return [
-            'id'         => $this->id,
-            'code'       => $this->code,
-            'title'      => $this->title,
-            'is_default' => $this->is_default,
-            'is_valid'   => $this->is_valid,
+            'id'    => $this->id,
+            'code'  => $this->code,
+            'title' => $this->title,
         ];
     }
 }
