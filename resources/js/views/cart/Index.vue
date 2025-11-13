@@ -29,9 +29,8 @@
         <template v-else-if="successOrder === false && cart">
           <CartIndexComponent :cart="cart"
                               :errors="errors"
-                              @minus-product="(product) => minusProduct(product)"
-                              @plus-product="(product) => plusProduct(product)"
                               @remove-product="(product) => removeProduct(product)"
+                              @set-product-quantity="(product, newQuantity) => setProductQuantity(product, newQuantity)"
           ></CartIndexComponent>
           <OrderCreateComponent v-if="orderLoaded && contactLoaded"
                                 :cart="cart"
@@ -41,7 +40,8 @@
                                 :shipping="shipping"
                                 :payment="payment"
                                 :totals="totals"
-                                :contact="contact"
+                                :user="user"
+                                :needAddress="needAddress"
                                 @set-shipping="(newShipping) => setShipping(newShipping)"
                                 @set-payment="(newPayment) => setPayment(newPayment)"
                                 @set-success-order="(newSuccessOrder) => setSuccessOrder(newSuccessOrder)"
@@ -108,10 +108,8 @@ export default {
       payments: null,
       shipping: null,
       payment: null,
-      contact: {
-        user: null,
-        needAddress: false,
-      },
+      user: null,
+      needAddress: false,
       successOrder: false,
       errors: {},
     }
@@ -133,7 +131,7 @@ export default {
         this.cart = data.cart ?? null;
         this.shippings = data.shippings.length > 0 ? data.shippings : null;
         this.payments = data.payments.length > 0 ? data.payments : null;
-        this.contact.needAddress = data.need_address ?? false;
+        this.needAddress = data.need_address ?? false;
         this.totals = {
           print: {
             subtotal: data.print_totals.sub_total,
@@ -175,16 +173,12 @@ export default {
         this.orderLoaded = true;
       }
     },
-    minusProduct(product) {
-      Cart.minusProduct(product);
-      this.getCart();
-    },
-    plusProduct(product) {
-      Cart.plusProduct(product);
-      this.getCart();
-    },
     removeProduct(product) {
       Cart.removeProduct(product);
+      this.getCart();
+    },
+    setProductQuantity(product, quantity) {
+      Cart.setProductQuantity(product, quantity);
       this.getCart();
     },
     setShipping(shipping) {
@@ -202,7 +196,7 @@ export default {
         if (res.data.data === undefined) {
           return;
         }
-        this.contact.user = res.data.data;
+        this.user = res.data.data;
         this.contactLoaded = true;
       });
     },

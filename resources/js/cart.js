@@ -39,7 +39,7 @@ export default {
         let cart = this.getCart();
         cart.forEach(cartProduct => {
             if (cartProduct.id === product.id) {
-                cartProduct.qty = Math.max(Number(cartProduct.qty) - quantity, 1);
+                cartProduct.qty = this.prepareQuantity(product, Number(cartProduct.qty) - quantity);
             }
         });
         this.setCart(cart);
@@ -48,10 +48,28 @@ export default {
         let cart = this.getCart();
         cart.forEach(cartProduct => {
             if (cartProduct.id === product.id) {
-                cartProduct.qty = Math.min(Number(cartProduct.qty) + quantity, product.count);
+                cartProduct.qty = this.prepareQuantity(product, Number(cartProduct.qty) + quantity);
             }
         });
         this.setCart(cart);
+    },
+    setProductQuantity(product, quantity) {
+        let cart = this.getCart();
+        cart.forEach(cartProduct => {
+            if (cartProduct.id === product.id) {
+                cartProduct.qty = this.prepareQuantity(product, quantity);
+            }
+        });
+        this.setCart(cart);
+    },
+    prepareQuantity(product, quantity) {
+        if (quantity < 1) {
+            return 1;
+        }
+        if (quantity > product.count) {
+            return product.count;
+        }
+        return quantity;
     },
     addProduct(product, quantity = 1) {
         let cart = this.getCart();

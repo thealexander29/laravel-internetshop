@@ -20,8 +20,7 @@
                 <ProductTitleComponent :product="cartItem.product" :type="type"></ProductTitleComponent>
                 <ProductPriceComponent :product="cartItem.product" :type="type"></ProductPriceComponent>
                 <CartItemQuantityComponent :cartItem="cartItem"
-                                           @minus-product="(product) => minusProduct(product)"
-                                           @plus-product="(product) => plusProduct(product)"
+                                           @change-product-quantity="(product, newQuantity) => setProductQuantity(product, newQuantity)"
                 ></CartItemQuantityComponent>
                 <CartItemTotalComponent :cartItem="cartItem"></CartItemTotalComponent>
                 <CartItemRemoveComponent :cartItem="cartItem"
@@ -68,14 +67,11 @@ export default {
     }
   },
   methods: {
-    minusProduct(product) {
-      this.$emit('minus-product', product);
-    },
-    plusProduct(product) {
-      this.$emit('plus-product', product);
-    },
     removeProduct(product) {
       this.$emit('remove-product', product);
+    },
+    setProductQuantity(product, quantity) {
+      this.$emit('set-product-quantity', product, quantity);
     }
   }
 }

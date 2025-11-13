@@ -1,9 +1,19 @@
 <template>
   <td class="qty">
     <div class="qtySelector text-center">
-      <span @click.prevent="minusProduct(cartItem.product)" class="decreaseQty"><i class="flaticon-minus"></i></span>
-      <input type="number" class="qtyValue" :value="cartItem.quantity" min="1" :max="cartItem.product.count" />
-      <span @click.prevent="plusProduct(cartItem.product)" class="increaseQty"> <i class="flaticon-plus"></i></span>
+      <span @click.prevent="minusProduct(cartItemModel.product)" class="decreaseQty">
+        <i class="flaticon-minus"></i>
+      </span>
+      <input type="number"
+             class="qtyValue"
+             min="1"
+             :max="cartItemModel.product.count"
+             v-model="cartItemModel.quantity"
+             @change.prevent="changeProductQuantity"
+      >
+      <span @click.prevent="plusProduct(cartItemModel.product)" class="increaseQty">
+        <i class="flaticon-plus"></i>
+      </span>
     </div>
   </td>
 </template>
@@ -14,12 +24,23 @@ export default {
   props: [
     'cartItem'
   ],
+  data() {
+    return {
+      cartItemModel: this.cartItem,
+    }
+  },
   methods: {
     minusProduct(product) {
-      this.$emit('minus-product', product);
+      --this.cartItemModel.quantity;
+      this.changeProductQuantity();
     },
     plusProduct(product) {
-      this.$emit('plus-product', product);
+      ++this.cartItemModel.quantity;
+      this.changeProductQuantity();
+    },
+    changeProductQuantity() {
+      console.log();
+      this.$emit('change-product-quantity', this.cartItemModel.product, this.cartItemModel.quantity);
     }
   }
 }
