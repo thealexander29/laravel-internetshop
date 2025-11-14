@@ -174,10 +174,12 @@ export default {
       }
     },
     removeProduct(product) {
+      this.cartLoaded = false;
       Cart.removeProduct(product);
       this.getCart();
     },
     setProductQuantity(product, quantity) {
+      this.cartLoaded = false;
       Cart.setProductQuantity(product, quantity);
       this.getCart();
     },
