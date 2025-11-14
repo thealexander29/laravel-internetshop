@@ -2,7 +2,9 @@
 
 namespace App\Services\Cart;
 
+use App\Http\Resources\Order\OrderProductResource;
 use App\Http\Resources\Product\ProductResource;
+use App\Models\OrderProduct;
 use App\Models\Product;
 use App\Services\Order\OrderService;
 use App\Services\Product\ProductService;
@@ -10,12 +12,14 @@ use App\Services\Product\ProductService;
 class CartService implements CartServiceInterface
 {
     private array $cart = [];
+    private bool $hasOrder;
     private OrderService $orderService;
 
-    public function __construct(OrderService $orderService, array $data)
+    public function __construct(OrderService $orderService)
     {
         $this->orderService = $orderService;
-        $this->init($data);
+        $this->hasOrder = $orderService->getOrder() !== null;
+        $this->init($orderService->getOrderDataService()->getCart());
     }
 
     public function getOrderService(): OrderService
@@ -25,36 +29,32 @@ class CartService implements CartServiceInterface
 
     private function init(array $data): void
     {
+        $this->hasOrder ? $this->initOrderCart($data) : $this->initStoreCart($data);
+    }
+
+    private function initOrderCart(array $data): void
+    {
         $cart = [];
-        $productIds = $this->getProductIds($data);
-        $products = Product::whereIn('id', $productIds)->get();
-        foreach ($this->prepareCartItems($data) as $productId => $quantity) {
-            $product = $products->where('id', $productId)->first();
-            $productService = new ProductService($product);
-            $quantity = min($quantity, $product->count);
-            $total = $product->price * $quantity;
-            $subTotal = max($product->old_price, $product->price) * $quantity;
-            $discount = $subTotal - $total;
-            $cart[] = [
-                'product'         => new ProductResource($product),
-                'quantity'        => $quantity,
-                'sub_total'       => $subTotal,
-                'discount'        => $discount,
-                'total'           => $total,
-                'print_sub_total' => $productService->getPrintPrice($subTotal),
-                'print_discount'  => "-{$productService->getPrintPrice($discount)}",
-                'print_total'     => $productService->getPrintPrice($total),
-            ];
+        foreach ($this->prepareCart($data) as $productId => $quantity) {
+            $orderProduct = $this->getOrderProduct($productId);
+            $quantity = $orderProduct->quantity;
+            $cart[] = $this->prepareCartItem($orderProduct, $quantity);
         }
         $this->cart = $cart;
     }
 
-    private function getProductIds(array $data): array
+    private function initStoreCart(array $data): void
     {
-        return array_column($data, 'id');
+        $cart = [];
+        foreach ($this->prepareCart($data) as $productId => $quantity) {
+            $product = $this->getProduct($productId);
+            $quantity = min($quantity, $product->count);
+            $cart[] = $this->prepareCartItem($product, $quantity);
+        }
+        $this->cart = $cart;
     }
 
-    private function prepareCartItems(array $data): array
+    private function prepareCart(array $data): array
     {
         $cartItems = [];
         foreach ($data as $item) {
@@ -66,6 +66,49 @@ class CartService implements CartServiceInterface
             $cartItems[$productId] = $quantity;
         }
         return $cartItems;
+    }
+
+    private function getProduct(int $productId): ?Product
+    {
+        return Product::query()->find($productId);
+    }
+
+    private function getOrderProduct(int $productId): ?OrderProduct
+    {
+        if ($this->hasOrder === false) {
+            return null;
+        }
+        return OrderProduct::query()->where([
+            'product_id' => $productId,
+            'order_id'   => $this->getOrderService()->getOrder()->id,
+        ])->first();
+    }
+
+    private function prepareCartItem(Product|OrderProduct $model, int $quantity): array
+    {
+        $orderService = $this->getOrderService();
+        $total = $model->price * $quantity;
+        $subTotal = $model->sub_total ?? $this->calculateSubTotal($model, $quantity);
+        $discount = $model->discount ?? $subTotal - $total;
+        $cartItem = $model->order_id !== null
+            ? ['order_product' => new OrderProductResource($model)]
+            : ['product' => new ProductResource($model)];
+        return array_merge($cartItem, [
+            'order_product'   => new OrderProductResource($model),
+            'product'         => new ProductResource($model),
+            'quantity'        => $quantity,
+            'sub_total'       => $subTotal,
+            'discount'        => $discount,
+            'total'           => $total,
+            'print_sub_total' => $orderService->getPrintPrice($subTotal),
+            'print_discount'  => "-{$orderService->getPrintPrice($discount)}",
+            'print_total'     => $orderService->getPrintPrice($total),
+        ]);
+    }
+
+    private function calculateSubTotal(Product|OrderProduct $model, int $quantity): float
+    {
+        return max($model->old_price, $model->price) * $quantity;
     }
 
     public function getCart(): array

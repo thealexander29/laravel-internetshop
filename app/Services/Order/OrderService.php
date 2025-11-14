@@ -43,6 +43,7 @@ class OrderService implements OrderServiceInterface
 
     private function initFromOrder(Order $order, ?OrderDataService $orderDataService = null): void
     {
+        $this->setOrder($order);
         $this->initFromOrderDataService(new OrderDataService([
             'cart'               => $orderDataService?->getCart() ?: $order->cart,
             'shipping_id'        => $orderDataService?->getShippingId() ?? $order->shipping_id,
@@ -54,7 +55,6 @@ class OrderService implements OrderServiceInterface
             'contact_email'      => $orderDataService?->getContactEmail() ?? $order->contact?->email,
             'contact_address'    => $orderDataService?->getContactAddress() ?? $order->contact?->address,
         ]));
-        $this->setOrder($order);
     }
 
     private function initFromOrderDataService(OrderDataService $orderDataService): void
@@ -74,7 +74,7 @@ class OrderService implements OrderServiceInterface
 
     private function initCartService(): void
     {
-        $this->cartService = new CartService($this, $this->getOrderDataService()->getCart());
+        $this->cartService = new CartService($this);
     }
 
     private function initShippingService(): void
