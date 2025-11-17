@@ -12,5 +12,9 @@
     @include('page.index', ['entityName' => 'category', 'entities' => $categories, 'values' => [
         ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
         ['title' => 'Наименование', 'field' => 'title', 'type' => 'show', 'route' => 'category.show'],
+        ['title' => 'Код', 'field' => 'code', 'type' => 'text'],
+        ['title' => 'Изображение', 'field' => 'preview_image', 'type' => 'image', 'alt' => 'preview_image'],
+        ['title' => 'Родительская категория', 'field' => 'parent', 'type' => 'entity', 'route' => 'category.show'],
+        ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
     ]])
 @endsection

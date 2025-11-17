@@ -10,6 +10,10 @@
 
 @section('form_data')
     @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование'])
+    @include('input.text', ['name' => 'code', 'placeholder' => 'Код'])
+    @include('input.file', ['name' => 'preview_image', 'placeholder' => 'Изображение', 'type' => 'image'])
+    @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность'])
+    @include('input.entity', ['name' => 'parent_id', 'placeholder' => 'Выберите родительскую категорию', 'values' => $categories])
 @endsection
 
 @section('content')

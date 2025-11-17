@@ -22,7 +22,12 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => 'required|string',
+            'title'               => 'required|string',
+            'code'                => 'nullable|string',
+            'preview_image'       => 'nullable',
+            'preview_image_clear' => 'nullable|integer',
+            'active'              => 'nullable|integer',
+            'parent_id'           => 'nullable|integer',
         ];
     }
 }

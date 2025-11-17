@@ -10,6 +10,7 @@ class EditController extends Controller
 {
     public function __invoke(Category $category): View
     {
-        return view('category.edit', compact('category'));
+        $categories = Category::all();
+        return view('category.edit', compact('category', 'categories'));
     }
 }

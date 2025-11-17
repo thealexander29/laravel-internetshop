@@ -12,11 +12,9 @@ use App\Models\ProductTag;
 use App\Models\Tag;
 use App\Services\SiteTrait;
 use Exception;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class ProductService implements ProductServiceInterface
 {
@@ -92,17 +90,17 @@ class ProductService implements ProductServiceInterface
         $this->productDataService = $productDataService;
     }
 
-    public function getProduct(): ?Product
+    private function getProduct(): ?Product
     {
         return $this->product;
     }
 
-    public function setProduct(Product $product): void
+    private function setProduct(Product $product): void
     {
         $this->product = $product;
     }
 
-    public function getProductDataService(): ProductDataService
+    private function getProductDataService(): ProductDataService
     {
         return $this->productDataService;
     }
@@ -112,24 +110,19 @@ class ProductService implements ProductServiceInterface
         return $this->getConfig()['print_sale_template'] ?? '';
     }
 
-    public function getPageSize(): int
+    private function getPageSize(): int
     {
         return $this->getConfig()['page_size'] ?? self::DEFAULT_PAGE_SIZE;
     }
 
-    public function getDefaultMinPrice(): int
+    private function getDefaultMinPrice(): int
     {
         return $this->getConfig()['default_min_price'] ?? 0;
     }
 
-    public function getDefaultMaxPrice(): int
+    private function getDefaultMaxPrice(): int
     {
         return $this->getConfig()['default_max_price'] ?? PHP_INT_MAX;
-    }
-
-    private function deleteImageFromStorage(string $imagePath): void
-    {
-        Storage::disk('public')->delete($imagePath);
     }
 
     public function getSale(): int
@@ -350,7 +343,7 @@ class ProductService implements ProductServiceInterface
         return $this->getConfig()['sort_data'] ?? [];
     }
 
-    public function getDefaultSort(): string
+    private function getDefaultSort(): string
     {
         return $this->getConfig()['default_sort'] ?? self::DEFAULT_SORT;
     }

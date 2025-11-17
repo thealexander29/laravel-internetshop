@@ -40,6 +40,11 @@ trait SiteTrait
         return Storage::disk('public')->put($this->getImagePath(), $image);
     }
 
+    private function deleteImageFromStorage(string $imagePath): void
+    {
+        Storage::disk('public')->delete($imagePath);
+    }
+
     public function getCurrency(): string
     {
         return $this->getSiteConfig()['currency'] ?? '';
