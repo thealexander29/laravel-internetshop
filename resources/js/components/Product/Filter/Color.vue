@@ -1,5 +1,5 @@
 <template>
-  <div class="single-sidebar-box mt-30 wow fadeInUp animated" v-if="filterList">
+  <div class="single-sidebar-box mt-30 wow fadeInUp animated" v-if="filterList.colors && filterList.colors.length > 1">
     <h4>Цвет</h4>
     <ul class="color-option">
       <li v-for="color in filterList.colors">

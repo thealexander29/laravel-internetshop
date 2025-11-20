@@ -4,7 +4,7 @@
       <div class="color-varient" v-if="hasColors">
         <template v-for="groupProduct in product.group_products">
           <a v-for="color in groupProduct.colors"
-             @click.prevent="$emit('change-product', groupProduct.id)"
+             @click.prevent="$emit('change-product', groupProduct.sku)"
              :style="`background: #${color.title};`"
              href="#0"
              class="color-name"
@@ -21,7 +21,7 @@
           <template v-for="groupProduct in product.group_products">
             <li>
               <template v-for="color in groupProduct.colors">
-                <router-link :to="{name: 'product.show', params: {id: groupProduct.id}}"
+                <router-link :to="{name: 'product.show', params: {sku: groupProduct.sku}}"
                              class="shop-details-top-color-sky-img"
                 >
                   <div :style="`width: 70px; height: 70px; background: #${color.title}`"></div>

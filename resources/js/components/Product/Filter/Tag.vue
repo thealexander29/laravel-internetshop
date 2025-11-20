@@ -1,5 +1,5 @@
 <template>
-  <div class="single-sidebar-box mt-30 wow fadeInUp animated">
+  <div class="single-sidebar-box mt-30 wow fadeInUp animated" v-if="filterList.tags && filterList.tags.length > 1">
     <h4>Теги</h4>
     <ul class="popular-tag">
       <li v-for="tag in filterList.tags">

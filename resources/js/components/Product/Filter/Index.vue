@@ -15,10 +15,11 @@
                                    @toggle-color="(newFilter) => setFilter(newFilter)"
       ></ProductFilterColorComponent>
       <ProductFilterTagComponent :filterList="filterList"
-                                   :filter="filter"
-                                   @toggle-tag="(newFilter) => setFilter(newFilter)"
+                                 :filter="filter"
+                                 @toggle-tag="(newFilter) => setFilter(newFilter)"
       ></ProductFilterTagComponent>
-      <ProductFilterPriceComponent></ProductFilterPriceComponent>
+      <ProductFilterPriceComponent v-if="filterList.price && filterList.price.min < filterList.price.max"
+      ></ProductFilterPriceComponent>
       <ProductFilterBooleanParametersComponent :parametersList="booleanParameters"
                                                :filter="filter"
                                                @change-boolean-parameters="(newFilter) => setFilter(newFilter)"
@@ -46,6 +47,9 @@ export default {
     ProductFilterSubmitComponent,
     ProductFilterTagComponent
   },
+  props: [
+    'categoryId'
+  ],
   data() {
     return {
       filterList: [],
@@ -72,14 +76,18 @@ export default {
   },
   methods: {
     getFilterList() {
-      axios.get('/api/products/filters')
-      .then( res => {
+      axios.post('/api/products/filters', {
+        'category_id': this.categoryId ?? null
+      })
+    .then( res => {
         console.log(res);
         this.filterList = res.data ?? [];
-        ProductFilterPriceComponent.methods.getFilterPrice(this.filterList.price.min, this.filterList.price.max);
       })
       .finally(v => {
         $(document).trigger('changed');
+        if (this.filterList.price) {
+          ProductFilterPriceComponent.methods.getFilterPrice(this.filterList.price.min, this.filterList.price.max);
+        }
       })
     },
     setFilter(filter) {
@@ -90,7 +98,7 @@ export default {
     },
     setFilterPrices() {
       const priceRange = $("#priceRange").val();
-      this.filter.prices = priceRange.replace(/[\s+]|[$]/g, '').split('-');
+      this.filter.prices = priceRange ? priceRange.replace(/[\s+]|[$]/g, '').split('-') : [];
     },
     applyFilter() {
       this.setFilterPrices();

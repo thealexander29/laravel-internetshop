@@ -80,9 +80,9 @@ export default {
     }
   },
   methods: {
-    getProduct(id = `${this.$route.params.id}`) {
+    getProduct(sku = `${this.$route.params.sku}`) {
       this.product = null;
-      axios.get('/api/products/' + id)
+      axios.get('/api/products/' + sku)
       .then( res => {
         console.log(res);
         this.product = res.data.data ?? [];

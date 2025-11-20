@@ -1,5 +1,5 @@
 <template>
-  <div class="single-sidebar-box mt-30 wow fadeInUp animated">
+  <div class="single-sidebar-box mt-30 wow fadeInUp animated" v-if="entityFilter && entityFilter.length > 1">
     <h4>{{ entityTitle }}</h4>
     <div class="checkbox-item">
       <form>

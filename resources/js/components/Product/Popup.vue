@@ -11,7 +11,7 @@
             <ProductPriceComponent :product="product" :type="type"></ProductPriceComponent>
             <ProductGroupIndexComponent :product="product"
                                         :type="type"
-                                        @change-product="(id) => $emit('change-popup-product', id)"
+                                        @change-product="(sku) => $emit('change-popup-product', sku)"
             ></ProductGroupIndexComponent>
             <ProductAddToCartComponent :product="product" :type="type"></ProductAddToCartComponent>
           </div>

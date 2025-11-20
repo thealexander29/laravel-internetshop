@@ -10,14 +10,27 @@ const router = createRouter({
             component: () => import('../views/main/Index.vue'),
         },
         {
-            path: '/products',
-            name: 'product.index',
-            component: () => import('../views/product/Index.vue'),
+            path: '/category/:code',
+            name: 'category.show',
+            component: () => import('../views/category/Show.vue'),
         },
         {
-            path: '/products/:id',
+            path: '/product/:sku',
             name: 'product.show',
             component: () => import('../views/product/Show.vue'),
+        },
+        {
+            path: '/catalog',
+            name: 'category.index',
+            component: () => import('../views/category/Index.vue'),
+        },
+        {
+            path: '/category',
+            redirect: '/catalog',
+        },
+        {
+            path: '/product',
+            redirect: '/catalog',
         },
         {
             path: '/cart',

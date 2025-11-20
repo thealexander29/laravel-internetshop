@@ -17,7 +17,7 @@ interface ProductServiceInterface
 
     public function getProducts(array $data): LengthAwarePaginator;
 
-    public function getFilterData(): array;
+    public function getFilterData(array $data): array;
 
     public function getSortData(): array;
 }

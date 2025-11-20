@@ -2,7 +2,7 @@
   <div>
     <h4>Заказ успешно оформлен!</h4>
     <h5>
-      Перейти в <router-link :to="{name: 'product.index'}"><span class="link">каталог</span></router-link>
+      Перейти в <router-link :to="{name: 'category.index'}"><span class="link">каталог</span></router-link>
     </h5>
   </div>
 </template>

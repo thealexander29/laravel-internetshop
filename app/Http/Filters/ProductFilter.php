@@ -2,6 +2,7 @@
 
 namespace App\Http\Filters;
 
+use App\Models\Category;
 use Illuminate\Database\Eloquent\Builder;
 
 class ProductFilter extends AbstractFilter
@@ -28,7 +29,17 @@ class ProductFilter extends AbstractFilter
 
     public function categories(Builder $builder, array $values): void
     {
-        $builder->whereIn('category_id', $values);
+        $builder->whereIn('category_id', $this->prepareCategoryValues($values));
+    }
+
+    private function prepareCategoryValues(array $values): array
+    {
+        $allValues = [];
+        foreach ($values as $value) {
+            $category = Category::query()->find($value);
+            $allValues = array_merge($allValues, $category->allIds);
+        }
+        return array_unique($allValues);
     }
 
     public function colors(Builder $builder, array $values): void
@@ -80,6 +91,6 @@ class ProductFilter extends AbstractFilter
 
     protected function before(Builder $builder): void
     {
-        $builder->where('active', 1);
+        $builder->where('active', 1)->whereNotNull('sku');
     }
 }

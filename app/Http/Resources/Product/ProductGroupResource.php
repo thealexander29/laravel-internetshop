@@ -19,6 +19,7 @@ class ProductGroupResource extends JsonResource
     {
         return [
             'id'     => $this->id,
+            'sku'    => $this->sku,
             'colors' => ColorResource::collection($this->colors),
         ];
     }

@@ -58,13 +58,13 @@
                   <tbody>
                     <tr v-for="orderProduct in order.products">
                       <td>
-                        <router-link :to="{name: 'product.show', params: {id: orderProduct.product_id}}">
+                        <router-link :to="{name: 'product.show', params: {sku: orderProduct.product_sku}}">
                           <div>{{ orderProduct.title }}</div>
                           <div class="sku">{{ orderProduct.sku }}</div>
                         </router-link>
                       </td>
                       <td>
-                        <router-link :to="{name: 'product.show', params: {id: orderProduct.product_id}}">
+                        <router-link :to="{name: 'product.show', params: {sku: orderProduct.product_sku}}">
                           <img :src="orderProduct.image_url"
                                :alt="orderProduct.title"
                                width="60px"
@@ -171,7 +171,7 @@
   </template>
   <template v-else>
     <h4><span>У Вас пока нет заказов</span></h4>
-    <h5>Перейти в <router-link :to="{name: 'product.index'}"><span>каталог</span></router-link></h5>
+    <h5>Перейти в <router-link :to="{name: 'category.index'}"><span>каталог</span></router-link></h5>
   </template>
 </template>
 

@@ -2,7 +2,7 @@
   <template v-if="type === 'index'">
     <ul>
       <li>
-        <a @click.prevent="$emit('change-product', product.id)"
+        <a @click.prevent="$emit('change-product', product.sku)"
            href="#popup"
            class="popup_link"
         >

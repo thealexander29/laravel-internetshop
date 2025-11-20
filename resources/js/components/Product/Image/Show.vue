@@ -1,6 +1,6 @@
 <template>
   <template v-if="type === 'index'">
-    <router-link :to="{name: 'product.show', params: {id: product.id}}" class="d-block">
+    <router-link :to="{name: 'product.show', params: {sku: product.sku}}" class="d-block">
       <img :src="product.image_url"
            class="first-img"
            alt=""

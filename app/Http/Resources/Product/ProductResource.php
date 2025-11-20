@@ -18,7 +18,7 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $groupProducts = Product::query()->where([
+        $groupProducts = Product::query()->whereNotNull('group_id')->where([
             ['group_id', $this->group_id],
             ['active', 1],
         ])->get();

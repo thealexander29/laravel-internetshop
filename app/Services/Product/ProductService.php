@@ -3,6 +3,9 @@
 namespace App\Services\Product;
 
 use App\Http\Filters\ProductFilter;
+use App\Http\Resources\Category\CategoryResource;
+use App\Http\Resources\Color\ColorResource;
+use App\Http\Resources\Tag\TagResource;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\ColorProduct;
@@ -12,6 +15,7 @@ use App\Models\ProductTag;
 use App\Models\Tag;
 use App\Services\SiteTrait;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -323,8 +327,12 @@ class ProductService implements ProductServiceInterface
         return explode('-', $sort);
     }
 
-    public function getFilterData(): array
+    public function getFilterData(array $data): array
     {
+        $categoryId = (int)($data['category_id'] ?? 0);
+        if ($categoryId > 0) {
+            return $this->getFilterCategoryData($categoryId);
+        }
         $maxPrice = Product::query()->orderBy('price', 'DESC')->first()->price;
         $minPrice = Product::query()->orderBy('price', 'ASC')->first()->price;
         return [
@@ -336,6 +344,42 @@ class ProductService implements ProductServiceInterface
                 'min' => $minPrice ?? $this->getDefaultMinPrice(),
             ],
         ];
+    }
+
+    private function getFilterCategoryData(int $categoryId): array
+    {
+        $category = Category::query()->find($categoryId);
+        $products = $category->allProducts;
+        $prices = $this->getProductAttributeValues($products, 'price');
+        $colors = $this->getProductEntityValues($products, 'colors');
+        $tags = $this->getProductEntityValues($products, 'tags');
+        return [
+            'categories' => CategoryResource::collection($category->children),
+            'colors'     => ColorResource::collection($colors),
+            'tags'       => TagResource::collection($tags),
+            'price'      => [
+                'max' => $prices ? max($prices) : $this->getDefaultMaxPrice(),
+                'min' => $prices ? min($prices) : $this->getDefaultMinPrice(),
+            ],
+        ];
+    }
+
+    private function getProductAttributeValues(Collection $products, string $attributeName): array
+    {
+        $values = [];
+        foreach ($products as $product) {
+            $values[$product->id] = $product->$attributeName;
+        }
+        return $values;
+    }
+
+    private function getProductEntityValues(Collection $products, string $entityName): Collection
+    {
+        $collection = Collection::empty();
+        foreach ($products as $product) {
+            $collection = $collection->merge($product->$entityName);
+        }
+        return $collection;
     }
 
     public function getSortData(): array

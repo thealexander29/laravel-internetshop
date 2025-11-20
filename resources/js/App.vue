@@ -35,7 +35,7 @@
                     <router-link :to="{name: 'main.index'}"><span>Главная</span></router-link>
                   </li>
                   <li class="dropdown-list">
-                    <router-link :to="{name: 'product.index'}"><span>Продукты</span></router-link>
+                    <router-link :to="{name: 'category.index'}"><span>Продукты</span></router-link>
                   </li>
                 </ul>
               </div>
@@ -84,7 +84,7 @@
                               <router-link :to="{name: 'main.index'}"><span>Главная</span></router-link>
                             </li>
                             <li class="dropdown-list">
-                              <router-link :to="{name: 'product.index'}"><span>Продукты</span></router-link>
+                              <router-link :to="{name: 'category.index'}"><span>Продукты</span></router-link>
                             </li>
                           </ul>
                         </nav>
@@ -134,7 +134,7 @@
                         <router-link :to="{name: 'main.index'}"><span>Главная</span></router-link>
                       </li>
                       <li class="dropdown-list">
-                        <router-link :to="{name: 'product.index'}"><span>Продукты</span></router-link>
+                        <router-link :to="{name: 'category.index'}"><span>Продукты</span></router-link>
                       </li>
                     </ul>
                   </nav>
