@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Category;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {
@@ -23,7 +24,11 @@ class UpdateRequest extends FormRequest
     {
         return [
             'title'               => 'required|string',
-            'code'                => 'nullable|string',
+            'code'                => [
+                'required',
+                'string',
+                Rule::unique('categories')->ignore($this->category_id),
+            ],
             'preview_image'       => 'nullable',
             'preview_image_clear' => 'nullable|integer',
             'active'              => 'nullable|integer',

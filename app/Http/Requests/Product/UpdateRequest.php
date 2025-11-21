@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Product;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {
@@ -25,7 +26,11 @@ class UpdateRequest extends FormRequest
             'title'                => 'required|string',
             'description'          => 'required|string',
             'content'              => 'required|string',
-            'sku'                  => 'nullable|string',
+            'sku'                  => [
+                'required',
+                'string',
+                Rule::unique('products')->ignore($this->product_id),
+            ],
             'preview_image'        => 'nullable',
             'preview_image_clear'  => 'nullable|integer',
             'price'                => 'nullable|integer',

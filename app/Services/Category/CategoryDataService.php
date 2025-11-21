@@ -7,7 +7,7 @@ use Illuminate\Http\UploadedFile;
 class CategoryDataService implements CategoryDataServiceInterface
 {
     private string $title;
-    private ?string $code;
+    private string $code;
     private ?UploadedFile $preview_image;
     private ?string $preview_image_url;
     private bool $preview_image_clear;
@@ -24,7 +24,7 @@ class CategoryDataService implements CategoryDataServiceInterface
     public function fromArray(array $data): void
     {
         $this->title = $data['title'];
-        $this->code = $data['code'] ?? null;
+        $this->code = $data['code'];
         $this->preview_image = $data['preview_image'] ?? null;
         $this->preview_image_url = $data['preview_image_url'] ?? null;
         $this->preview_image_clear = $data['preview_image_clear'] ?? false;
@@ -55,7 +55,7 @@ class CategoryDataService implements CategoryDataServiceInterface
         $this->title = $title;
     }
 
-    public function getCode(): ?string
+    public function getCode(): string
     {
         return $this->code;
     }

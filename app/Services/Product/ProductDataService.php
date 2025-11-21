@@ -9,7 +9,7 @@ class ProductDataService implements ProductDataServiceInterface
     private string $title;
     private string $description;
     private string $content;
-    private ?string $sku;
+    private string $sku;
     private ?UploadedFile $preview_image;
     private ?string $preview_image_url;
     private bool $preview_image_clear;
@@ -38,7 +38,7 @@ class ProductDataService implements ProductDataServiceInterface
         $this->title = $data['title'];
         $this->description = $data['description'];
         $this->content = $data['content'];
-        $this->sku = $data['sku'] ?? null;
+        $this->sku = $data['sku'];
         $this->preview_image = $data['preview_image'] ?? null;
         $this->preview_image_url = $data['preview_image_url'] ?? null;
         $this->preview_image_clear = $data['preview_image_clear'] ?? false;
@@ -111,7 +111,7 @@ class ProductDataService implements ProductDataServiceInterface
         $this->content = $content;
     }
 
-    public function getSku(): ?string
+    public function getSku(): string
     {
         return $this->sku;
     }

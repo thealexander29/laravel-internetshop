@@ -9,6 +9,7 @@
 @endsection
 
 @section('form_data')
+    @include('input.hidden', ['name' => 'product_id', 'value' => $product->id])
     @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование', 'entity' => $product])
     @include('input.text', ['name' => 'description', 'placeholder' => 'Описание', 'entity' => $product])
     @include('input.textarea', ['name' => 'content', 'placeholder' => 'Контент', 'entity' => $product])

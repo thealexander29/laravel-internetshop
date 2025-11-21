@@ -14,7 +14,7 @@ interface CategoryDataServiceInterface
 
     public function setTitle(string $title): void;
 
-    public function getCode(): ?string;
+    public function getCode(): string;
 
     public function setCode(string $code): void;
 

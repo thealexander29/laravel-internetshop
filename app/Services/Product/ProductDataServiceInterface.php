@@ -22,7 +22,7 @@ interface ProductDataServiceInterface
 
     public function setContent(string $content): void;
 
-    public function getSku(): ?string;
+    public function getSku(): string;
 
     public function setSku(string $sku): void;
 
