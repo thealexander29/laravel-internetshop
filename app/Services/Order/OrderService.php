@@ -19,7 +19,6 @@ use Illuminate\Support\Facades\DB;
 class OrderService implements OrderServiceInterface
 {
     use SiteTrait;
-
     private ?Order $order = null;
     private OrderDataService $orderDataService;
     private CartService $cartService;
@@ -44,17 +43,49 @@ class OrderService implements OrderServiceInterface
     private function initFromOrder(Order $order, ?OrderDataService $orderDataService = null): void
     {
         $this->setOrder($order);
-        $this->initFromOrderDataService(new OrderDataService([
-            'cart'               => $orderDataService?->getCart() ?: $order->cart,
-            'shipping_id'        => $orderDataService?->getShippingId() ?? $order->shipping_id,
-            'payment_id'         => $orderDataService?->getPaymentId() ?? $order->payment_id,
-            'user_id'            => $orderDataService?->getUserId() ?? $order->user_id,
-            'contact_name'       => $orderDataService?->getContactName() ?? $order->contact?->name,
-            'contact_surname'    => $orderDataService?->getContactSurname() ?? $order->contact?->surname,
-            'contact_patronymic' => $orderDataService?->getContactPatronymic() ?? $order->contact?->patronymic,
-            'contact_email'      => $orderDataService?->getContactEmail() ?? $order->contact?->email,
-            'contact_address'    => $orderDataService?->getContactAddress() ?? $order->contact?->address,
-        ]));
+        if ($orderDataService) {
+            $this->setDefaultData($order, $orderDataService);
+        } else {
+            $orderDataService = new OrderDataService($this->getDataFromOrder($order));
+        }
+        $this->initFromOrderDataService($orderDataService);
+    }
+
+    private function setDefaultData(Order $order, OrderDataService $orderDataService): void
+    {
+        if (empty($orderDataService->getCart()) && empty($order->cart) === false) {
+            $orderDataService->setCart($order->cart);
+        }
+        if ($orderDataService->getUserId() === null && $order->user_id !== null) {
+            $orderDataService->setUserId($order->user_id);
+        }
+        if ($orderDataService->getContactName() === null && $order->contact?->name !== null) {
+            $orderDataService->setContactName($order->contact->name);
+        }
+        if ($orderDataService->getContactSurname() === null && $order->contact?->surname !== null) {
+            $orderDataService->setContactSurname($order->contact->surname);
+        }
+        if ($orderDataService->getContactPatronymic() === null && $order->contact?->patronymic !== null) {
+            $orderDataService->setContactPatronymic($order->contact->patronymic);
+        }
+        if ($orderDataService->getContactEmail() === null && $order->contact?->email !== null) {
+            $orderDataService->setContactEmail($order->contact->email);
+        }
+    }
+
+    private function getDataFromOrder(Order $order): array
+    {
+        return [
+            'cart'               => $order->cart,
+            'shipping_id'        => $order->shipping_id,
+            'payment_id'         => $order->payment_id,
+            'user_id'            => $order->user_id,
+            'contact_name'       => $order->contact?->name,
+            'contact_surname'    => $order->contact?->surname,
+            'contact_patronymic' => $order->contact?->patronymic,
+            'contact_email'      => $order->contact?->email,
+            'contact_address'    => $order->contact?->address,
+        ];
     }
 
     private function initFromOrderDataService(OrderDataService $orderDataService): void

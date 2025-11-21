@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\DB;
 class CategoryService implements CategoryServiceInterface
 {
     use SiteTrait;
-
     private ?Category $category = null;
     private CategoryDataService $categoryDataService;
 
@@ -28,16 +27,31 @@ class CategoryService implements CategoryServiceInterface
 
     private function initFromCategory(Category $category, ?CategoryDataService $categoryDataService = null): void
     {
-        $this->initFromCategoryDataService(new CategoryDataService([
-            'title'               => $categoryDataService?->getTitle() ?: $category->title,
-            'code'                => $categoryDataService?->getCode() ?? $category->code,
-            'preview_image'       => $categoryDataService?->getPreviewImage() ?? null,
-            'preview_image_url'   => $categoryDataService?->getPreviewImageUrl() ?? $category->preview_image,
-            'preview_image_clear' => $categoryDataService && $categoryDataService->getPreviewImageClear(),
-            'active'              => $categoryDataService ? $categoryDataService->getActive() : $category->active,
-            'parent_id'           => $categoryDataService?->getParentId() ?? $category->parent_id,
-        ]));
+        if ($categoryDataService) {
+            $this->setDefaultData($category, $categoryDataService);
+        } else {
+            $categoryDataService = new CategoryDataService($this->getDataFromCategory($category));
+        }
+        $this->initFromCategoryDataService($categoryDataService);
         $this->setCategory($category);
+    }
+
+    private function setDefaultData(Category $category, CategoryDataService $categoryDataService): void
+    {
+        if ($categoryDataService->getPreviewImageUrl() === null && $category->preview_image) {
+            $categoryDataService->setPreviewImageUrl($category->preview_image);
+        }
+    }
+
+    private function getDataFromCategory(Category $category): array
+    {
+        return [
+            'title'             => $category->title,
+            'code'              => $category->code,
+            'preview_image_url' => $category->preview_image,
+            'active'            => $category->active,
+            'parent_id'         => $category->parent_id,
+        ];
     }
 
     private function initFromCategoryDataService(CategoryDataService $categoryDataService): void

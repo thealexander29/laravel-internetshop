@@ -23,7 +23,6 @@ use Illuminate\Support\Facades\DB;
 class ProductService implements ProductServiceInterface
 {
     use SiteTrait;
-
     const CONFIG_NAME = 'product';
     const DEFAULT_PAGE_SIZE = 10;
     const DEFAULT_SORT = 'id-asc';
@@ -60,28 +59,42 @@ class ProductService implements ProductServiceInterface
 
     private function initFromProduct(Product $product, ?ProductDataService $productDataService = null): void
     {
-        $this->initFromProductDataService(new ProductDataService([
-            'title'                => $productDataService?->getTitle() ?: $product->title,
-            'description'          => $productDataService?->getDescription() ?: $product->description,
-            'content'              => $productDataService?->getContent() ?: $product->content,
-            'sku'                  => $productDataService?->getSku() ?? $product->sku,
-            'preview_image'        => $productDataService?->getPreviewImage() ?? null,
-            'preview_image_url'    => $productDataService?->getPreviewImageUrl() ?? $product->preview_image,
-            'preview_image_clear'  => $productDataService && $productDataService->getPreviewImageClear(),
-            'price'                => $productDataService?->getPrice() ?? $product->price,
-            'old_price'            => $productDataService?->getOldPrice() ?? $product->old_price,
-            'count'                => $productDataService?->getCount() ?? $product->count,
-            'new'                  => $productDataService ? $productDataService->getNew() : $product->new,
-            'hit'                  => $productDataService ? $productDataService->getHit() : $product->hit,
-            'active'               => $productDataService ? $productDataService->getActive() : $product->active,
-            'category_id'          => $productDataService?->getCategoryId() ?? $product->category_id,
-            'tag_ids'              => $productDataService?->getTagIds() ?? $product->tagIds,
-            'color_ids'            => $productDataService?->getColorIds() ?? $product->colorIds,
-            'group_id'             => $productDataService?->getGroupId() ?? $product->group_id,
-            'product_images'       => $productDataService?->getProductImages() ?? (array)$product->productImages,
-            'product_images_clear' => $productDataService?->getProductImagesClear() ?? [],
-        ]));
+        if ($productDataService) {
+            $this->setDefaultData($product, $productDataService);
+        } else {
+            $productDataService = new ProductDataService($this->getDataFromProduct($product));
+        }
+        $this->initFromProductDataService($productDataService);
         $this->setProduct($product);
+    }
+
+    private function setDefaultData(Product $product, ProductDataService $productDataService): void
+    {
+        if ($productDataService->getPreviewImageUrl() === null && $product->preview_image !== null) {
+            $productDataService->setPreviewImageUrl($product->preview_image);
+        }
+    }
+
+    private function getDataFromProduct(Product $product): array
+    {
+        return [
+            'title'                => $product->title,
+            'description'          => $product->description,
+            'content'              => $product->content,
+            'sku'                  => $product->sku,
+            'preview_image_url'    => $product->preview_image,
+            'price'                => $product->price,
+            'old_price'            => $product->old_price,
+            'count'                => $product->count,
+            'new'                  => $product->new,
+            'hit'                  => $product->hit,
+            'active'               => $product->active,
+            'category_id'          => $product->category_id,
+            'tag_ids'              => $product->tagIds,
+            'color_ids'            => $product->colorIds,
+            'group_id'             => $product->group_id,
+            'product_images'       => (array)$product->productImages,
+        ];
     }
 
     private function initFromProductDataService(ProductDataService $productDataService): void
