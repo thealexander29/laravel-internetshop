@@ -15,8 +15,9 @@ class ColorResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'    => $this->id,
-            'title' => $this->title,
+            'id'        => $this->id,
+            'title'     => $this->title,
+            'rgb_value' => $this->rgb_value,
         ];
     }
 }

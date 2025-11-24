@@ -11,6 +11,7 @@
 @section('form_data')
     @include('input.hidden', ['name' => 'color_id', 'value' => $color->id])
     @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование', 'entity' => $color])
+    @include('input.text', ['name' => 'rgb_value', 'placeholder' => 'Значение RGB', 'entity' => $color])
 @endsection
 
 @section('content')

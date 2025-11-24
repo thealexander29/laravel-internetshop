@@ -5,7 +5,7 @@
       <li v-for="color in filterList.colors">
         <a href="#0"
            class="color-option-single"
-           :style="`background: #${color.title};`"
+           :style="`background: #${color.rgb_value};`"
            @click.prevent="toggleColor(color.id)"
         >
           <span>{{ color.title }}</span>

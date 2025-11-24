@@ -11,6 +11,7 @@
 @section('show_table_body')
     @include('show.text', ['title' => 'ID', 'value' => $color->id])
     @include('show.text', ['title' => 'Наименование', 'value' => $color->title])
+    @include('show.text', ['title' => 'Значение RGB', 'value' => $color->rgb_value])
 @endsection
 
 @section('content')

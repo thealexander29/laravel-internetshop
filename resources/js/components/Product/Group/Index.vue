@@ -5,11 +5,11 @@
         <template v-for="groupProduct in product.group_products">
           <a v-for="color in groupProduct.colors"
              @click.prevent="$emit('change-product', groupProduct.sku)"
-             :style="`background: #${color.title};`"
+             :style="`background: #${color.rgb_value};`"
              href="#0"
              class="color-name"
           >
-            <span>#{{ color.title }}</span>
+            <span>{{ color.title }}</span>
           </a>
         </template>
       </div>
@@ -24,7 +24,7 @@
                 <router-link :to="{name: 'product.show', params: {sku: groupProduct.sku}}"
                              class="shop-details-top-color-sky-img"
                 >
-                  <div :style="`width: 70px; height: 70px; background: #${color.title}`"></div>
+                  <div :style="`width: 70px; height: 70px; background: #${color.rgb_value}`"></div>
                 </router-link>
               </template>
             </li>

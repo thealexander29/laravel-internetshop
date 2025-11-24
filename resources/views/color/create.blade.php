@@ -10,6 +10,7 @@
 
 @section('form_data')
     @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование'])
+    @include('input.text', ['name' => 'rgb_value', 'placeholder' => 'Значение RGB'])
 @endsection
 
 @section('content')
