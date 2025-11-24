@@ -41,7 +41,7 @@
       </div>
     </section>
     <!--End Shop Details Top-->
-    <ProductTabIndexComponent :product="product"></ProductTabIndexComponent>
+    <ProductTabShowComponent :product="product"></ProductTabShowComponent>
   </main>
 </template>
 
@@ -53,7 +53,7 @@ import ProductGroupIndexComponent from "@/components/Product/Group/Index.vue";
 import ProductImageIndexComponent from "@/components/Product/Image/Index.vue";
 import ProductPriceComponent from "@/components/Product/Price.vue";
 import ProductReviewCountComponent from "@/components/ProductReview/Count.vue";
-import ProductTabIndexComponent from "@/components/Product/Tab/Index.vue";
+import ProductTabShowComponent from "@/components/Product/Tab/Show.vue";
 import ProductTitleComponent from "@/components/Product/Title.vue";
 
 export default {
@@ -66,7 +66,7 @@ export default {
     ProductImageIndexComponent,
     ProductPriceComponent,
     ProductReviewCountComponent,
-    ProductTabIndexComponent,
+    ProductTabShowComponent,
     ProductTitleComponent
   },
   mounted() {

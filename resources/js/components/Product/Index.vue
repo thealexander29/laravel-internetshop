@@ -15,119 +15,21 @@
                 <div class="right-box justify-content-md-between justify-content-center wow fadeInUp animated">
                   <ProductSortIndexComponent @apply-sort="(newSort) => applySort(newSort)"
                   ></ProductSortIndexComponent>
-                  <div class="product-view-style d-flex justify-content-md-between justify-content-center">
-                    <ul class="nav nav-pills" id="pills-tab" role="tablist">
-                      <li class="nav-item" role="presentation">
-                        <button class="nav-link active"
-                                id="pills-grid-tab"
-                                data-bs-toggle="pill"
-                                data-bs-target="#pills-grid"
-                                type="button"
-                                role="tab"
-                                aria-selected="true"
-                        >
-                          <i class="flaticon-grid"></i>
-                        </button>
-                      </li>
-                      <li class="nav-item" role="presentation">
-                        <button class="nav-link"
-                                id="pills-list-tab"
-                                data-bs-toggle="pill"
-                                data-bs-target="#pills-list"
-                                type="button"
-                                role="tab"
-                                aria-selected="false"
-                        >
-                          <i class="flaticon-list"></i>
-                        </button>
-                      </li>
-                    </ul>
-                    <button class="slidebarfilter d-lg-none d-flex"><i class="flaticon-edit"></i></button>
-                  </div>
+                  <ProductTabPillsComponent :tabs="tabs"></ProductTabPillsComponent>
                 </div>
               </div>
             </div>
           </div>
-          <div class="row" v-if="products.length > 0">
-            <div class="col-12">
-              <div class="tab-content" id="pills-tabContent">
-                <div class="tab-pane fade show active"
-                     id="pills-grid"
-                     role="tabpanel"
-                     aria-labelledby="pills-grid-tab"
-                >
-                  <div class="row">
-                    <div v-for="product in products" class="col-xl-4 col-lg-6 col-6 ">
-                      <div class="products-three-single w-100  mt-30">
-                        <div class="products-three-single-img">
-                          <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
-                          <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
-                          <CartButtonAddProductComponent :product="product"
-                                                         :type="type"
-                          ></CartButtonAddProductComponent>
-                          <div class="products-grid__usefull-links">
-                            <ProductLinksComponent :product="product"
-                                                   :type="type"
-                                                   @change-product="(sku) => getProduct(sku)"
-                            ></ProductLinksComponent>
-                          </div>
-                        </div>
-                        <div class="products-three-single-content text-center">
-                          <ProductCategoryTitleComponent :product="product"
-                                                         :type="type"
-                          ></ProductCategoryTitleComponent>
-                          <ProductTitleComponent :product="product" :type="type"></ProductTitleComponent>
-                          <ProductPriceComponent :product="product" :type="type"></ProductPriceComponent>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="tab-pane fade"
-                     id="pills-list"
-                     role="tabpanel"
-                     aria-labelledby="pills-list-tab"
-                >
-                  <div class="row ">
-                    <div class="col-12" v-for="product in products">
-                      <div class="product-grid-two list mt-30 ">
-                        <div class="product-grid-two__img">
-                          <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
-                          <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
-                        </div>
-                        <div class="product-grid-two-content text-center">
-                          <ProductCategoryTitleComponent :product="product"
-                                                         :type="type"
-                          ></ProductCategoryTitleComponent>
-                          <ProductTitleComponent :product="product" :type="type"></ProductTitleComponent>
-                          <ProductPriceComponent :product="product" :type="type"></ProductPriceComponent>
-                          <ProductDescriptionComponent :product="product" :type="type"></ProductDescriptionComponent>
-                          <div class="product-grid-two__overlay-box">
-                            <div class="title">
-                              <h6>
-                                <CartButtonAddProductComponent :product="product"
-                                                               :type="type"
-                                ></CartButtonAddProductComponent>
-                              </h6>
-                            </div>
-                            <div class="icon">
-                              <ProductLinksComponent :product="product"
-                                                     :type="type"
-                                                     @change-product="(sku) => getProduct(sku)"
-                              ></ProductLinksComponent>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="row" v-else>
-            <h5>Результаты не найдены</h5>
-          </div>
+          <template v-if="products.length > 0">
+            <ProductTabIndexComponent :products="products"
+                                      :tabs="tabs"
+                                      :type="type"
+                                      @change-product="(sku) => getProduct(sku)"
+            ></ProductTabIndexComponent>
+          </template>
+          <template v-else>
+            <ErrorNotFoundComponent></ErrorNotFoundComponent>
+          </template>
           <PaginationIndexComponent :pagination="pagination"
                                     @apply-pagination="(page) => getProducts(page)"
           ></PaginationIndexComponent>
@@ -141,44 +43,33 @@
 </template>
 
 <script>
-import CartButtonAddProductComponent from "@/components/Cart/Button/AddProduct.vue";
-import CategoryIndexComponent from "@/components/Category/Index.vue";
+import ErrorNotFoundComponent from "@/components/Error/NotFound.vue";
 import PaginationCounterComponent from "@/components/Pagination/Counter.vue";
 import PaginationIndexComponent from "@/components/Pagination/Index.vue";
-import ProductBadgesComponent from "@/components/Product/Badges.vue";
-import ProductCategoryTitleComponent from "@/components/Product/CategoryTitle.vue";
-import ProductDescriptionComponent from "@/components/Product/Description.vue";
 import ProductFilterIndexComponent from "@/components/Product/Filter/Index.vue";
-import ProductImageShowComponent from "@/components/Product/Image/Show.vue";
-import ProductLinksComponent from "@/components/Product/Links.vue";
 import ProductPopupComponent from "@/components/Product/Popup.vue";
-import ProductPriceComponent from "@/components/Product/Price.vue";
 import ProductSortIndexComponent from "@/components/Product/Sort/Index.vue";
-import ProductTitleComponent from "@/components/Product/Title.vue";
+import ProductTabIndexComponent from "@/components/Product/Tab/Index.vue";
+import ProductTabPillsComponent from "@/components/Product/Tab/Pills.vue";
 
 export default {
   name: 'ProductIndexComponent',
   components: {
-    CartButtonAddProductComponent,
-    CategoryIndexComponent,
+    ErrorNotFoundComponent,
     PaginationCounterComponent,
     PaginationIndexComponent,
-    ProductBadgesComponent,
-    ProductCategoryTitleComponent,
-    ProductDescriptionComponent,
     ProductFilterIndexComponent,
-    ProductImageShowComponent,
-    ProductLinksComponent,
     ProductPopupComponent,
-    ProductPriceComponent,
     ProductSortIndexComponent,
-    ProductTitleComponent
+    ProductTabIndexComponent,
+    ProductTabPillsComponent
   },
   props: [
     'categoryId'
   ],
   mounted() {
     this.getProducts();
+    this.fillTabs();
   },
   data() {
     return {
@@ -198,6 +89,7 @@ export default {
       },
       pagination: null,
       popupProduct: null,
+      tabs: null,
       type: 'index',
     }
   },
@@ -254,6 +146,20 @@ export default {
       .finally(v => {
         $(document).trigger('changed');
       })
+    },
+    fillTabs() {
+      this.tabs = [
+        {
+          'key': 'grid',
+          'is_active': true,
+          'component': 'ProductTabIndexGridComponent'
+        },
+        {
+          'key': 'list',
+          'is_active': false,
+          'component': 'ProductTabIndexListComponent'
+        },
+      ];
     }
   }
 }
