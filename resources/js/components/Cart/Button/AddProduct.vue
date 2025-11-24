@@ -1,15 +1,15 @@
 <template>
   <template v-if="product.count > 0">
     <button v-if="type === 'show' || type === 'popup'"
-            @click.prevent="addToCart(product, false)"
+            @click.prevent="addToCart(false)"
             :class="`btn--primary ${type === 'show' ? 'style2' : ''}`"
             type="submit"
-    >В корзину</button>
+    >{{ this.buttonText }}</button>
     <a v-if="type === 'index'"
-       @click.prevent="addToCart(product)"
+       @click.prevent="addToCart()"
        href="#"
        class="addcart btn--primary style2"
-    >В корзину</a>
+    >{{ this.buttonText }}</a>
   </template>
 </template>
 
@@ -21,20 +21,37 @@ export default {
     'product',
     'type'
   ],
+  data() {
+    return {
+      buttonText: 'В корзину',
+    }
+  },
+  mounted() {
+    this.updateButtonText();
+  },
   methods: {
-    addToCart(product, isSingle = true) {
+    addToCart(isSingle = true) {
+      this.setLoadButtonText();
       let quantity = isSingle ? 1 : this.getQuantity();
-      if (Cart.hasInCart(product)) {
-        Cart.plusProduct(product, quantity);
-        return;
+      if (Cart.hasInCart(this.product)) {
+        Cart.plusProduct(this.product, quantity);
+      } else {
+        Cart.addProduct(this.product, quantity);
       }
-      Cart.addProduct(product, quantity);
+      this.updateButtonText();
     },
     getQuantity() {
       let quantityElement = $('.qtyValue');
       const quantity = Number(quantityElement.val() ?? 1);
       quantityElement.val(1);
       return quantity;
+    },
+    setLoadButtonText() {
+      this.buttonText = 'Загрузка...';
+    },
+    updateButtonText() {
+      const productQuantity = Cart.getProductQuantity(this.product);
+      this.buttonText = productQuantity > 0 ? 'В корзине: ' + productQuantity : 'В корзину';
     }
   }
 }

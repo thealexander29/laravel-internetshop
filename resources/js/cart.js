@@ -26,7 +26,7 @@ export default {
         return this.getCart().length;
     },
     hasInCart(product) {
-        let cart = this.getCart();
+        const cart = this.getCart();
         let hasInCart = false;
         cart.forEach(productInCart => {
             if (productInCart.id === product.id) {
@@ -85,6 +85,16 @@ export default {
             return cartProduct.id !== product.id;
         });
         this.setCart(cart);
+    },
+    getProductQuantity(product) {
+        const cart = this.getCart();
+        let quantity = 0;
+        cart.forEach(cartProduct => {
+            if (cartProduct.id === product.id) {
+                quantity = cartProduct.qty;
+            }
+        });
+        return quantity;
     },
     clearCart() {
         this.setCart([]);
