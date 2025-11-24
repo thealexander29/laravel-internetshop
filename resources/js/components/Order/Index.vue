@@ -58,19 +58,34 @@
                   <tbody>
                     <tr v-for="orderProduct in order.products">
                       <td>
-                        <router-link :to="{name: 'product.show', params: {sku: orderProduct.product_sku}}">
+                        <template v-if="orderProduct.product_active">
+                          <router-link :to="{name: 'product.show', params: {sku: orderProduct.product_sku}}">
+                            <div>{{ orderProduct.title }}</div>
+                            <div class="sku">{{ orderProduct.sku }}</div>
+                          </router-link>
+                        </template>
+                        <template v-else>
                           <div>{{ orderProduct.title }}</div>
                           <div class="sku">{{ orderProduct.sku }}</div>
-                        </router-link>
+                        </template>
                       </td>
                       <td>
-                        <router-link :to="{name: 'product.show', params: {sku: orderProduct.product_sku}}">
+                        <template v-if="orderProduct.product_active">
+                          <router-link :to="{name: 'product.show', params: {sku: orderProduct.product_sku}}">
+                            <img :src="orderProduct.image_url"
+                                 :alt="orderProduct.title"
+                                 width="60px"
+                                 height="60px"
+                            >
+                          </router-link>
+                        </template>
+                        <template v-else>
                           <img :src="orderProduct.image_url"
                                :alt="orderProduct.title"
                                width="60px"
                                height="60px"
                           >
-                        </router-link>
+                        </template>
                       </td>
                       <td>
                         <template v-if="orderProduct.old_price">

@@ -13,16 +13,15 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductTag;
 use App\Models\Tag;
-use App\Services\SiteTrait;
+use App\Services\BaseService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 
-class ProductService implements ProductServiceInterface
+class ProductService extends BaseService implements ProductServiceInterface
 {
-    use SiteTrait;
     const CONFIG_NAME = 'product';
     const DEFAULT_PAGE_SIZE = 10;
     const DEFAULT_SORT = 'id-asc';

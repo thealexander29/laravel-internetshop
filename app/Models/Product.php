@@ -90,7 +90,13 @@ class Product extends Model
 
     public function productActiveReviews(): HasMany
     {
-        return $this->hasMany(ProductReview::class, 'product_id', 'id')->where('active', 1);
+        return $this->hasMany(
+            ProductReview::class,
+            'product_id',
+            'id'
+        )->where([
+            ProductService::getIsActiveCondition(),
+        ]);
     }
 
     public function getAverageRatingAttribute(): float

@@ -48,6 +48,9 @@ class CartService implements CartServiceInterface
         $cart = [];
         foreach ($this->prepareCart($data) as $productId => $quantity) {
             $product = $this->getProduct($productId);
+            if (empty($product)) {
+                continue;
+            }
             $quantity = min($quantity, $product->count);
             $cart[] = $this->prepareCartItem($product, $quantity);
         }
@@ -70,7 +73,9 @@ class CartService implements CartServiceInterface
 
     private function getProduct(int $productId): ?Product
     {
-        return Product::query()->find($productId);
+        return Product::query()->where([
+            ProductService::getIsActiveCondition(),
+        ])->find($productId);
     }
 
     private function getOrderProduct(int $productId): ?OrderProduct
@@ -94,8 +99,6 @@ class CartService implements CartServiceInterface
             ? ['order_product' => new OrderProductResource($model)]
             : ['product' => new ProductResource($model)];
         return array_merge($cartItem, [
-            'order_product'   => new OrderProductResource($model),
-            'product'         => new ProductResource($model),
             'quantity'        => $quantity,
             'sub_total'       => $subTotal,
             'discount'        => $discount,

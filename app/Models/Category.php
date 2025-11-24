@@ -42,7 +42,9 @@ class Category extends Model
 
     public function children(): HasMany
     {
-        return $this->hasMany(Category::class, 'parent_id');
+        return $this->hasMany(Category::class, 'parent_id')->where([
+            CategoryService::getIsActiveCondition(),
+        ]);
     }
 
     public function getAllIdsAttribute(): array

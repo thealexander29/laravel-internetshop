@@ -3,13 +3,12 @@
 namespace App\Services\Category;
 
 use App\Models\Category;
-use App\Services\SiteTrait;
+use App\Services\BaseService;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
-class CategoryService implements CategoryServiceInterface
+class CategoryService extends BaseService implements CategoryServiceInterface
 {
-    use SiteTrait;
     private ?Category $category = null;
     private CategoryDataService $categoryDataService;
 

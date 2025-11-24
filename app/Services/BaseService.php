@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Storage;
+
+class BaseService
+{
+    const BASE_CONFIG_NAME = 'base';
+
+    protected array $baseConfig = [];
+
+    protected function initBaseConfig(): void
+    {
+        $this->baseConfig = Config::get(self::BASE_CONFIG_NAME) ?? [];
+    }
+
+    protected function getBaseConfig(): array
+    {
+        if (empty($this->baseConfig)) {
+            $this->initBaseConfig();
+        }
+        return $this->baseConfig;
+    }
+
+    public function getImagePath(): string
+    {
+        return $this->getBaseConfig()['image_path'] ?? '';
+    }
+
+    public function getDefaultImage(): string
+    {
+        return $this->getBaseConfig()['default_image'] ?? '';
+    }
+
+    protected function putImageToStorage(UploadedFile $image): string
+    {
+        return Storage::disk('public')->put($this->getImagePath(), $image);
+    }
+
+    protected function deleteImageFromStorage(string $imagePath): void
+    {
+        Storage::disk('public')->delete($imagePath);
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->getBaseConfig()['currency'] ?? '';
+    }
+
+    public function getPrintPriceTemplate(): string
+    {
+        return $this->getBaseConfig()['print_price_template'] ?? '';
+    }
+
+    public function getPrintPrice(float $price): string
+    {
+        return str_replace(['{price}', '{currency}'], [
+            $price,
+            $this->getCurrency(),
+        ], $this->getPrintPriceTemplate());
+    }
+
+    public static function getIsActiveCondition(): array
+    {
+        return ['active', 1];
+    }
+}

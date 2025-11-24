@@ -7,18 +7,17 @@ use App\Models\OrderContact;
 use App\Models\OrderProduct;
 use App\Models\Payment;
 use App\Models\Shipping;
+use App\Services\BaseService;
 use App\Services\Cart\CartService;
 use App\Services\Payment\AbstractPaymentService;
 use App\Services\Payment\AllPaymentsService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
-use App\Services\SiteTrait;
 use Exception;
 use Illuminate\Support\Facades\DB;
 
-class OrderService implements OrderServiceInterface
+class OrderService extends BaseService implements OrderServiceInterface
 {
-    use SiteTrait;
     private ?Order $order = null;
     private OrderDataService $orderDataService;
     private CartService $cartService;

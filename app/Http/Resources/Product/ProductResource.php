@@ -6,6 +6,7 @@ use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\ProductReview\ProductReviewResource;
 use App\Http\Resources\Tag\TagResource;
 use App\Models\Product;
+use App\Services\Product\ProductService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,7 +21,7 @@ class ProductResource extends JsonResource
     {
         $groupProducts = Product::query()->whereNotNull('group_id')->where([
             ['group_id', $this->group_id],
-            ['active', 1],
+            ProductService::getIsActiveCondition(),
         ])->get();
         return [
             'id'              => $this->id,

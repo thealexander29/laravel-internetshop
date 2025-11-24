@@ -48,7 +48,7 @@
               </div>
             </div>
           </div>
-          <div class="row">
+          <div class="row" v-if="products.length > 0">
             <div class="col-12">
               <div class="tab-content" id="pills-tabContent">
                 <div class="tab-pane fade show active"
@@ -56,7 +56,7 @@
                      role="tabpanel"
                      aria-labelledby="pills-grid-tab"
                 >
-                  <div class="row" v-if="products.length > 0">
+                  <div class="row">
                     <div v-for="product in products" class="col-xl-4 col-lg-6 col-6 ">
                       <div class="products-three-single w-100  mt-30">
                         <div class="products-three-single-img">
@@ -82,9 +82,6 @@
                       </div>
                     </div>
                   </div>
-                  <div class="row" v-else>
-                    Результаты не найдены
-                  </div>
                 </div>
                 <div class="tab-pane fade"
                      id="pills-list"
@@ -99,7 +96,9 @@
                           <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
                         </div>
                         <div class="product-grid-two-content text-center">
-                          <ProductCategoryTitleComponent :product="product" :type="type"></ProductCategoryTitleComponent>
+                          <ProductCategoryTitleComponent :product="product"
+                                                         :type="type"
+                          ></ProductCategoryTitleComponent>
                           <ProductTitleComponent :product="product" :type="type"></ProductTitleComponent>
                           <ProductPriceComponent :product="product" :type="type"></ProductPriceComponent>
                           <ProductDescriptionComponent :product="product" :type="type"></ProductDescriptionComponent>
@@ -124,10 +123,10 @@
                   </div>
                 </div>
               </div>
-              <ProductPopupComponent :product="popupProduct"
-                                     @change-popup-product="(sku) => getProduct(sku)"
-              ></ProductPopupComponent>
             </div>
+          </div>
+          <div class="row" v-else>
+            <h5>Результаты не найдены</h5>
           </div>
           <PaginationIndexComponent :pagination="pagination"
                                     @apply-pagination="(page) => getProducts(page)"
@@ -136,6 +135,9 @@
       </div>
     </div>
   </div>
+  <ProductPopupComponent :product="popupProduct"
+                         @change-popup-product="(sku) => getProduct(sku)"
+  ></ProductPopupComponent>
 </template>
 
 <script>

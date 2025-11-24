@@ -3,6 +3,7 @@
 namespace App\Http\Filters;
 
 use App\Models\Category;
+use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Builder;
 
 class ProductFilter extends AbstractFilter
@@ -91,6 +92,8 @@ class ProductFilter extends AbstractFilter
 
     protected function before(Builder $builder): void
     {
-        $builder->where('active', 1)->whereNotNull('sku');
+        $builder->where([
+            ProductService::getIsActiveCondition(),
+        ]);
     }
 }
