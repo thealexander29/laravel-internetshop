@@ -19,6 +19,7 @@ class CategoryResource extends JsonResource
             'title'     => $this->title,
             'code'      => $this->code,
             'image_url' => $this->imageUrl,
+            'active'    => $this->active,
         ];
     }
 }
