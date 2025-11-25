@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Traits\WithActive;
 use App\Services\Category\CategoryService;
+use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,7 +33,9 @@ class Category extends Model
 
     public function products(): HasMany
     {
-        return $this->hasMany(Product::class);
+        return $this->hasMany(Product::class)->where([
+            ProductService::getIsActiveCondition(),
+        ]);
     }
 
     public function parent(): BelongsTo

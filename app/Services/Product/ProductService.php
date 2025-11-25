@@ -320,6 +320,33 @@ class ProductService extends BaseService implements ProductServiceInterface
         }
     }
 
+    public function deleteProduct(): bool
+    {
+        $product = $this->getProduct();
+        try {
+            DB::beginTransaction();
+            $product->delete();
+            $this->deleteProductImages();
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return true;
+    }
+
+    private function deleteProductImages(): void
+    {
+        $product = $this->getProduct();
+        if ($product->preview_image) {
+            $this->deleteImageFromStorage($product->preview_image);
+        }
+        foreach ($product->productImages as $productImage) {
+            $this->deleteImageFromStorage($productImage->file_path);
+            $productImage->delete();
+        }
+    }
+
     public function getProducts(array $data): LengthAwarePaginator
     {
         $filter = app()->make(ProductFilter::class, ['queryParams' => array_filter($data)]);

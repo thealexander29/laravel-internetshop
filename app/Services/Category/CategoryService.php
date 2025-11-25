@@ -150,4 +150,27 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             $this->deleteImageFromStorage($category->preview_image);
         }
     }
+
+    public function deleteCategory(): bool
+    {
+        $category = $this->getCategory();
+        try {
+            DB::beginTransaction();
+            $category->delete();
+            $this->deleteCategoryImage();
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return true;
+    }
+
+    private function deleteCategoryImage(): void
+    {
+        $category = $this->getCategory();
+        if ($category->preview_image) {
+            $this->deleteImageFromStorage($category->preview_image);
+        }
+    }
 }

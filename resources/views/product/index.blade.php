@@ -17,6 +17,7 @@
         ['title' => 'Цена', 'field' => 'price', 'type' => 'text'],
         ['title' => 'Цена без скидки', 'field' => 'old_price', 'type' => 'text'],
         ['title' => 'Количество на складе', 'field' => 'count', 'type' => 'text'],
+        ['title' => 'Категория', 'field' => 'category', 'type' => 'entity', 'route' => 'category.show'],
         ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
     ]])
 @endsection
