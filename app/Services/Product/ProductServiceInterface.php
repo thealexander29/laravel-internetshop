@@ -15,6 +15,8 @@ interface ProductServiceInterface
 
     public function updateProduct(): Product;
 
+    public function deleteProduct(): bool;
+
     public function getProducts(array $data): LengthAwarePaginator;
 
     public function getFilterData(array $data): array;

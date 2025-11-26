@@ -196,6 +196,12 @@
                             <p>Цвета</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('banner.index') }}" class="nav-link">
+                            <i class="nav-icon bi bi-table"></i>
+                            <p>Баннеры</p>
+                        </a>
+                    </li>
                     @can('viewAny', \App\Models\User::class)
                         <li class="nav-item">
                             <a href="{{ route('user.index') }}" class="nav-link">

@@ -3,7 +3,7 @@
             class="custom-select form-control-border @error($name) is-invalid @enderror"
             id="{{ $name }}"
     >
-        <option disabled selected>{{ $placeholder ?? '' }}</option>
+        <option value="" selected>{{ $placeholder ?? '' }}</option>
         @foreach($values as $key => $value)
             <option {{ isset($entity) && ((string)old($name) === (string)$key || $entity->$name === $key) ? 'selected' : '' }}
                     value="{{ $key }}"

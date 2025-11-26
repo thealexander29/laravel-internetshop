@@ -21,6 +21,15 @@ Route::group([
     'middleware' => 'admin',
 ], function () {
     Route::get('/', \App\Http\Controllers\Main\IndexController::class)->name('main.index');
+    Route::group(['prefix' => 'banners'], function () {
+        Route::get('/', \App\Http\Controllers\Banner\IndexController::class)->name('banner.index');
+        Route::get('/create', \App\Http\Controllers\Banner\CreateController::class)->name('banner.create');
+        Route::post('/', \App\Http\Controllers\Banner\StoreController::class)->name('banner.store');
+        Route::get('/{banner}/edit', \App\Http\Controllers\Banner\EditController::class)->name('banner.edit');
+        Route::get('/{banner}', \App\Http\Controllers\Banner\ShowController::class)->name('banner.show');
+        Route::patch('/{banner}', \App\Http\Controllers\Banner\UpdateController::class)->name('banner.update');
+        Route::delete('/{banner}', \App\Http\Controllers\Banner\DeleteController::class)->name('banner.delete');
+    });
     Route::group(['prefix' => 'categories'], function () {
         Route::get('/', \App\Http\Controllers\Category\IndexController::class)->name('category.index');
         Route::get('/create', \App\Http\Controllers\Category\CreateController::class)->name('category.create');

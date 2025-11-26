@@ -7,8 +7,8 @@
                         @case('image')
                             <img src="{{ asset("storage/{$value->file_path}") }}"
                                  alt="{{ $value->file_path }}"
-                                 width="100px"
-                                 height="100px"
+                                 width="{{ $width ?? 100 }}px"
+                                 height="{{ $height ?? 100 }}px"
                             >
                             @break
                         @default

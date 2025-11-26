@@ -2,6 +2,7 @@
 
 // Note: Laravel will automatically resolve `Breadcrumbs::` without
 // this import. This is nice for IDE syntax and refactoring.
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Group;
@@ -21,6 +22,27 @@ use Diglactic\Breadcrumbs\Generator as BreadcrumbTrail;
 // Main
 Breadcrumbs::for('main', function (BreadcrumbTrail $trail) {
     $trail->push('Главная', route('main.index'));
+});
+
+// Main > Banners
+Breadcrumbs::for('banners', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Баннеры', route('banner.index'));
+});
+// Main > Banners > Create
+Breadcrumbs::for('create_banner', function (BreadcrumbTrail $trail) {
+    $trail->parent('banners');
+    $trail->push('Добавить', route('banner.create'));
+});
+// Main > Banners > [Banner]
+Breadcrumbs::for('banner', function (BreadcrumbTrail $trail, Banner $banner) {
+    $trail->parent('banners');
+    $trail->push($banner->title, route('banner.show', $banner));
+});
+// Main > Banners > [Banner] > Edit
+Breadcrumbs::for('edit_banner', function (BreadcrumbTrail $trail, Banner $banner) {
+    $trail->parent('banner', $banner);
+    $trail->push('Редактировать', route('banner.edit', $banner));
 });
 
 // Main > Categories

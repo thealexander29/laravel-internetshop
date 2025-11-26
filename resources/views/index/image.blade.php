@@ -1,7 +1,7 @@
 @if($value)
     <img src="{{ asset("storage/{$value}") }}"
          alt="{{ $alt ?? '' }}"
-         width="100px"
-         height="100px"
+         width="{{ $width ?? 100 }}px"
+         height="{{ $height ?? 100 }}px"
     >
 @endif
