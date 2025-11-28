@@ -26,6 +26,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::get('/products/{product}/review', \App\Http\Controllers\API\ProductReview\ShowController::class);
 });
 
+Route::post('/banners', \App\Http\Controllers\API\Banner\IndexController::class);
+
 Route::get('/categories', \App\Http\Controllers\API\Category\IndexController::class);
 Route::get('/categories/{code}', \App\Http\Controllers\API\Category\ShowController::class);
 

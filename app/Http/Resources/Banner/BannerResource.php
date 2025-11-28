@@ -19,7 +19,7 @@ class BannerResource extends JsonResource
         return [
             'id'          => $this->id,
             'title'       => $this->title,
-            'image'       => $this->imageUrl,
+            'image_url'   => $this->imageUrl,
             'content'     => $this->content,
             'button_text' => $this->button_text,
             'button_url'  => $this->button_url,

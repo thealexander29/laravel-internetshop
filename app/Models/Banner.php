@@ -11,8 +11,10 @@ class Banner extends Model
     use WithActive;
 
     const TYPE_MAIN = 'main';
-    const TYPE_SECTION_SQUARE = 'section_square';
-    const TYPE_SECTION_RECTANGLE = 'section_rectangle';
+    const TYPE_TILE = 'tile';
+    const TYPE_SECTION = 'section';
+    const TYPE_NEW_ITEM = 'new_item';
+    const TYPE_AUTHOR = 'author';
 
     protected $table = 'banners';
     protected $guarded = false;
@@ -20,9 +22,11 @@ class Banner extends Model
     static function getTypes(): array
     {
         return [
-            self::TYPE_MAIN              => self::TYPE_MAIN,
-            self::TYPE_SECTION_SQUARE    => self::TYPE_SECTION_SQUARE,
-            self::TYPE_SECTION_RECTANGLE => self::TYPE_SECTION_RECTANGLE,
+            self::TYPE_MAIN     => self::TYPE_MAIN,
+            self::TYPE_TILE     => self::TYPE_TILE,
+            self::TYPE_SECTION  => self::TYPE_SECTION,
+            self::TYPE_NEW_ITEM => self::TYPE_NEW_ITEM,
+            self::TYPE_AUTHOR   => self::TYPE_AUTHOR,
         ];
     }
 
@@ -34,5 +38,10 @@ class Banner extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        return url("storage/{$this->image}");
     }
 }

@@ -5,6 +5,8 @@ namespace App\Services\Banner;
 use App\Models\Banner;
 use App\Services\BaseService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 
 class BannerService extends BaseService implements BannerServiceInterface
@@ -180,5 +182,14 @@ class BannerService extends BaseService implements BannerServiceInterface
         if ($banner->image) {
             $this->deleteImageFromStorage($banner->image);
         }
+    }
+
+    public function getBanners(array $data): Collection
+    {
+        $type = $data['type'] ?? Banner::TYPE_MAIN;
+        return Banner::query()->where([
+            ['type', $type],
+            self::getIsActiveCondition(),
+        ])->get();
     }
 }
