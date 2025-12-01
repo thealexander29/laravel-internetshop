@@ -14,24 +14,7 @@
                   </div>
                 </div>
                 <template v-if="banner.product">
-                  <div class="upcoming-item__thumb wow fadeInLeft animated ">
-                    <img :src="`${banner.product.image_url}`" alt="up_thumb">
-                  </div>
-                  <div class="upcoming-item__info wow fadeInRight animated ">
-                    <router-link :to="{name: 'product.show', params: {sku: banner.product.sku}}"
-                                 class="image d-block text-center"
-                    >
-                      <img :src="`${banner.product.image_url}`" :alt="`${banner.product.title}`">
-                    </router-link>
-                    <div class="content">
-                      <div class="ratting">
-                        <i class="flaticon-star-1"></i> {{ banner.product.average_rating }}
-                      </div>
-                      <router-link :to="{name: 'product.show', params: {sku: banner.product.sku}}">
-                        <h6>{{ banner.product.title }} <span>{{ banner.product.print_price }}</span></h6>
-                      </router-link>
-                    </div>
-                  </div>
+                  <ProductItemNewComponent :product="banner.product"></ProductItemNewComponent>
                 </template>
               </div>
             </div>
@@ -62,11 +45,13 @@
 
 <script>
 import BannerUrlComponent from "@/components/Banner/Url.vue";
+import ProductItemNewComponent from "@/components/Product/Item/New.vue";
 
 export default {
   name: 'BannerIndexNewItemComponent',
   components: {
-    BannerUrlComponent
+    BannerUrlComponent,
+    ProductItemNewComponent
   },
   props: [
     'banners',

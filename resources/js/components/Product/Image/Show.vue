@@ -1,10 +1,24 @@
 <template>
   <template v-if="type === 'index'">
-    <router-link :to="{name: 'product.show', params: {sku: product.sku}}" class="d-block">
+    <router-link :to="routerLinkTo"
+                 class="d-block"
+    >
       <img :src="product.image_url"
+           :alt="product.title"
            class="first-img"
-           alt=""
       />
+    </router-link>
+  </template>
+  <template v-else-if="type === 'new_background'">
+    <img :src="product.image_url" alt="up_thumb">
+  </template>
+  <template v-else-if="type === 'new'">
+    <router-link :to="routerLinkTo"
+                 class="image d-block text-center"
+    >
+      <img :src="product.image_url"
+           :alt="product.title"
+      >
     </router-link>
   </template>
 </template>
@@ -15,7 +29,12 @@ export default {
   props: [
     'product',
     'type'
-  ]
+  ],
+  data() {
+    return {
+      routerLinkTo: {name: 'product.show', params: {sku: this.product.sku}},
+    }
+  }
 }
 </script>
 

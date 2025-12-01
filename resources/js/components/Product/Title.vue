@@ -9,7 +9,7 @@
   </template>
   <template v-else-if="type === 'index'">
     <h5>
-      <router-link :to="{name: 'product.show', params: {sku: product.sku}}">
+      <router-link :to="routerLinkTo">
         {{ product.title }}
       </router-link>
     </h5>
@@ -17,15 +17,20 @@
   <template v-else-if="type === 'cart'">
     <td>
       <div class="thumb-box">
-        <router-link :to="{name: 'product.show', params: {sku: product.sku}}" class="thumb">
+        <router-link :to="routerLinkTo" class="thumb">
           <img :src="product.image_url" :alt="product.title">
         </router-link>
-        <router-link :to="{name: 'product.show', params: {sku: product.sku}}" class="title">
+        <router-link :to="routerLinkTo" class="title">
           <h5>{{ product.title }}</h5>
           <span class="sku">{{ product.sku }}</span>
         </router-link>
       </div>
     </td>
+  </template>
+  <template v-else-if="type === 'new'">
+    <router-link :to="routerLinkTo">
+      <h6>{{ product.title }} <span>{{ product.print_price }}</span></h6>
+    </router-link>
   </template>
 </template>
 
@@ -35,7 +40,12 @@ export default {
   props: [
     'product',
     'type'
-  ]
+  ],
+  data() {
+    return {
+      routerLinkTo: {name: 'product.show', params: {sku: this.product.sku}},
+    }
+  }
 }
 </script>
 
