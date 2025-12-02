@@ -15,7 +15,9 @@
                 <div class="right-box justify-content-md-between justify-content-center wow fadeInUp animated">
                   <ProductSortIndexComponent @apply-sort="(newSort) => applySort(newSort)"
                   ></ProductSortIndexComponent>
-                  <ProductTabPillsComponent :tabs="tabs"></ProductTabPillsComponent>
+                  <ProductTabPillsComponent :tabs="tabs"
+                                            :type="type"
+                  ></ProductTabPillsComponent>
                 </div>
               </div>
             </div>
@@ -69,7 +71,6 @@ export default {
   ],
   mounted() {
     this.getProducts();
-    this.fillTabs();
   },
   data() {
     return {
@@ -111,11 +112,12 @@ export default {
         console.log(res);
         this.products = res.data.data ?? [];
         this.pagination = res.data.meta ?? [];
+      })
+      .finally(v => {
+        this.fillTabs();
         if (this.productsLoaded === false) {
           this.productsLoaded = true;
         }
-      })
-      .finally(v => {
         $(document).trigger('changed');
       })
     },
@@ -152,12 +154,14 @@ export default {
         {
           'key': 'grid',
           'is_active': true,
-          'component': 'ProductTabIndexGridComponent'
+          'component': 'ProductItemsGridComponent',
+          'values': this.products
         },
         {
           'key': 'list',
           'is_active': false,
-          'component': 'ProductTabIndexListComponent'
+          'component': 'ProductItemsListComponent',
+          'values': this.products
         },
       ];
     }

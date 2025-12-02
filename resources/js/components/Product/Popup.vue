@@ -1,5 +1,5 @@
 <template>
-  <div id="popup" class="product-gird__quick-view-popup mfp-hide">
+  <div id="view-popup" class="product-gird__quick-view-popup mfp-hide">
     <div v-if="product" class="container">
       <div class="row justify-content-between align-items-center">
         <ProductImageIndexComponent :product="product" :type="type"></ProductImageIndexComponent>

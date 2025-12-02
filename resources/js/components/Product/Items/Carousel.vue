@@ -1,0 +1,59 @@
+<template>
+  <div class="catagory-slider">
+    <template v-for="product in products">
+      <div class="products-grid-one">
+        <div class="products-grid-one__product-image">
+          <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
+          <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
+          <div class="products-grid__usefull-links">
+            <ProductLinksComponent :product="product"
+                                   :type="type"
+                                   @change-product="(sku) => $emit('change-product', sku)"
+            ></ProductLinksComponent>
+          </div>
+        </div>
+        <div class="products-grid__content">
+          <CartButtonAddProductComponent :product="product"
+                                         :type="type"
+          ></CartButtonAddProductComponent>
+          <ProductReviewCountComponent :product="product" :type="type"></ProductReviewCountComponent>
+          <ProductTitleComponent :product="product" :type="type"></ProductTitleComponent>
+          <div class="price d-flex align-content-center justify-content-center">
+            <ProductPriceComponent :product="product" :type="type"></ProductPriceComponent>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+
+<script>
+import CartButtonAddProductComponent from "@/components/Cart/Button/AddProduct.vue";
+import ProductBadgesComponent from "@/components/Product/Badges.vue";
+import ProductImageShowComponent from "@/components/Product/Image/Show.vue";
+import ProductLinksComponent from "@/components/Product/Links.vue";
+import ProductReviewCountComponent from "@/components/ProductReview/Count.vue";
+import ProductPriceComponent from "@/components/Product/Price.vue";
+import ProductTitleComponent from "@/components/Product/Title.vue";
+
+export default {
+  name: 'ProductItemsCarouselComponent',
+  components: {
+    CartButtonAddProductComponent,
+    ProductBadgesComponent,
+    ProductImageShowComponent,
+    ProductLinksComponent,
+    ProductReviewCountComponent,
+    ProductPriceComponent,
+    ProductTitleComponent
+  },
+  props: [
+    'products',
+    'type'
+  ]
+}
+</script>
+
+<style scoped>
+
+</style>

@@ -1,5 +1,5 @@
 <template>
-  <template v-if="type === 'popup' || type === 'new'">
+  <template v-if="type === 'popup' || type === 'main' || type === 'new'">
     <div class="ratting">
       <i class="flaticon-star-1"></i> {{ product.average_rating }}
       <span>(Отзывов: {{ product.count_reviews }})</span>

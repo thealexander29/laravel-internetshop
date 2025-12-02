@@ -1,9 +1,9 @@
 <template>
-  <template v-if="type === 'index'">
+  <template v-if="type === 'index' || type === 'main'">
     <ul>
       <li>
         <a @click.prevent="$emit('change-product', product.sku)"
-           href="#popup"
+           href="#view-popup"
            class="popup_link"
         >
           <i class="flaticon-eye"></i>

@@ -2,7 +2,8 @@
 
 return [
     'print_sale_template'    => '-{value}%',
-    'page_size'              => 12,
+    'default_page'           => 1,
+    'default_page_size'      => 12,
     'default_min_price'      => 0,
     'default_max_price'      => 99999,
     'default_sort'           => 'id-asc',

@@ -14,6 +14,13 @@
       </router-link>
     </h5>
   </template>
+  <template v-else-if="type === 'main'">
+    <h5 class="product_name">
+      <router-link :to="routerLinkTo">
+        {{ product.title }}
+      </router-link>
+    </h5>
+  </template>
   <template v-else-if="type === 'cart'">
     <td>
       <div class="thumb-box">

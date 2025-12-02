@@ -31,7 +31,8 @@ class IndexRequest extends FormRequest
             'sale'           => 'nullable|boolean',
             'available'      => 'nullable|boolean',
             'sort'           => 'nullable|string',
-            'page'           => 'required|integer',
+            'page'           => 'nullable|integer',
+            'page_size'      => 'nullable|integer',
         ];
     }
 }

@@ -15,7 +15,7 @@
       <h3 v-else>{{ product.print_price }}</h3>
     </div>
   </template>
-  <template v-else-if="type === 'index'">
+  <template v-else-if="type === 'index' || type === 'main'">
     <p v-if="product.old_price">{{ product.print_price }} <del>{{ product.print_old_price }}</del></p>
     <p v-else>{{ product.price ? '$ ' + product.price : '' }}</p>
   </template>

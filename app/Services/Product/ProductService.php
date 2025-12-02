@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\DB;
 class ProductService extends BaseService implements ProductServiceInterface
 {
     const CONFIG_NAME = 'product';
+    const DEFAULT_PAGE = 1;
     const DEFAULT_PAGE_SIZE = 10;
     const DEFAULT_SORT = 'id-asc';
 
@@ -126,9 +127,14 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $this->getConfig()['print_sale_template'] ?? '';
     }
 
-    private function getPageSize(): int
+    private function getDefaultPage(): int
     {
-        return $this->getConfig()['page_size'] ?? self::DEFAULT_PAGE_SIZE;
+        return $this->getConfig()['default_page'] ?? self::DEFAULT_PAGE;
+    }
+
+    private function getDefaultPageSize(): int
+    {
+        return $this->getConfig()['default_page_size'] ?? self::DEFAULT_PAGE_SIZE;
     }
 
     private function getDefaultMinPrice(): int
@@ -350,10 +356,11 @@ class ProductService extends BaseService implements ProductServiceInterface
     public function getProducts(array $data): LengthAwarePaginator
     {
         $filter = app()->make(ProductFilter::class, ['queryParams' => array_filter($data)]);
-        $page = (int)($data['page'] ?? 1);
         list($sort, $order) = $this->getSortFromData($data);
         $products = Product::query()->orderBy($sort, $order)->filter($filter);
-        return $products->paginate($this->getPageSize(), ['*'], 'page', $page);
+        $page = (int)($data['page'] ?? $this->getDefaultPage());
+        $pageSize = (int)($data['page_size'] ?? $this->getDefaultPageSize());
+        return $products->paginate($pageSize, ['*'], 'page', $page);
     }
 
     private function getSortFromData(array $data): array

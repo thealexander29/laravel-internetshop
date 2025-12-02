@@ -1,22 +1,30 @@
 <template>
   <template v-if="product.count > 0">
-    <button v-if="type === 'show' || type === 'popup'"
-            @click.prevent="addToCart(false)"
-            :class="`btn--primary ${type === 'show' ? 'style2' : ''}`"
-            type="submit"
-    >{{ this.buttonText }}</button>
-    <a v-if="type === 'index'"
-       @click.prevent="addToCart()"
-       href="#"
-       class="addcart btn--primary style2"
-    >{{ this.buttonText }}</a>
+    <template v-if="type === 'show' || type === 'popup'">
+      <button @click.prevent="addToCart(false)"
+              :class="`btn--primary ${type === 'show' ? 'style2' : ''}`"
+              type="submit"
+      >{{ this.buttonText }}</button>
+    </template>
+    <template v-else-if="type === 'index'">
+      <a @click.prevent="addToCart()"
+         href="#"
+         class="addcart btn--primary style2"
+      >{{ this.buttonText }}</a>
+    </template>
+    <template v-else-if="type === 'main'">
+      <a @click.prevent="addToCart()"
+         href="#"
+         class="products-grid__cart-btn btn--primary"
+      >{{ this.buttonText }}</a>
+    </template>
   </template>
 </template>
 
 <script>
 import Cart from '@/cart.js';
 export default {
-  name: 'AddProductComponent',
+  name: 'CartButtonAddProductComponent',
   props: [
     'product',
     'type'
