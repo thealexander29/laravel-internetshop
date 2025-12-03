@@ -6,24 +6,19 @@
       ></ProductTabPillsComponent>
       <ProductTabIndexComponent :tabs="tabs"
                                 :type="type"
-                                @change-product="(sku) => getProduct(sku)"
+                                @change-product="(sku) => $emit('change-product', sku)"
       ></ProductTabIndexComponent>
     </div>
   </section>
-  <ProductPopupComponent :product="popupProduct"
-                         @change-popup-product="(sku) => getProduct(sku)"
-  ></ProductPopupComponent>
 </template>
 
 <script>
-import ProductPopupComponent from "@/components/Product/Popup.vue";
 import ProductTabIndexComponent from "@/components/Product/Tab/Index.vue";
 import ProductTabPillsComponent from "@/components/Product/Tab/Pills.vue";
 
 export default {
-  name: 'ProductItemsIndexComponent',
+  name: 'ProductMainTabsComponent',
   components: {
-    ProductPopupComponent,
     ProductTabIndexComponent,
     ProductTabPillsComponent
   },
@@ -102,17 +97,6 @@ export default {
           'values': this.productsByTabs.hit
         },
       ];
-    },
-    getProduct(sku) {
-      this.popupProduct = null;
-      axios.get(`/api/products/${sku}`)
-      .then( res => {
-        console.log(res);
-        this.popupProduct = res.data.data ?? [];
-      })
-      .finally(v => {
-        $(document).trigger('changed');
-      })
     }
   }
 }
