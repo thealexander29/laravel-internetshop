@@ -29,9 +29,9 @@
                   </div>
                   <div class="review-one__review-text">
                     <p>
-                      <div class="ratting">
+                      <span class="ratting">
                         <i class="flaticon-star-1"></i> {{ productReview.rating }}
-                      </div>
+                      </span>
                       <span>
                         <strong>{{ productReview.title }}</strong>
                       </span>
