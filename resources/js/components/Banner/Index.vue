@@ -15,11 +15,15 @@
     <template v-if="type === 'author'">
       <BannerIndexAuthorComponent :banners="banners"></BannerIndexAuthorComponent>
     </template>
+    <template v-if="type === 'catalog'">
+      <BannerIndexCatalogComponent :banners="banners"></BannerIndexCatalogComponent>
+    </template>
   </div>
 </template>
 
 <script>
 import BannerIndexAuthorComponent from "@/components/Banner/Index/Author.vue";
+import BannerIndexCatalogComponent from "@/components/Banner/Index/Catalog.vue";
 import BannerIndexMainComponent from "@/components/Banner/Index/Main.vue";
 import BannerIndexNewItemComponent from "@/components/Banner/Index/NewItem.vue";
 import BannerIndexSectionComponent from "@/components/Banner/Index/Section.vue";
@@ -29,6 +33,7 @@ export default {
   name: 'BannerIndexComponent',
   components: {
     BannerIndexAuthorComponent,
+    BannerIndexCatalogComponent,
     BannerIndexMainComponent,
     BannerIndexNewItemComponent,
     BannerIndexSectionComponent,

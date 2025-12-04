@@ -37,7 +37,6 @@ export default {
         'hit': null,
       },
       tabs: null,
-      popupProduct: null,
     }
   },
   methods: {

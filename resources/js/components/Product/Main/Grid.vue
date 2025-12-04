@@ -46,7 +46,6 @@ export default {
     return {
       productsLoaded: false,
       products: null,
-      popupProduct: null,
     }
   },
   methods: {
@@ -62,17 +61,6 @@ export default {
         if (this.productsLoaded === false) {
           this.productsLoaded = true;
         }
-        $(document).trigger('changed');
-      })
-    },
-    getProduct(sku) {
-      this.popupProduct = null;
-      axios.get(`/api/products/${sku}`)
-      .then( res => {
-        console.log(res);
-        this.popupProduct = res.data.data ?? [];
-      })
-      .finally(v => {
         $(document).trigger('changed');
       })
     }

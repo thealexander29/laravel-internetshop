@@ -15,6 +15,7 @@ class Banner extends Model
     const TYPE_SECTION = 'section';
     const TYPE_NEW_ITEM = 'new_item';
     const TYPE_AUTHOR = 'author';
+    const TYPE_CATALOG = 'catalog';
 
     protected $table = 'banners';
     protected $guarded = false;
@@ -27,6 +28,7 @@ class Banner extends Model
             self::TYPE_SECTION  => self::TYPE_SECTION,
             self::TYPE_NEW_ITEM => self::TYPE_NEW_ITEM,
             self::TYPE_AUTHOR   => self::TYPE_AUTHOR,
+            self::TYPE_CATALOG  => self::TYPE_CATALOG,
         ];
     }
 
