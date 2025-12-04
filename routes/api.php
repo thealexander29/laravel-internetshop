@@ -28,6 +28,8 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
 
 Route::post('/banners', \App\Http\Controllers\API\Banner\IndexController::class);
 
+Route::post('/cart', \App\Http\Controllers\API\Cart\IndexController::class);
+
 Route::get('/categories', \App\Http\Controllers\API\Category\IndexController::class);
 Route::get('/categories/{code}', \App\Http\Controllers\API\Category\ShowController::class);
 
@@ -36,4 +38,4 @@ Route::post('/products/filters', \App\Http\Controllers\API\Product\FilterListCon
 Route::get('/products/sorts', \App\Http\Controllers\API\Product\SortListController::class);
 Route::get('/products/{sku}', \App\Http\Controllers\API\Product\ShowController::class);
 
-Route::post('/cart', \App\Http\Controllers\API\Cart\IndexController::class);
+Route::get('/product_reviews', \App\Http\Controllers\API\ProductReview\IndexController::class);

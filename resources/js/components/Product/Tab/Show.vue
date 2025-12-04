@@ -48,11 +48,11 @@
 </template>
 
 <script>
-import ProductReviewMainComponent from "@/components/ProductReview/Main.vue";
+import ProductReviewsComponent from "@/components/Product/Reviews.vue";
 
 export default {
   name: 'ProductTabShowComponent',
-  components: {ProductReviewMainComponent},
+  components: {ProductReviewsComponent},
   props: [
     'product'
   ],
@@ -86,7 +86,7 @@ export default {
           'title': 'Отзывы',
           'is_active': false,
           'content': null,
-          'component': 'ProductReviewMainComponent'
+          'component': 'ProductReviewsComponent'
         },
       ];
     }

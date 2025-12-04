@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\ProductReview;
 
+use App\Http\Resources\Product\IndexProductResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,6 +18,7 @@ class ProductReviewResource extends JsonResource
         return [
             'id'         => $this->id,
             'product_id' => $this->product_id,
+            'product'    => new IndexProductResource($this->product),
             'user_name'  => $this->user_name,
             'rating'     => $this->rating,
             'title'      => $this->title,

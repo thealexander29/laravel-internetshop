@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Storage;
 class BaseService
 {
     const BASE_CONFIG_NAME = 'base';
+    const DEFAULT_PAGE = 1;
+    const DEFAULT_PAGE_SIZE = 10;
 
     protected array $baseConfig = [];
 
@@ -66,5 +68,15 @@ class BaseService
     public static function getIsActiveCondition(): array
     {
         return ['active', 1];
+    }
+
+    public function getDefaultPage(): int
+    {
+        return $this->getBaseConfig()['default_page'] ?? self::DEFAULT_PAGE;
+    }
+
+    public function getDefaultPageSize(): int
+    {
+        return $this->getBaseConfig()['default_page_size'] ?? self::DEFAULT_PAGE_SIZE;
     }
 }

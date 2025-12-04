@@ -23,8 +23,6 @@ use Illuminate\Support\Facades\DB;
 class ProductService extends BaseService implements ProductServiceInterface
 {
     const CONFIG_NAME = 'product';
-    const DEFAULT_PAGE = 1;
-    const DEFAULT_PAGE_SIZE = 10;
     const DEFAULT_SORT = 'id-asc';
 
     private array $config = [];
@@ -125,16 +123,6 @@ class ProductService extends BaseService implements ProductServiceInterface
     public function getPrintSaleTemplate(): string
     {
         return $this->getConfig()['print_sale_template'] ?? '';
-    }
-
-    private function getDefaultPage(): int
-    {
-        return $this->getConfig()['default_page'] ?? self::DEFAULT_PAGE;
-    }
-
-    private function getDefaultPageSize(): int
-    {
-        return $this->getConfig()['default_page_size'] ?? self::DEFAULT_PAGE_SIZE;
     }
 
     private function getDefaultMinPrice(): int
