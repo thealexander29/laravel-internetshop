@@ -18,7 +18,7 @@
                     {{ banner.title }}
                   </BannerUrlComponent>
                 </h3>
-                <p>{{ banner.content }}</p>
+                <p v-html="banner.content"></p>
               </div>
             </div>
           </div>
@@ -32,7 +32,7 @@
 import BannerUrlComponent from "@/components/Banner/Url.vue";
 
 export default {
-  name: 'BannerIndexSectionComponent',
+  name: 'BannerItemsSectionComponent',
   components: {
     BannerUrlComponent
   },

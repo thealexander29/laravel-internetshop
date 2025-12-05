@@ -1,33 +1,38 @@
 <template>
   <main class="overflow-hidden">
-    <!-- Banner Start -->
-    <BannerIndexComponent :type="type"></BannerIndexComponent>
-    <!-- Banner End -->
+    <template v-if="bannersLoaded">
+      <!-- Banner Start -->
+      <BannerItemsMainComponent :banners="banners.main"></BannerItemsMainComponent>
+      <!-- Banner End -->
+    </template>
     <!-- Categories tab Start -->
     <ProductMainTabsComponent :type="type"
                               @change-product="(sku) => getProduct(sku)"
     ></ProductMainTabsComponent>
     <!-- Categories tab End -->
-    <!-- categories-one Start -->
-    <section class="categories-one mt-60 mb-60 position-relative">
-      <BannerIndexComponent :type="'catalog'"></BannerIndexComponent>
-      <BannerIndexComponent :type="'tile'"></BannerIndexComponent>
-    </section>
-    <!-- categories-one End -->
+    <template v-if="bannersLoaded">
+      <!-- categories-one Start -->
+        <BannerItemsCatalogComponent :banners="banners.catalog"
+                                     :bannersTile="banners.tile"
+        ></BannerItemsCatalogComponent>
+      <!-- categories-one End -->
+    </template>
     <!-- products-grid Start -->
     <ProductMainGridComponent :type="type"
                               @change-product="(sku) => getProduct(sku)"
     ></ProductMainGridComponent>
     <!-- products-grid End -->
-    <!-- Upcoming Product Start -->
-    <BannerIndexComponent :type="'new_item'"></BannerIndexComponent>
-    <!-- Upcoming Product End -->
-    <!-- gallary-one Start -->
-    <BannerIndexComponent :type="'section'"></BannerIndexComponent>
-    <!-- gallary-one End -->
-    <!-- feature-aurthor Start -->
-    <BannerIndexComponent :type="'author'"></BannerIndexComponent>
-    <!-- feature-aurthor End -->
+    <template v-if="bannersLoaded">
+      <!-- Upcoming Product Start -->
+      <BannerItemsNewItemComponent :banners="banners.new_item"></BannerItemsNewItemComponent>
+      <!-- Upcoming Product End -->
+      <!-- gallary-one Start -->
+      <BannerItemsSectionComponent :banners="banners.section"></BannerItemsSectionComponent>
+      <!-- gallary-one End -->
+      <!-- feature-aurthor Start -->
+      <BannerItemsAuthorComponent :banners="banners.author"></BannerItemsAuthorComponent>
+      <!-- feature-aurthor End -->
+    </template>
     <!-- review-one Start -->
     <ProductReviewMainComponent></ProductReviewMainComponent>
     <ProductPopupComponent :product="popupProduct"
@@ -37,7 +42,11 @@
 </template>
 
 <script>
-import BannerIndexComponent from "@/components/Banner/Index.vue";
+import BannerItemsAuthorComponent from "@/components/Banner/Items/Author.vue";
+import BannerItemsCatalogComponent from "@/components/Banner/Items/Catalog.vue";
+import BannerItemsMainComponent from "@/components/Banner/Items/Main.vue";
+import BannerItemsNewItemComponent from "@/components/Banner/Items/NewItem.vue";
+import BannerItemsSectionComponent from "@/components/Banner/Items/Section.vue";
 import ProductMainGridComponent from "@/components/Product/Main/Grid.vue";
 import ProductMainTabsComponent from "@/components/Product/Main/Tabs.vue";
 import ProductPopupComponent from "@/components/Product/Popup.vue";
@@ -46,7 +55,11 @@ import ProductReviewMainComponent from "@/components/ProductReview/Main.vue";
 export default {
   name: 'MainIndex',
   components: {
-    BannerIndexComponent,
+    BannerItemsAuthorComponent,
+    BannerItemsCatalogComponent,
+    BannerItemsMainComponent,
+    BannerItemsNewItemComponent,
+    BannerItemsSectionComponent,
     ProductMainGridComponent,
     ProductMainTabsComponent,
     ProductPopupComponent,
@@ -54,11 +67,42 @@ export default {
   },
   data() {
     return {
+      bannersLoaded: false,
+      banners: {
+        'author': [],
+        'catalog': [],
+        'main': [],
+        'new_item': [],
+        'section': [],
+        'tile': []
+      },
       popupProduct: null,
       type: 'main',
     }
   },
+  mounted() {
+    this.getBanners();
+  },
   methods: {
+    getBanners() {
+      axios.post('/api/banners', {
+        'types': Object.keys(this.banners)
+      })
+      .then(res => {
+        console.log(res);
+        const banners = res.data.data ?? [];
+        for (const key in banners) {
+          const banner = banners[key];
+          this.banners[banner.type].push(banner);
+        }
+        if (this.bannersLoaded === false) {
+          this.bannersLoaded = true;
+        }
+      })
+      .finally(v => {
+        $(document).trigger('changed');
+      })
+    },
     getProduct(sku) {
       this.popupProduct = null;
       axios.get(`/api/products/${sku}`)

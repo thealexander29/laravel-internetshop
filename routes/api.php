@@ -36,6 +36,7 @@ Route::get('/categories/{code}', \App\Http\Controllers\API\Category\ShowControll
 Route::post('/products', \App\Http\Controllers\API\Product\IndexController::class);
 Route::post('/products/filters', \App\Http\Controllers\API\Product\FilterListController::class);
 Route::get('/products/sorts', \App\Http\Controllers\API\Product\SortListController::class);
+Route::post('/products/tabs', \App\Http\Controllers\API\Product\TabsController::class);
 Route::get('/products/{sku}', \App\Http\Controllers\API\Product\ShowController::class);
 
 Route::get('/product_reviews', \App\Http\Controllers\API\ProductReview\IndexController::class);

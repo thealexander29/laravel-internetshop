@@ -14,7 +14,7 @@
               <div class="feature-aurthor__content wow fadeInLeft animated" data-wow-delay="0.3s">
                 <h6>Об авторе</h6>
                 <h3>{{ banner.title }}</h3>
-                <p>{{ banner.content }}</p>
+                <p v-html="banner.content"></p>
               </div>
             </div>
           </div>
@@ -26,13 +26,15 @@
 
 <script>
 export default {
-  name: 'BannerIndexAuthorComponent',
+  name: 'BannerItemsAuthorComponent',
   props: [
     'banners',
   ]
 }
 </script>
 
-<style scoped>
-
+<style>
+.feature-aurthor p span {
+  color: var(--thm-base);
+}
 </style>

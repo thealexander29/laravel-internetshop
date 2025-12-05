@@ -25,7 +25,7 @@
                     <h5>Новое поступление</h5>
                   </div>
                   <h2 class="title wow fadeInUp animated ">{{ banner.title }}</h2>
-                  <p class=" wow fadeInUp animated ">{{ banner.content }}</p>
+                  <p class=" wow fadeInUp animated" v-html="banner.content"></p>
                   <div class="button-box wow fadeInUp animated ">
                     <template v-if="banner.button_text">
                       <BannerUrlComponent :banner="banner" :className="'btn--secondary'">
@@ -48,7 +48,7 @@ import BannerUrlComponent from "@/components/Banner/Url.vue";
 import ProductItemNewComponent from "@/components/Product/Item/New.vue";
 
 export default {
-  name: 'BannerIndexNewItemComponent',
+  name: 'BannerItemsNewItemComponent',
   components: {
     BannerUrlComponent,
     ProductItemNewComponent
@@ -60,5 +60,9 @@ export default {
 </script>
 
 <style scoped>
-
+.upcoming-item .upcoming-item__section-title h2.title,
+.upcoming-item .upcoming-item__section-title h5 {
+  color: var(--thm-white);
+  text-shadow: 1px 1px 0 var(--thm-black);
+}
 </style>

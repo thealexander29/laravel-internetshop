@@ -5,6 +5,7 @@ namespace App\Services\Product;
 use App\Http\Filters\ProductFilter;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Color\ColorResource;
+use App\Http\Resources\Product\IndexProductResource;
 use App\Http\Resources\Tag\TagResource;
 use App\Models\Category;
 use App\Models\Color;
@@ -24,6 +25,7 @@ class ProductService extends BaseService implements ProductServiceInterface
 {
     const CONFIG_NAME = 'product';
     const DEFAULT_SORT = 'id-asc';
+    const TABS_LIMIT = 10;
 
     private array $config = [];
     private ?Product $product = null;
@@ -424,5 +426,25 @@ class ProductService extends BaseService implements ProductServiceInterface
     private function getDefaultSort(): string
     {
         return $this->getConfig()['default_sort'] ?? self::DEFAULT_SORT;
+    }
+
+    public function getProductTabs(array $data): array
+    {
+        $productTabs = [];
+        $tabs = $data['tabs'] ?? [];
+        $tabsLimit = $this->getTabsLimit();
+        foreach ($tabs as $tabName) {
+            $filter = app()->make(ProductFilter::class, ['queryParams' => [
+                $tabName => 1,
+            ]]);
+            $products = Product::query()->filter($filter)->limit($tabsLimit)->get();
+            $productTabs[$tabName] = IndexProductResource::collection($products);
+        }
+        return $productTabs;
+    }
+
+    private function getTabsLimit(): string
+    {
+        return $this->getConfig()['tabs_limit'] ?? self::TABS_LIMIT;
     }
 }

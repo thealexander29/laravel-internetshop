@@ -26,12 +26,12 @@ export default {
     'type'
   ],
   mounted() {
-    this.getProducts();
+    this.getProductTabs();
   },
   data() {
     return {
       tabsLoaded: false,
-      productsByTabs: {
+      productTabs: {
         'sale': null,
         'new': null,
         'hit': null,
@@ -40,37 +40,24 @@ export default {
     }
   },
   methods: {
-    getProducts() {
-      for (const tabName in this.productsByTabs) {
-        this.getProductsByTabName(tabName);
-      }
-    },
-    getProductsByTabName(tabName) {
-      let data = {};
-      data[tabName] = 1;
-      axios.post('/api/products', data)
+    getProductTabs() {
+      axios.post('/api/products/tabs', {
+        'tabs': Object.keys(this.productTabs)
+      })
       .then(res => {
         console.log(res);
-        this.productsByTabs[tabName] = res.data.data ?? [];
+        const productTabs = res.data ?? [];
+        for (const tabName in productTabs) {
+          this.productTabs[tabName] = productTabs[tabName];
+        }
       })
       .finally(v => {
-        let needLoadTabs = true;
-        for (const tabName in this.productsByTabs) {
-          if (this.productsByTabs[tabName] === null) {
-            needLoadTabs = false;
-          }
-        }
-        if (needLoadTabs) {
-          this.loadTabs();
+        this.fillTabs();
+        if (this.tabsLoaded === false) {
+          this.tabsLoaded = true;
         }
         $(document).trigger('changed');
       })
-    },
-    loadTabs() {
-      this.fillTabs();
-      if (this.tabsLoaded === false) {
-        this.tabsLoaded = true;
-      }
     },
     fillTabs() {
       this.tabs = [
@@ -79,21 +66,21 @@ export default {
           'key': 'sale',
           'is_active': true,
           'component': 'ProductItemsCarouselComponent',
-          'values': this.productsByTabs.sale
+          'values': this.productTabs.sale
         },
         {
           'title': 'Новинки',
           'key': 'new',
           'is_active': false,
           'component': 'ProductItemsCarouselComponent',
-          'values': this.productsByTabs.new
+          'values': this.productTabs.new
         },
         {
           'title': 'Хиты',
           'key': 'hit',
           'is_active': false,
           'component': 'ProductItemsCarouselComponent',
-          'values': this.productsByTabs.hit
+          'values': this.productTabs.hit
         },
       ];
     }

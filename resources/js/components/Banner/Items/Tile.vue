@@ -10,7 +10,7 @@
             <div class="categories-one__feature-content">
               <span>{{ banner.title }}</span>
               <BannerUrlComponent :banner="banner" :className="'d-block'">
-                <h2>{{ banner.content }}</h2>
+                <h2 v-html="banner.content"></h2>
               </BannerUrlComponent>
               <template v-if="banner.button_text">
                 <BannerUrlComponent :banner="banner" :className="'button'">
@@ -29,7 +29,7 @@
 import BannerUrlComponent from "@/components/Banner/Url.vue";
 
 export default {
-  name: 'BannerIndexTileComponent',
+  name: 'BannerItemsTileComponent',
   components: {
     BannerUrlComponent
   },
@@ -39,6 +39,11 @@ export default {
 }
 </script>
 
-<style scoped>
-
+<style>
+.categories-one__feature-box .categories-one__feature-content span,
+.categories-one__feature-box .categories-one__feature-content h2,
+.categories-one__feature-box .categories-one__feature-content a {
+  color: var(--thm-white);
+  text-shadow: 2px 2px 0 var(--thm-black);
+}
 </style>

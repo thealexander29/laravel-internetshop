@@ -186,10 +186,9 @@ class BannerService extends BaseService implements BannerServiceInterface
 
     public function getBanners(array $data): Collection
     {
-        $type = $data['type'] ?? Banner::TYPE_MAIN;
+        $types = $data['types'] ?? [];
         return Banner::query()->where([
-            ['type', $type],
             self::getIsActiveCondition(),
-        ])->get();
+        ])->whereIn('type', $types)->get();
     }
 }

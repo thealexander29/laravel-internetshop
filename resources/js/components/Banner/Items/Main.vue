@@ -22,7 +22,7 @@
                       <h4>{{ banner.title }}</h4>
                     </template>
                     <div class="title wow animated fadeInUp">
-                      <h2>{{ banner.content }}</h2>
+                      <h2 v-html="banner.content"></h2>
                     </div>
                   </div>
                   <div v-if="banner.button_text"
@@ -46,7 +46,7 @@
 import BannerUrlComponent from "@/components/Banner/Url.vue";
 
 export default {
-  name: 'BannerIndexMainComponent',
+  name: 'BannerItemsMainComponent',
   components: {
     BannerUrlComponent
   },
@@ -75,6 +75,12 @@ export default {
 }
 </script>
 
-<style scoped>
-
+<style>
+.banner-one .banner-one__inner-title h2, .banner-one .banner-one__inner-title h4 {
+  color: var(--thm-white);
+  text-shadow: 2px 2px 0 var(--thm-black);
+}
+.banner-one .banner-one__inner-title h2 span {
+  color: var(--thm-base);
+}
 </style>

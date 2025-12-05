@@ -22,4 +22,6 @@ interface ProductServiceInterface
     public function getFilterData(array $data): array;
 
     public function getSortData(): array;
+
+    public function getProductTabs(array $data): array;
 }
