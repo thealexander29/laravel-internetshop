@@ -59,7 +59,10 @@ export default {
   props: [
     'tabs',
     'type'
-  ]
+  ],
+  mounted() {
+    $(document).trigger('changed');
+  }
 }
 </script>
 
