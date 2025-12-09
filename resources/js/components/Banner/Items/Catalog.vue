@@ -2,7 +2,7 @@
   <div>
     <template v-for="banner in banners">
       <section class="categories-one mt-60 mb-60 position-relative"
-               :style="`background-image: url('${banner.image_url}');`"
+               :style="`--banner-catalog-background: url('${banner.image_url}');`"
       >
         <div class="container pt-120 pb-120 ">
           <div class="row justify-content-lg-between justify-content-center align-items-center">
@@ -53,6 +53,9 @@ export default {
 </script>
 
 <style scoped>
+.categories-one::before {
+  background-image: var(--banner-catalog-background);
+}
 .categories-one__content h2,
 .categories-one__content h5 {
   color: var(--thm-white);
