@@ -1,5 +1,9 @@
 <div class="mb-3">
-    <select class="form-select" name="{{ $name }}">
+    <label for="{{ $name }}">{{ $placeholder ?? '' }}</label>
+    <select class="form-select"
+            id="{{ $name }}"
+            name="{{ $name }}"
+    >
         <option value="" {{ empty($entity->$name) ? 'selected' : '' }}>{{ $placeholder ?? '' }}</option>
         @foreach($values as $value)
             <option value="{{ $value->id }}"

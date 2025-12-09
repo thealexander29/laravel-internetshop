@@ -1,4 +1,5 @@
 <div class="mb-3">
+    <label for="{{ $name }}">{{ $placeholder ?? '' }}</label>
     <select name="{{ $name }}"
             class="custom-select form-control-border @error($name) is-invalid @enderror"
             id="{{ $name }}"

@@ -1,5 +1,7 @@
 <div class="mb-3">
-    <textarea name="{{ $name }}"
+    <label for="{{ $name }}">{{ $placeholder ?? '' }}</label>
+    <textarea id="{{ $name }}"
+              name="{{ $name }}"
               class="form-control @error($name) is-invalid @enderror"
               placeholder="{{ $placeholder ?? '' }}"
     >{{ old($name) ?? $value ?? $entity->$name ?? '' }}</textarea>

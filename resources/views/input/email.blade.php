@@ -1,5 +1,7 @@
 <div class="mb-3">
+    <label for="{{ $name }}">{{ $placeholder ?? '' }}</label>
     <input type="email"
+           id="{{ $name }}"
            name="{{ $name }}"
            class="form-control @error($name) is-invalid @enderror"
            placeholder="{{ $placeholder ?? '' }}"
