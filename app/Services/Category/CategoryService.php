@@ -5,6 +5,7 @@ namespace App\Services\Category;
 use App\Models\Category;
 use App\Services\BaseService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CategoryService extends BaseService implements CategoryServiceInterface
@@ -49,6 +50,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             'code'              => $category->code,
             'preview_image_url' => $category->preview_image,
             'active'            => $category->active,
+            'sort'              => $category->sort,
             'parent_id'         => $category->parent_id,
         ];
     }
@@ -86,6 +88,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             'code'          => $categoryDataService->getCode(),
             'preview_image' => $categoryDataService->getPreviewImageUrl(),
             'active'        => $categoryDataService->getActive() ?? false,
+            'sort'          => $categoryDataService->getSort() ?? 0,
             'parent_id'     => $categoryDataService->getParentId(),
         ];
     }
@@ -172,5 +175,30 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         if ($category->preview_image) {
             $this->deleteImageFromStorage($category->preview_image);
         }
+    }
+
+    public function getMainCategories(): Collection
+    {
+        list($sort, $order) = $this->getDefaultSort();
+        return Category::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
+            self::getIsActiveCondition(),
+        ])->get();
+    }
+
+    public function getChildrenCategories(): Collection
+    {
+        list($sort, $order) = $this->getDefaultSort();
+        return Category::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
+            self::getIsActiveCondition(),
+        ])->get();
+    }
+
+    public function getCategoryByCode(string $code): Category
+    {
+        list($sort, $order) = $this->getDefaultSort();
+        return Category::query()->orderBy($sort, $order)->where([
+            ['code', $code],
+            self::getIsActiveCondition(),
+        ])->firstOrFail();
     }
 }

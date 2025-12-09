@@ -22,6 +22,7 @@
     @include('show.text', ['title' => 'Новинка', 'value' => $product->newTitle])
     @include('show.text', ['title' => 'Хит', 'value' => $product->hitTitle])
     @include('show.text', ['title' => 'Активность', 'value' => $product->activeTitle])
+    @include('show.text', ['title' => 'Сортировка', 'value' => $product->sort])
     @include('show.entity', ['title' => 'Категория', 'value' => $product->category, 'route' => 'category.show'])
     @include('show.entity_multiple', ['title' => 'Теги', 'values' => $product->tags, 'route' => 'tag.show'])
     @include('show.entity_multiple', ['title' => 'Цвета', 'values' => $product->colors, 'route' => 'color.show'])

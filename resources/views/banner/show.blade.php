@@ -19,6 +19,7 @@
     @include('show.entity', ['title' => 'Категория', 'value' => $banner->category, 'route' => 'category.show'])
     @include('show.text', ['title' => 'Тип баннера', 'value' => $banner->type])
     @include('show.text', ['title' => 'Активность', 'value' => $banner->activeTitle])
+    @include('show.text', ['title' => 'Сортировка', 'value' => $banner->sort])
 @endsection
 
 @section('content')

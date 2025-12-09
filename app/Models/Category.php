@@ -45,7 +45,8 @@ class Category extends Model
 
     public function children(): HasMany
     {
-        return $this->hasMany(Category::class, 'parent_id')->where([
+        list($sort, $order) = $this->getCategoryService()->getDefaultSort();
+        return $this->hasMany(Category::class, 'parent_id')->orderBy($sort, $order)->where([
             CategoryService::getIsActiveCondition(),
         ]);
     }

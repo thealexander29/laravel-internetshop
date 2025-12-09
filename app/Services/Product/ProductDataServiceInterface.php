@@ -64,6 +64,10 @@ interface ProductDataServiceInterface
 
     public function setActive(bool $active): void;
 
+    public function getSort(): int;
+
+    public function setSort(int $sort): void;
+
     public function getCategoryId(): ?int;
 
     public function setCategoryId(int $categoryId): void;

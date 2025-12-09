@@ -19,6 +19,7 @@ class ProductDataService implements ProductDataServiceInterface
     private bool $new;
     private bool $hit;
     private bool $active;
+    private ?int $sort;
     private ?int $category_id;
     private array $tag_ids = [];
     private array $color_ids = [];
@@ -48,6 +49,7 @@ class ProductDataService implements ProductDataServiceInterface
         $this->new = $data['new'] ?? false;
         $this->hit = $data['hit'] ?? false;
         $this->active = $data['active'] ?? false;
+        $this->sort = $data['sort'] ?? 0;
         $this->category_id = $data['category_id'] ?? null;
         $this->tag_ids = $data['tag_ids'] ?? [];
         $this->color_ids = $data['color_ids'] ?? [];
@@ -72,6 +74,7 @@ class ProductDataService implements ProductDataServiceInterface
             'new'                  => $this->getNew(),
             'hit'                  => $this->getHit(),
             'active'               => $this->getActive(),
+            'sort'                 => $this->getSort(),
             'category_id'          => $this->getCategoryId(),
             'tag_ids'              => $this->getTagIds(),
             'color_ids'            => $this->getColorIds(),
@@ -214,6 +217,16 @@ class ProductDataService implements ProductDataServiceInterface
     public function setActive(bool $active): void
     {
         $this->active = $active;
+    }
+
+    public function getSort(): int
+    {
+        return $this->sort ?? 0;
+    }
+
+    public function setSort(int $sort): void
+    {
+        $this->sort = $sort;
     }
 
     public function getCategoryId(): ?int

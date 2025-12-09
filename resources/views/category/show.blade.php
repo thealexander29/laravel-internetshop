@@ -14,6 +14,7 @@
     @include('show.text', ['title' => 'Код', 'value' => $category->code])
     @include('show.image', ['title' => 'Изображение', 'value' => $category->preview_image, 'alt' => 'preview_image'])
     @include('show.text', ['title' => 'Активность', 'value' => $category->activeTitle])
+    @include('show.text', ['title' => 'Сортировка', 'value' => $category->sort])
     @include('show.entity', ['title' => 'Родительская категория', 'value' => $category->parent, 'route' => 'category.show'])
 @endsection
 

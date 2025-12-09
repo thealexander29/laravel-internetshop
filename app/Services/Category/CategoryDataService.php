@@ -12,6 +12,7 @@ class CategoryDataService implements CategoryDataServiceInterface
     private ?string $preview_image_url;
     private bool $preview_image_clear;
     private bool $active;
+    private ?int $sort;
     private ?int $parent_id;
 
     public function __construct(?array $data = [])
@@ -29,6 +30,7 @@ class CategoryDataService implements CategoryDataServiceInterface
         $this->preview_image_url = $data['preview_image_url'] ?? null;
         $this->preview_image_clear = $data['preview_image_clear'] ?? false;
         $this->active = $data['active'] ?? false;
+        $this->sort = $data['sort'] ?? 0;
         $this->parent_id = $data['parent_id'] ?? null;
     }
 
@@ -41,6 +43,7 @@ class CategoryDataService implements CategoryDataServiceInterface
             'preview_image_url'   => $this->getPreviewImageUrl(),
             'preview_image_clear' => $this->getPreviewImageClear(),
             'active'              => $this->getActive(),
+            'sort'                => $this->getSort(),
             'parent_id'           => $this->getParentId(),
         ];
     }
@@ -108,6 +111,16 @@ class CategoryDataService implements CategoryDataServiceInterface
     public function setActive(bool $active): void
     {
         $this->active = $active;
+    }
+
+    public function getSort(): int
+    {
+        return $this->sort ?? 0;
+    }
+
+    public function setSort(int $sort): void
+    {
+        $this->sort = $sort;
     }
 
     public function getParentId(): ?int

@@ -11,6 +11,7 @@ class BaseService
     const BASE_CONFIG_NAME = 'base';
     const DEFAULT_PAGE = 1;
     const DEFAULT_PAGE_SIZE = 10;
+    const DEFAULT_SORT = 'id-asc';
 
     protected array $baseConfig = [];
 
@@ -78,5 +79,11 @@ class BaseService
     public function getDefaultPageSize(): int
     {
         return $this->getBaseConfig()['default_page_size'] ?? self::DEFAULT_PAGE_SIZE;
+    }
+
+    public function getDefaultSort(): array
+    {
+        $defaultSort = $this->getBaseConfig()['default_sort'] ?? self::DEFAULT_SORT;
+        return explode('-', $defaultSort);
     }
 }

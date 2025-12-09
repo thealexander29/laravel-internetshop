@@ -32,6 +32,7 @@ class UpdateRequest extends FormRequest
             'preview_image'       => 'nullable',
             'preview_image_clear' => 'nullable|integer',
             'active'              => 'nullable|integer',
+            'sort'                => 'nullable|integer',
             'parent_id'           => 'nullable|integer',
         ];
     }

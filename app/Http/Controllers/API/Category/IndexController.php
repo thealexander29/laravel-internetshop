@@ -12,9 +12,8 @@ class IndexController extends Controller
 {
     public function __invoke(): AnonymousResourceCollection
     {
-        $categories = Category::query()->whereNull('parent_id')->where([
-                CategoryService::getIsActiveCondition(),
-            ])->get();
+        $categoryService = new CategoryService();
+        $categories = $categoryService->getMainCategories();
         return TreeCategoryResource::collection($categories);
     }
 }

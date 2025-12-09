@@ -18,6 +18,7 @@
     @include('input.entity', ['name' => 'category_id', 'placeholder' => 'Выберите категорию', 'values' => $categories])
     @include('input.select', ['name' => 'type', 'placeholder' => 'Тип баннера', 'values' => \App\Models\Banner::getTypes()])
     @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность'])
+    @include('input.text', ['name' => 'sort', 'placeholder' => 'Сортировка'])
 @endsection
 
 @section('content')

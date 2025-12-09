@@ -24,7 +24,6 @@ use Illuminate\Support\Facades\DB;
 class ProductService extends BaseService implements ProductServiceInterface
 {
     const CONFIG_NAME = 'product';
-    const DEFAULT_SORT = 'id-asc';
     const TABS_LIMIT = 10;
 
     private array $config = [];
@@ -89,6 +88,7 @@ class ProductService extends BaseService implements ProductServiceInterface
             'new'                  => $product->new,
             'hit'                  => $product->hit,
             'active'               => $product->active,
+            'sort'                 => $product->sort,
             'category_id'          => $product->category_id,
             'tag_ids'              => $product->tagIds,
             'color_ids'            => $product->colorIds,
@@ -168,6 +168,7 @@ class ProductService extends BaseService implements ProductServiceInterface
             'new'            => $productDataService->getNew() ?? false,
             'hit'            => $productDataService->getHit() ?? false,
             'active'         => $productDataService->getActive() ?? false,
+            'sort'           => $productDataService->getSort() ?? 0,
             'category_id'    => $productDataService->getCategoryId(),
             'group_id'       => $productDataService->getGroupId(),
         ];
@@ -358,7 +359,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         $sort = $data['sort'] ?? '';
         $sortData = $this->getSortData();
         if (empty($sortData[$sort])) {
-            $sort = $this->getDefaultSort();
+            return $this->getDefaultSort();
         }
         return explode('-', $sort);
     }
@@ -423,21 +424,17 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $this->getConfig()['sort_data'] ?? [];
     }
 
-    private function getDefaultSort(): string
-    {
-        return $this->getConfig()['default_sort'] ?? self::DEFAULT_SORT;
-    }
-
     public function getProductTabs(array $data): array
     {
         $productTabs = [];
         $tabs = $data['tabs'] ?? [];
         $tabsLimit = $this->getTabsLimit();
+        list($sort, $order) = $this->getDefaultSort();
         foreach ($tabs as $tabName) {
             $filter = app()->make(ProductFilter::class, ['queryParams' => [
                 $tabName => 1,
             ]]);
-            $products = Product::query()->filter($filter)->limit($tabsLimit)->get();
+            $products = Product::query()->orderBy($sort, $order)->filter($filter)->limit($tabsLimit)->get();
             $productTabs[$tabName] = IndexProductResource::collection($products);
         }
         return $productTabs;

@@ -31,6 +31,7 @@ class StoreRequest extends FormRequest
             'category_id' => 'nullable|integer',
             'type'        => 'nullable|string',
             'active'      => 'nullable|integer',
+            'sort'        => 'nullable|integer',
         ];
     }
 }

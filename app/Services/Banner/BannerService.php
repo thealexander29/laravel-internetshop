@@ -6,7 +6,6 @@ use App\Models\Banner;
 use App\Services\BaseService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 
 class BannerService extends BaseService implements BannerServiceInterface
@@ -56,6 +55,7 @@ class BannerService extends BaseService implements BannerServiceInterface
             'category_id' => $banner->category_id,
             'type'        => $banner->type,
             'active'      => $banner->active,
+            'sort'        => $banner->sort,
         ];
     }
 
@@ -97,6 +97,7 @@ class BannerService extends BaseService implements BannerServiceInterface
             'category_id' => $bannerDataService->getCategoryId(),
             'type'        => $bannerDataService->getType(),
             'active'      => $bannerDataService->getActive() ?? false,
+            'sort'        => $bannerDataService->getSort() ?? 0,
         ];
     }
 
@@ -187,7 +188,8 @@ class BannerService extends BaseService implements BannerServiceInterface
     public function getBanners(array $data): Collection
     {
         $types = $data['types'] ?? [];
-        return Banner::query()->where([
+        list($sort, $order) = $this->getDefaultSort();
+        return Banner::query()->orderBy($sort, $order)->where([
             self::getIsActiveCondition(),
         ])->whereIn('type', $types)->get();
     }

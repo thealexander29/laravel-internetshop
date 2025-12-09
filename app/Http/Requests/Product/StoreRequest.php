@@ -33,6 +33,7 @@ class StoreRequest extends FormRequest
             'new'            => 'nullable|integer',
             'hit'            => 'nullable|integer',
             'active'         => 'nullable|integer',
+            'sort'           => 'nullable|integer',
             'category_id'    => 'nullable|integer',
             'tag_ids'        => 'nullable|array',
             'color_ids'      => 'nullable|array',

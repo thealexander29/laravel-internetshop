@@ -17,5 +17,6 @@
         ['title' => 'Категория', 'field' => 'category', 'type' => 'entity', 'route' => 'category.show'],
         ['title' => 'Тип баннера', 'field' => 'type', 'type' => 'text'],
         ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
+        ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text'],
     ]])
 @endsection

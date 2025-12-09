@@ -4,9 +4,8 @@ return [
     'print_sale_template'    => '-{value}%',
     'default_min_price'      => 0,
     'default_max_price'      => 99999,
-    'default_sort'           => 'id-asc',
     'sort_data'              => [
-        'id-asc'     => 'По порядку',
+        'sort-asc'   => 'По популярности',
         'title-asc'  => 'По алфавиту',
         'price-asc'  => 'По возрастанию цены',
         'price-desc' => 'По убыванию цены',

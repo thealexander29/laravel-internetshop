@@ -16,5 +16,6 @@
         ['title' => 'Изображение', 'field' => 'preview_image', 'type' => 'image', 'alt' => 'preview_image'],
         ['title' => 'Родительская категория', 'field' => 'parent', 'type' => 'entity', 'route' => 'category.show'],
         ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
+        ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text'],
     ]])
 @endsection

@@ -32,6 +32,7 @@ class UpdateRequest extends FormRequest
             'category_id' => 'nullable',
             'type'        => 'nullable',
             'active'      => 'nullable|integer',
+            'sort'        => 'nullable|integer',
         ];
     }
 }

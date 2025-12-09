@@ -14,6 +14,7 @@
     @include('input.text', ['name' => 'code', 'placeholder' => 'Код', 'entity' => $category])
     @include('input.file', ['name' => 'preview_image', 'placeholder' => 'Изображение', 'type' => 'image', 'entity' => $category])
     @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность', 'entity' => $category])
+    @include('input.text', ['name' => 'sort', 'placeholder' => 'Сортировка', 'entity' => $category])
     @include('input.entity', ['name' => 'parent_id', 'placeholder' => 'Выберите родительскую категорию', 'values' => $categories, 'entity' => $category])
 @endsection
 

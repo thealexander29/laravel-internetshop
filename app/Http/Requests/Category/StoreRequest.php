@@ -26,6 +26,7 @@ class StoreRequest extends FormRequest
             'code'          => 'required|string|unique:categories,code',
             'preview_image' => 'nullable',
             'active'        => 'nullable|integer',
+            'sort'          => 'nullable|integer',
             'parent_id'     => 'nullable|integer',
         ];
     }

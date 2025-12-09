@@ -17,6 +17,7 @@ class BannerDataService implements BannerDataServiceInterface
     private ?int $category_id;
     private ?string $type;
     private bool $active;
+    private ?int $sort;
 
     public function __construct(?array $data = [])
     {
@@ -38,6 +39,7 @@ class BannerDataService implements BannerDataServiceInterface
         $this->category_id = $data['category_id'] ?? null;
         $this->type = $data['type'] ?? null;
         $this->active = $data['active'] ?? false;
+        $this->sort = $data['sort'] ?? 0;
     }
 
     public function toArray(): array
@@ -54,6 +56,7 @@ class BannerDataService implements BannerDataServiceInterface
             'category_id' => $this->getCategoryId(),
             'type'        => $this->getType(),
             'active'      => $this->getActive(),
+            'sort'        => $this->getSort(),
         ];
     }
 
@@ -170,5 +173,15 @@ class BannerDataService implements BannerDataServiceInterface
     public function setActive(bool $active): void
     {
         $this->active = $active;
+    }
+
+    public function getSort(): int
+    {
+        return $this->sort ?? 0;
+    }
+
+    public function setSort(int $sort): void
+    {
+        $this->sort = $sort;
     }
 }

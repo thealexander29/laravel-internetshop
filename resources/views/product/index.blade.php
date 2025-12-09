@@ -19,5 +19,6 @@
         ['title' => 'Количество на складе', 'field' => 'count', 'type' => 'text'],
         ['title' => 'Категория', 'field' => 'category', 'type' => 'entity', 'route' => 'category.show'],
         ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
+        ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text'],
     ]])
 @endsection
