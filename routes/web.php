@@ -57,6 +57,15 @@ Route::group([
         Route::patch('/{group}', \App\Http\Controllers\Group\UpdateController::class)->name('group.update');
         Route::delete('/{group}', \App\Http\Controllers\Group\DeleteController::class)->name('group.delete');
     });
+    Route::group(['prefix' => 'menus'], function () {
+        Route::get('/', \App\Http\Controllers\Menu\IndexController::class)->name('menu.index');
+        Route::get('/create', \App\Http\Controllers\Menu\CreateController::class)->name('menu.create');
+        Route::post('/', \App\Http\Controllers\Menu\StoreController::class)->name('menu.store');
+        Route::get('/{menu}/edit', \App\Http\Controllers\Menu\EditController::class)->name('menu.edit');
+        Route::get('/{menu}', \App\Http\Controllers\Menu\ShowController::class)->name('menu.show');
+        Route::patch('/{menu}', \App\Http\Controllers\Menu\UpdateController::class)->name('menu.update');
+        Route::delete('/{menu}', \App\Http\Controllers\Menu\DeleteController::class)->name('menu.delete');
+    });
     Route::group(['prefix' => 'orders'], function () {
         Route::get('/', \App\Http\Controllers\Order\IndexController::class)->name('order.index');
         Route::get('/{order}/edit', \App\Http\Controllers\Order\EditController::class)->name('order.edit');

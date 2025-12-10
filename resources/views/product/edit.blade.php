@@ -20,7 +20,7 @@
     @include('input.checkbox', ['name' => 'new', 'placeholder' => 'Новинка', 'entity' => $product])
     @include('input.checkbox', ['name' => 'hit', 'placeholder' => 'Хит', 'entity' => $product])
     @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность', 'entity' => $product])
-    @include('input.text', ['name' => 'sort', 'placeholder' => 'Сортировка', 'entity' => $product])
+    @include('input.number', ['name' => 'sort', 'placeholder' => 'Сортировка', 'entity' => $product])
     @include('input.file', ['name' => 'preview_image', 'placeholder' => 'Изображение', 'type' => 'image', 'entity' => $product])
     @include('input.file_multiple', ['name' => 'product_images', 'placeholder' => 'Изображение', 'type' => 'image', 'max' => 3, 'values' => $product->productImages])
     @include('input.entity', ['name' => 'category_id', 'placeholder' => 'Выберите категорию', 'values' => $categories, 'entity' => $product])

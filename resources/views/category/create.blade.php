@@ -13,7 +13,7 @@
     @include('input.text', ['name' => 'code', 'placeholder' => 'Код'])
     @include('input.file', ['name' => 'preview_image', 'placeholder' => 'Изображение', 'type' => 'image'])
     @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность'])
-    @include('input.text', ['name' => 'sort', 'placeholder' => 'Сортировка'])
+    @include('input.number', ['name' => 'sort', 'placeholder' => 'Сортировка'])
     @include('input.entity', ['name' => 'parent_id', 'placeholder' => 'Выберите родительскую категорию', 'values' => $categories])
 @endsection
 

@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Group;
+use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
@@ -106,6 +107,27 @@ Breadcrumbs::for('group', function (BreadcrumbTrail $trail, Group $group) {
 Breadcrumbs::for('edit_group', function (BreadcrumbTrail $trail, Group $group) {
     $trail->parent('group', $group);
     $trail->push('Редактировать', route('group.edit', $group));
+});
+
+// Main > Menus
+Breadcrumbs::for('menus', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Меню', route('menu.index'));
+});
+// Main > Menus > Create
+Breadcrumbs::for('create_menu', function (BreadcrumbTrail $trail) {
+    $trail->parent('menus');
+    $trail->push('Добавить', route('menu.create'));
+});
+// Main > Menus > [Menu]
+Breadcrumbs::for('menu', function (BreadcrumbTrail $trail, Menu $menu) {
+    $trail->parent('menus');
+    $trail->push($menu->title, route('menu.show', $menu));
+});
+// Main > Menus > [Menu] > Edit
+Breadcrumbs::for('edit_menu', function (BreadcrumbTrail $trail, Menu $menu) {
+    $trail->parent('menu', $menu);
+    $trail->push('Редактировать', route('menu.edit', $menu));
 });
 
 // Main > Orders

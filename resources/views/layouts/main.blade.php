@@ -202,6 +202,12 @@
                             <p>Баннеры</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('menu.index') }}" class="nav-link">
+                            <i class="nav-icon bi bi-table"></i>
+                            <p>Меню</p>
+                        </a>
+                    </li>
                     @can('viewAny', \App\Models\User::class)
                         <li class="nav-item">
                             <a href="{{ route('user.index') }}" class="nav-link">

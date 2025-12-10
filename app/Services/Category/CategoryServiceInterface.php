@@ -3,6 +3,7 @@
 namespace App\Services\Category;
 
 use App\Models\Category;
+use Illuminate\Database\Eloquent\Collection;
 
 interface CategoryServiceInterface
 {
@@ -11,4 +12,10 @@ interface CategoryServiceInterface
     public function updateCategory(): Category;
 
     public function deleteCategory(): bool;
+
+    public function getMainCategories(): Collection;
+
+    public function getChildrenCategories(): Collection;
+
+    public function getCategoryByCode(string $code): Category;
 }

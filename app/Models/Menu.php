@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Traits\WithActive;
+use App\Services\Menu\MenuService;
+use Illuminate\Database\Eloquent\Model;
+
+class Menu extends Model
+{
+    use WithActive;
+
+    const TYPE_HEADER = 'header';
+    const TYPE_FOOTER = 'footer';
+
+    protected $table = 'menus';
+    protected $guarded = false;
+    private ?MenuService $menuService = null;
+
+    public function initMenuService(): void
+    {
+        $this->menuService = new MenuService($this);
+    }
+
+    public function getMenuService(): MenuService
+    {
+        if ($this->menuService === null) {
+            $this->initMenuService();
+        }
+        return $this->menuService;
+    }
+
+    static function getTypes(): array
+    {
+        return [
+            self::TYPE_HEADER => self::TYPE_HEADER,
+            self::TYPE_FOOTER => self::TYPE_FOOTER,
+        ];
+    }
+}

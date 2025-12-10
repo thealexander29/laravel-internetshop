@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\WithActive;
+use App\Services\Banner\BannerService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,6 +20,20 @@ class Banner extends Model
 
     protected $table = 'banners';
     protected $guarded = false;
+    private ?BannerService $bannerService = null;
+
+    public function initBannerService(): void
+    {
+        $this->bannerService = new BannerService($this);
+    }
+
+    public function getBannerService(): BannerService
+    {
+        if ($this->bannerService === null) {
+            $this->initBannerService();
+        }
+        return $this->bannerService;
+    }
 
     static function getTypes(): array
     {

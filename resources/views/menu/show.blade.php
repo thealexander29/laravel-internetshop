@@ -1,0 +1,22 @@
+@extends('layouts.main')
+
+@section('title')
+    {{ $menu->title }}
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('menu', $menu) }}
+@endsection
+
+@section('show_table_body')
+    @include('show.text', ['title' => 'ID', 'value' => $menu->id])
+    @include('show.text', ['title' => 'Заголовок', 'value' => $menu->title])
+    @include('show.text', ['title' => 'Ссылка', 'value' => $menu->url])
+    @include('show.text', ['title' => 'Тип меню', 'value' => $menu->type])
+    @include('show.text', ['title' => 'Активность', 'value' => $menu->activeTitle])
+    @include('show.text', ['title' => 'Сортировка', 'value' => $menu->sort])
+@endsection
+
+@section('content')
+    @include('page.show', ['entityName' => 'menu', 'entity' => $menu])
+@endsection

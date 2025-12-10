@@ -3,6 +3,7 @@
 namespace App\Services\Banner;
 
 use App\Models\Banner;
+use Illuminate\Database\Eloquent\Collection;
 
 interface BannerServiceInterface
 {
@@ -11,4 +12,6 @@ interface BannerServiceInterface
     public function updateBanner(): Banner;
 
     public function deleteBanner(): bool;
+
+    public function getBanners(array $data): Collection;
 }

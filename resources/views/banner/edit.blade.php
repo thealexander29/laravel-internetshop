@@ -19,7 +19,7 @@
     @include('input.entity', ['name' => 'category_id', 'placeholder' => 'Выберите категорию', 'values' => $categories, 'entity' => $banner])
     @include('input.select', ['name' => 'type', 'placeholder' => 'Тип баннера', 'values' => \App\Models\Banner::getTypes(), 'entity' => $banner])
     @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность', 'entity' => $banner])
-    @include('input.text', ['name' => 'sort', 'placeholder' => 'Сортировка', 'entity' => $banner])
+    @include('input.number', ['name' => 'sort', 'placeholder' => 'Сортировка', 'entity' => $banner])
 @endsection
 
 @section('content')
