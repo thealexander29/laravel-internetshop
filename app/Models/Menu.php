@@ -11,7 +11,8 @@ class Menu extends Model
     use WithActive;
 
     const TYPE_HEADER = 'header';
-    const TYPE_FOOTER = 'footer';
+    const TYPE_FOOTER_USEFUL = 'footer_useful';
+    const TYPE_FOOTER_INFORMATION = 'footer_information';
 
     protected $table = 'menus';
     protected $guarded = false;
@@ -33,8 +34,9 @@ class Menu extends Model
     static function getTypes(): array
     {
         return [
-            self::TYPE_HEADER => self::TYPE_HEADER,
-            self::TYPE_FOOTER => self::TYPE_FOOTER,
+            self::TYPE_HEADER             => self::TYPE_HEADER,
+            self::TYPE_FOOTER_USEFUL      => self::TYPE_FOOTER_USEFUL,
+            self::TYPE_FOOTER_INFORMATION => self::TYPE_FOOTER_INFORMATION,
         ];
     }
 }

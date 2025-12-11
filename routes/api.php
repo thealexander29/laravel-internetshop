@@ -33,6 +33,8 @@ Route::post('/cart', \App\Http\Controllers\API\Cart\IndexController::class);
 Route::get('/categories', \App\Http\Controllers\API\Category\IndexController::class);
 Route::get('/categories/{code}', \App\Http\Controllers\API\Category\ShowController::class);
 
+Route::post('/menus', \App\Http\Controllers\API\Menu\IndexController::class);
+
 Route::post('/products', \App\Http\Controllers\API\Product\IndexController::class);
 Route::post('/products/filters', \App\Http\Controllers\API\Product\FilterListController::class);
 Route::get('/products/sorts', \App\Http\Controllers\API\Product\SortListController::class);
