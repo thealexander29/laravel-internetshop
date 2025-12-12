@@ -3,13 +3,16 @@
 namespace App\Models;
 
 use App\Models\Traits\WithActive;
+use App\Models\Traits\WithTree;
 use App\Services\Menu\MenuService;
 use Illuminate\Database\Eloquent\Model;
 
 class Menu extends Model
 {
     use WithActive;
+    use WithTree;
 
+    const TYPE_CATALOG = 'catalog';
     const TYPE_HEADER = 'header';
     const TYPE_FOOTER_USEFUL = 'footer_useful';
     const TYPE_FOOTER_INFORMATION = 'footer_information';
@@ -34,6 +37,7 @@ class Menu extends Model
     static function getTypes(): array
     {
         return [
+            self::TYPE_CATALOG            => self::TYPE_CATALOG,
             self::TYPE_HEADER             => self::TYPE_HEADER,
             self::TYPE_FOOTER_USEFUL      => self::TYPE_FOOTER_USEFUL,
             self::TYPE_FOOTER_INFORMATION => self::TYPE_FOOTER_INFORMATION,

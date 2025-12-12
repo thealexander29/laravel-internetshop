@@ -185,10 +185,20 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         ])->get();
     }
 
-    public function getChildrenCategories(): Collection
+    public function getMainCategoryIds(): array
     {
+        $mainCategoryIds = [];
+        foreach ($this->getMainCategories() as $category) {
+            $mainCategoryIds[] = $category->id;
+        }
+        return $mainCategoryIds;
+    }
+
+    public function getSecondLevelCategories(): Collection
+    {
+        $mainCategoryIds = $this->getMainCategoryIds();
         list($sort, $order) = $this->getDefaultSort();
-        return Category::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
+        return Category::query()->orderBy($sort, $order)->whereIn('parent_id', $mainCategoryIds)->where([
             self::getIsActiveCondition(),
         ])->get();
     }

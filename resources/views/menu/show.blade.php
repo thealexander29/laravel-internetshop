@@ -15,6 +15,7 @@
     @include('show.text', ['title' => 'Тип меню', 'value' => $menu->type])
     @include('show.text', ['title' => 'Активность', 'value' => $menu->activeTitle])
     @include('show.text', ['title' => 'Сортировка', 'value' => $menu->sort])
+    @include('show.entity', ['title' => 'Родительский элемент меню', 'value' => $menu->parent, 'route' => 'menu.show'])
 @endsection
 
 @section('content')

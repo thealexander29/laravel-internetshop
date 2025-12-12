@@ -3,16 +3,17 @@
 namespace App\Models;
 
 use App\Models\Traits\WithActive;
+use App\Models\Traits\WithTree;
 use App\Services\Category\CategoryService;
 use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
     use WithActive;
+    use WithTree;
 
     protected $table = 'categories';
     protected $guarded = false;
@@ -36,37 +37,6 @@ class Category extends Model
         return $this->hasMany(Product::class)->where([
             ProductService::getIsActiveCondition(),
         ]);
-    }
-
-    public function parent(): BelongsTo
-    {
-        return $this->belongsTo(Category::class);
-    }
-
-    public function children(): HasMany
-    {
-        list($sort, $order) = $this->getCategoryService()->getDefaultSort();
-        return $this->hasMany(Category::class, 'parent_id')->orderBy($sort, $order)->where([
-            CategoryService::getIsActiveCondition(),
-        ]);
-    }
-
-    public function getAllIdsAttribute(): array
-    {
-        $categoryIds = [$this->id];
-        foreach ($this->children as $child) {
-            $categoryIds = array_merge($categoryIds, $child->allIds);
-        }
-        return $categoryIds;
-    }
-
-    public function getAllChildrenAttribute(): Collection
-    {
-        $children = $this->children;
-        foreach ($this->children as $child) {
-            $children = $children->merge($child->allChildren);
-        }
-        return $children;
     }
 
     public function getAllProductsAttribute(): Collection

@@ -2,8 +2,11 @@
 
 namespace App\Services\Menu;
 
+use App\Http\Resources\Category\TreeCategoryResource;
+use App\Models\Category;
 use App\Models\Menu;
 use App\Services\BaseService;
+use App\Services\Category\CategoryService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -37,11 +40,12 @@ class MenuService extends BaseService implements MenuServiceInterface
     private function getDataFromMenu(Menu $menu): array
     {
         return [
-            'title'  => $menu->title,
-            'url'    => $menu->url,
-            'type'   => $menu->type,
-            'active' => $menu->active,
-            'sort'   => $menu->sort,
+            'title'     => $menu->title,
+            'url'       => $menu->url,
+            'type'      => $menu->type,
+            'active'    => $menu->active,
+            'sort'      => $menu->sort,
+            'parent_id' => $menu->parent_id,
         ];
     }
 
@@ -74,11 +78,12 @@ class MenuService extends BaseService implements MenuServiceInterface
     {
         $menuDataService = $this->getMenuDataService();
         return [
-            'title'  => $menuDataService->getTitle(),
-            'url'    => $menuDataService->getUrl(),
-            'type'   => $menuDataService->getType(),
-            'active' => $menuDataService->getActive() ?? false,
-            'sort'   => $menuDataService->getSort() ?? 0,
+            'title'     => $menuDataService->getTitle(),
+            'url'       => $menuDataService->getUrl(),
+            'type'      => $menuDataService->getType(),
+            'active'    => $menuDataService->getActive() ?? false,
+            'sort'      => $menuDataService->getSort() ?? 0,
+            'parent_id' => $menuDataService->getParentId(),
         ];
     }
 
@@ -126,12 +131,22 @@ class MenuService extends BaseService implements MenuServiceInterface
         return true;
     }
 
-    public function getMenus(array $data): Collection
+    public function getMainMenus(array $data): Collection
     {
         $types = $data['types'] ?? [];
         list($sort, $order) = $this->getDefaultSort();
-        return Menu::query()->orderBy($sort, $order)->where([
+        $menus = Menu::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
             self::getIsActiveCondition(),
         ])->whereIn('type', $types)->get();
+        if (in_array(Menu::TYPE_CATALOG, $types, true)) {
+            return $menus->merge($this->getCatalogMenus());
+        }
+        return $menus;
+    }
+
+    private function getCatalogMenus(): Collection
+    {
+        $categoryService = new CategoryService();
+        return $categoryService->getSecondLevelCategories();
     }
 }

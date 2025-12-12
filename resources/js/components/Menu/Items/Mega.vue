@@ -6,6 +6,7 @@
           <MenuIndexComponent :menus="menus"
                               :ulClassName="'page-dropdown-menu d-flex align-items-center justify-content-center'"
                               :liClassName="'dropdown-list'"
+                              :ulChildClassName="'dropdown'"
           ></MenuIndexComponent>
         </nav>
       </div>

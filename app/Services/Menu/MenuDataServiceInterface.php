@@ -27,4 +27,8 @@ interface MenuDataServiceInterface
     public function getSort(): int;
 
     public function setSort(int $sort): void;
+
+    public function getParentId(): ?int;
+
+    public function setParentId(int $parentId): void;
 }

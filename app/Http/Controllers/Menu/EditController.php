@@ -10,6 +10,7 @@ class EditController extends Controller
 {
     public function __invoke(Menu $menu): View
     {
-        return view('menu.edit', compact('menu'));
+        $menus = Menu::all();
+        return view('menu.edit', compact('menu', 'menus'));
     }
 }

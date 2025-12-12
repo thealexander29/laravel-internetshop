@@ -15,7 +15,7 @@ interface CategoryServiceInterface
 
     public function getMainCategories(): Collection;
 
-    public function getChildrenCategories(): Collection;
+    public function getSecondLevelCategories(): Collection;
 
     public function getCategoryByCode(string $code): Category;
 }

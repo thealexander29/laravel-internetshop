@@ -14,6 +14,7 @@
     @include('input.select', ['name' => 'type', 'placeholder' => 'Тип меню', 'values' => \App\Models\Menu::getTypes()])
     @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность'])
     @include('input.number', ['name' => 'sort', 'placeholder' => 'Сортировка'])
+    @include('input.entity', ['name' => 'parent_id', 'placeholder' => 'Выберите родительский элемент меню', 'values' => $menus])
 @endsection
 
 @section('content')

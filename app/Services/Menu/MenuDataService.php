@@ -11,6 +11,7 @@ class MenuDataService implements MenuDataServiceInterface
     private ?string $type;
     private bool $active;
     private ?int $sort;
+    private ?int $parent_id;
 
     public function __construct(?array $data = [])
     {
@@ -26,16 +27,18 @@ class MenuDataService implements MenuDataServiceInterface
         $this->type = $data['type'] ?? null;
         $this->active = $data['active'] ?? false;
         $this->sort = $data['sort'] ?? 0;
+        $this->parent_id = $data['parent_id'] ?? null;
     }
 
     public function toArray(): array
     {
         return [
-            'title'  => $this->getTitle(),
-            'url'    => $this->getUrl(),
-            'type'   => $this->getType(),
-            'active' => $this->getActive(),
-            'sort'   => $this->getSort(),
+            'title'     => $this->getTitle(),
+            'url'       => $this->getUrl(),
+            'type'      => $this->getType(),
+            'active'    => $this->getActive(),
+            'sort'      => $this->getSort(),
+            'parent_id' => $this->getParentId(),
         ];
     }
 
@@ -87,5 +90,15 @@ class MenuDataService implements MenuDataServiceInterface
     public function setSort(int $sort): void
     {
         $this->sort = $sort;
+    }
+
+    public function getParentId(): ?int
+    {
+        return $this->parent_id;
+    }
+
+    public function setParentId(int $parentId): void
+    {
+        $this->parent_id = $parentId;
     }
 }

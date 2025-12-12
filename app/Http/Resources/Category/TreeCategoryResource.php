@@ -2,11 +2,9 @@
 
 namespace App\Http\Resources\Category;
 
-use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-class TreeCategoryResource extends JsonResource
+class TreeCategoryResource extends CategoryResource
 {
     /**
      * Transform the resource into an array.
@@ -15,14 +13,9 @@ class TreeCategoryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var Category $this */
-        return [
-            'id'        => $this->id,
-            'title'     => $this->title,
-            'code'      => $this->code,
-            'image_url' => $this->imageUrl,
-            'parent'    => new CategoryResource($this->parent),
-            'children'  => ChildrenCategoryResource::collection($this->children),
-        ];
+        return array_merge(parent::toArray($request), [
+            'parent'   => new CategoryResource($this->parent),
+            'children' => ChildrenCategoryResource::collection($this->children),
+        ]);
     }
 }

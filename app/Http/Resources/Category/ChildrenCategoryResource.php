@@ -3,9 +3,8 @@
 namespace App\Http\Resources\Category;
 
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\JsonResource;
 
-class ChildrenCategoryResource extends JsonResource
+class ChildrenCategoryResource extends CategoryResource
 {
     /**
      * Transform the resource into an array.
@@ -14,12 +13,8 @@ class ChildrenCategoryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return [
-            'id'        => $this->id,
-            'title'     => $this->title,
-            'code'      => $this->code,
-            'image_url' => $this->imageUrl,
-            'children'  => self::collection($this->children),
-        ];
+        return array_merge(parent::toArray($request), [
+            'children' => self::collection($this->children),
+        ]);
     }
 }

@@ -30,9 +30,10 @@
           </div>
           <ProductSearchComponent></ProductSearchComponent>
           <template v-if="menusLoaded">
-            <MenuIndexComponent :menus="menus.header"
+            <MenuIndexComponent :menus="menus.catalog"
                                 :ulClassName="'page-dropdown-menu'"
                                 :liClassName="'dropdown-list'"
+                                :ulChildClassName="'dropdown'"
             ></MenuIndexComponent>
           </template>
         </div>
@@ -79,7 +80,7 @@
         </div>
       </div>
       <template v-if="menusLoaded">
-        <MenuItemsMegaComponent :menus="menus.header"
+        <MenuItemsMegaComponent :menus="menus.catalog"
                                 :positionClassName="'position-relative'"
         ></MenuItemsMegaComponent>
       </template>
@@ -106,7 +107,7 @@
             <img src="http://laravel-internetshop/assets/images/logo/logo.png" alt="">
           </router-link>
           <template v-if="menusLoaded">
-            <MenuItemsMegaComponent :menus="menus.header"></MenuItemsMegaComponent>
+            <MenuItemsMegaComponent :menus="menus.catalog"></MenuItemsMegaComponent>
           </template>
         </div>
       </div>
@@ -206,6 +207,7 @@ export default {
     return {
       menusLoaded: false,
       menus: {
+        'catalog': [],
         'header': [],
         'footer_useful': [],
         'footer_information': [],

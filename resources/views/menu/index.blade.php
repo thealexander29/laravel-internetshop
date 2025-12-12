@@ -16,5 +16,6 @@
         ['title' => 'Тип меню', 'field' => 'type', 'type' => 'text'],
         ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
         ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text'],
+        ['title' => 'Родительский элемент меню', 'field' => 'parent', 'type' => 'entity', 'route' => 'menu.show'],
     ]])
 @endsection
