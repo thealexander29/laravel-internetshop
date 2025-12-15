@@ -100,7 +100,7 @@ export default {
         }
       })
       .finally(v => {
-        $(document).trigger('changed');
+        $(document).trigger('changedBanner');
       })
     },
     getProduct(sku) {

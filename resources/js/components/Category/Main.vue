@@ -41,9 +41,6 @@ export default {
           this.categoriesLoaded = true;
         }
       })
-      .finally(v => {
-        $(document).trigger('changed');
-      })
     }
   }
 }

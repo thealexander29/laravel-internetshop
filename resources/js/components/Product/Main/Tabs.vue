@@ -56,7 +56,6 @@ export default {
         if (this.tabsLoaded === false) {
           this.tabsLoaded = true;
         }
-        $(document).trigger('changed');
       })
     },
     fillTabs() {
