@@ -1,10 +1,5 @@
 <template>
-  <template v-if="isChild === false && menu.children && menu.children.length > 0">
-    <a href="" @click.prevent="">
-      <slot />
-    </a>
-  </template>
-  <template v-else-if="menu.code">
+  <template v-if="menu.code">
     <router-link :to="{name: menu.entity + '.show', params: {code: menu.code}}">
       <slot />
     </router-link>

@@ -135,16 +135,12 @@ class MenuService extends BaseService implements MenuServiceInterface
     {
         $types = $data['types'] ?? [];
         list($sort, $order) = $this->getDefaultSort();
-        $menus = Menu::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
+        return Menu::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
             self::getIsActiveCondition(),
         ])->whereIn('type', $types)->get();
-        if (in_array(Menu::TYPE_CATALOG, $types, true)) {
-            return $menus->merge($this->getCatalogMenus());
-        }
-        return $menus;
     }
 
-    private function getCatalogMenus(): Collection
+    public function getCatalogMenus(): Collection
     {
         $categoryService = new CategoryService();
         return $categoryService->getSecondLevelCategories();

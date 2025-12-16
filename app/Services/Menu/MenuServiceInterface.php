@@ -14,4 +14,6 @@ interface MenuServiceInterface
     public function deleteMenu(): bool;
 
     public function getMainMenus(array $data): Collection;
+
+    public function getCatalogMenus(): Collection;
 }

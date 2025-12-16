@@ -61,10 +61,6 @@ jQuery(function ($) {
             $(".side-cart-closer").removeClass("active");
         });
 
-        $(".slidebarfilter, .remove-sidebar").on("click", function () {
-            $(".shop-grid-sidebar").toggleClass("active");
-        });
-
         $(".varients li a").on("click", function () {
             $(".varients li a").removeClass("active");
             $(this).addClass("active");
@@ -259,6 +255,10 @@ jQuery(function ($) {
             prevArrow: '<button class="arrow-back"><i class="flaticon-left-arrow-1"></i> </button>',
             nextArrow: '<button class="arrow-next"><i class="flaticon-next-1"></i></button>',
             pauseOnHover: false
+        });
+
+        $(".slidebarfilter, .remove-sidebar").on("click", function () {
+            $(".shop-grid-sidebar").toggleClass("active");
         });
 
         /****======  niceSelect  ======*******/

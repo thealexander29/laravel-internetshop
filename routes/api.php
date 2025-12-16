@@ -34,6 +34,7 @@ Route::get('/categories', \App\Http\Controllers\API\Category\IndexController::cl
 Route::get('/categories/{code}', \App\Http\Controllers\API\Category\ShowController::class);
 
 Route::post('/menus', \App\Http\Controllers\API\Menu\IndexController::class);
+Route::post('/menus/catalog', \App\Http\Controllers\API\Menu\CatalogController::class);
 
 Route::post('/products', \App\Http\Controllers\API\Product\IndexController::class);
 Route::post('/products/filters', \App\Http\Controllers\API\Product\FilterListController::class);

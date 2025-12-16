@@ -104,6 +104,18 @@ export default {
           const menu = menus[key];
           this.menus[menu.type].push(menu);
         }
+        this.getCatalogMenus();
+      })
+    },
+    getCatalogMenus() {
+      axios.post('/api/menus/catalog', {})
+      .then(res => {
+        console.log(res);
+        const menus = res.data.data ?? [];
+        for (const key in menus) {
+          const menu = menus[key];
+          this.menus[menu.type].push(menu);
+        }
         if (this.menusLoaded === false) {
           this.menusLoaded = true;
         }

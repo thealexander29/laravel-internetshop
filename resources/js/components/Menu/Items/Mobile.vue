@@ -29,6 +29,7 @@
                             :ulClassName="'page-dropdown-menu'"
                             :liClassName="'dropdown-list'"
                             :ulChildClassName="'dropdown'"
+                            :disableParent="true"
         ></MenuIndexComponent>
       </div>
     </template>

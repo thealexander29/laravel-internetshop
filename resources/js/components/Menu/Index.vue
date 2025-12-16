@@ -2,14 +2,28 @@
   <ul :class="ulClassName ?? ''">
     <template v-for="menu in menus">
       <li :class="liClassName ?? ''">
-        <MenuUrlComponent :menu="menu" :isChild="false">
-          <span>{{ menu.title }}</span>
-          <template v-if="menu.children && menu.children.length > 0">
+        <template v-if="disableParent ?? false">
+          <a href="" @click.prevent="">
+            <MenuUrlComponent :menu="menu" :isChild="false">
+              <span>{{ menu.title }}</span>
+            </MenuUrlComponent>
+            <template v-if="menu.children && menu.children.length > 0">
             <span class="menuarrow">
               <i class="flaticon-next-1"></i>
             </span>
-          </template>
-        </MenuUrlComponent>
+            </template>
+          </a>
+        </template>
+        <template v-else>
+          <MenuUrlComponent :menu="menu" :isChild="false">
+            <span>{{ menu.title }}</span>
+            <template v-if="menu.children && menu.children.length > 0">
+            <span class="menuarrow">
+              <i class="flaticon-next-1"></i>
+            </span>
+            </template>
+          </MenuUrlComponent>
+        </template>
         <template v-if="menu.children && menu.children.length > 0">
           <ul :class="ulChildClassName ?? ''">
             <template v-for="child in menu.children">
@@ -37,7 +51,8 @@ export default {
     'ulClassName',
     'liClassName',
     'ulChildClassName',
-    'liChildClassName'
+    'liChildClassName',
+    'disableParent'
   ]
 }
 </script>
