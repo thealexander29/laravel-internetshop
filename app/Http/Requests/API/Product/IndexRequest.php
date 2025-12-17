@@ -22,17 +22,18 @@ class IndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'categories'     => 'nullable|array',
-            'colors'         => 'nullable|array',
-            'tags'           => 'nullable|array',
-            'prices'         => 'nullable|array',
-            'new'            => 'nullable|boolean',
-            'hit'            => 'nullable|boolean',
-            'sale'           => 'nullable|boolean',
-            'available'      => 'nullable|boolean',
-            'sort'           => 'nullable|string',
-            'page'           => 'nullable|integer',
-            'page_size'      => 'nullable|integer',
+            'keyword'    => 'nullable|string',
+            'categories' => 'nullable|array',
+            'colors'     => 'nullable|array',
+            'tags'       => 'nullable|array',
+            'prices'     => 'nullable|array',
+            'new'        => 'nullable|boolean',
+            'hit'        => 'nullable|boolean',
+            'sale'       => 'nullable|boolean',
+            'available'  => 'nullable|boolean',
+            'sort'       => 'nullable|string',
+            'page'       => 'nullable|integer',
+            'page_size'  => 'nullable|integer',
         ];
     }
 }

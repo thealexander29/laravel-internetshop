@@ -4,7 +4,7 @@
       <div class="row align-items-center justify-content-between">
         <div class="col-4 text-start">
           <div class="left d-lg-block d-none ">
-            <ProductSearchComponent></ProductSearchComponent>
+            <ProductSearchComponent :type="type"></ProductSearchComponent>
           </div>
           <div class="right d-lg-none d-block">
             <ul class="main-menu__widge-box d-flex align-items-center">
@@ -30,7 +30,7 @@
                 </router-link>
               </li>
               <li class="cartm">
-                <CartButtonIndexComponent :type="'desktop'"></CartButtonIndexComponent>
+                <CartButtonIndexComponent :type="type"></CartButtonIndexComponent>
               </li>
             </ul>
           </div>
@@ -55,7 +55,12 @@ export default {
   props: [
     'menus',
     'token'
-  ]
+  ],
+  data() {
+    return {
+      type: 'desktop',
+    }
+  }
 }
 </script>
 

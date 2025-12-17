@@ -79,6 +79,7 @@ export default {
       sort: null,
       defaultFilterCategory: this.categoryId ? [this.categoryId] : [],
       filter: {
+        keyword: this.$route.query.keyword ?? null,
         categories: this.categoryId ? [this.categoryId] : [],
         colors: [],
         prices: [],
@@ -97,6 +98,7 @@ export default {
   methods: {
     getProducts(page = 1) {
       axios.post('/api/products', {
+        'keyword': this.filter.keyword ?? null,
         'categories': this.filter.categories ?? [],
         'colors': this.filter.colors ?? [],
         'prices': this.filter.prices ?? [],
@@ -123,6 +125,7 @@ export default {
     },
     applyFilter(filter) {
       this.filter = {
+        keyword: filter.keyword ?? null,
         categories: filter.categories.length > 0 ? filter.categories : this.defaultFilterCategory,
         colors: filter.colors ?? [],
         prices: filter.prices ?? [],

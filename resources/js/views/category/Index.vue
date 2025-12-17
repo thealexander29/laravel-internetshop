@@ -6,12 +6,12 @@
         <div class="row">
           <div class="col-xl-12">
             <div class="breadcrumb-content pb-60 text-center wow fadeInUp animated">
-              <h2>Shop Grid</h2>
+              <h2>{{ title }}</h2>
               <div class="breadcrumb-menu">
                 <ul>
                   <li><a href="index.html"><i class="flaticon-home pe-2"></i>Home</a></li>
                   <li> <i class="flaticon-next"></i> </li>
-                  <li class="active">Shop Grid</li>
+                  <li class="active">{{ title }}</li>
                 </ul>
               </div>
             </div>
@@ -49,6 +49,7 @@ export default {
     return {
       categoriesLoaded: false,
       categories: [],
+      title: this.$route.query.keyword ? 'Результаты поиска' : 'Каталог',
     }
   },
   methods: {

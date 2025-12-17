@@ -54,6 +54,7 @@ export default {
     return {
       filterList: [],
       filter: {
+        'keyword': this.$route.query.keyword ?? null,
         'categories': [],
         'colors': [],
         'prices': [],

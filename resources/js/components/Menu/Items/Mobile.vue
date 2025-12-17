@@ -10,7 +10,7 @@
               <span></span>
             </div>
             <LayoutLogoComponent :aClassName="'logo'"></LayoutLogoComponent>
-            <CartButtonIndexComponent :type="'mobile'"></CartButtonIndexComponent>
+            <CartButtonIndexComponent :type="type"></CartButtonIndexComponent>
           </div>
         </div>
       </div>
@@ -24,7 +24,7 @@
           <i class="flaticon-cross"></i>
         </span>
         </div>
-        <ProductSearchComponent></ProductSearchComponent>
+        <ProductSearchComponent :type="type"></ProductSearchComponent>
         <MenuIndexComponent :menus="menus.catalog"
                             :ulClassName="'page-dropdown-menu'"
                             :liClassName="'dropdown-list'"
@@ -53,7 +53,12 @@ export default {
   props: [
     'menus',
     'withCatalogMenu'
-  ]
+  ],
+  data() {
+    return {
+      type: 'mobile',
+    }
+  }
 }
 </script>
 

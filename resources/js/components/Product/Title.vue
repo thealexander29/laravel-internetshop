@@ -39,6 +39,18 @@
       <h6>{{ product.title }} <span>{{ product.print_price }}</span></h6>
     </router-link>
   </template>
+  <template v-else-if="type === 'search'">
+    <router-link :to="routerLinkTo"
+                 @click="$emit('hide-products')"
+    >
+      <img :src="product.image_url"
+           :alt="product.title"
+           width="50px"
+           height="50px"
+      >
+      <span class="m-2">{{ product.title }}</span>
+    </router-link>
+  </template>
 </template>
 
 <script>

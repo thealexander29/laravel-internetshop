@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 class ProductFilter extends AbstractFilter
 {
     const FILTER_CALLBACK_NAMES = [
+        'keyword',
         'categories',
         'colors',
         'prices',
@@ -26,6 +27,19 @@ class ProductFilter extends AbstractFilter
             $callbacks[$callbackName] = [$this, $callbackName];
         }
         return $callbacks;
+    }
+
+    public function keyword(Builder $builder, string $value): void
+    {
+        if (empty($value)) {
+            return;
+        }
+        $builder->whereAny([
+            'title',
+            'description',
+            'content',
+            'sku',
+        ], 'like', "%{$value}%");
     }
 
     public function categories(Builder $builder, array $values): void
