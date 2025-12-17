@@ -4,7 +4,9 @@
       <li :class="liClassName ?? ''">
         <template v-if="disableParent ?? false">
           <a href="" @click.prevent="">
-            <MenuUrlComponent :menu="menu" :isChild="false">
+            <MenuUrlComponent :menu="menu"
+                              :isChild="false"
+            >
               <span>{{ menu.title }}</span>
             </MenuUrlComponent>
             <template v-if="menu.children && menu.children.length > 0">
@@ -15,7 +17,10 @@
           </a>
         </template>
         <template v-else>
-          <MenuUrlComponent :menu="menu" :isChild="false">
+          <MenuUrlComponent :menu="menu"
+                            :isChild="false"
+                            :class="parentClassName ?? ''"
+          >
             <span>{{ menu.title }}</span>
             <template v-if="menu.children && menu.children.length > 0">
             <span class="menuarrow">
@@ -52,6 +57,7 @@ export default {
     'liClassName',
     'ulChildClassName',
     'liChildClassName',
+    'parentClassName',
     'disableParent'
   ]
 }

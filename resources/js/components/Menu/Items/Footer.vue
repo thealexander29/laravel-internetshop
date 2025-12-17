@@ -6,6 +6,7 @@
       </div>
       <MenuIndexComponent :menus="menus"
                           :ulClassName="'footer-links'"
+                          :parentClassName="'mb-2'"
       ></MenuIndexComponent>
     </div>
   </div>
