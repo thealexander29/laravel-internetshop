@@ -239,7 +239,7 @@ export default {
     setOrderStatus(orderId, action) {
       const $buttons = $('input[type=submit]');
       $buttons.prop('disabled', true);
-      axios.patch(`/api/order/${orderId}/${action}`, {})
+      axios.patch(`/api/orders/${orderId}/${action}`, {})
       .then( res => {
         console.log(res);
         this.response = res.data;

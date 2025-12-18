@@ -1,7 +1,7 @@
 <template>
-  <header class="header-default">
+  <template v-if="menusLoaded && catalogMenusLoaded">
+    <header class="header-default">
     <!-- Start Desktop Menu -->
-    <template v-if="menusLoaded">
       <div class="menubox">
         <MenuItemsMobileComponent :menus="menus" :withCatalogMenu="true"></MenuItemsMobileComponent>
         <MenuItemsDesktopComponent :menus="menus" :token="token"></MenuItemsDesktopComponent>
@@ -18,16 +18,14 @@
           </div>
         </div>
       </div>
-    </template>
-  </header>
-  <router-view :key="$route.fullPath"></router-view>
-  <footer class="footer-default">
-    <!--Start Footer-->
-    <div class="footer-default__main-footer position-relative">
-      <div class="container">
-        <div class="row">
-          <LayoutCompanyComponent></LayoutCompanyComponent>
-          <template v-if="menusLoaded">
+    </header>
+    <router-view :key="$route.fullPath"></router-view>
+    <footer class="footer-default">
+      <!--Start Footer-->
+      <div class="footer-default__main-footer position-relative">
+        <div class="container">
+          <div class="row">
+            <LayoutCompanyComponent></LayoutCompanyComponent>
             <MenuItemsFooterComponent :menus="menus.footer_useful"
                                       :title="'Полезное'"
                                       :xlClassName="'col-xl-2'"
@@ -36,14 +34,14 @@
                                       :title="'Информация'"
                                       :xlClassName="'col-xl-3'"
             ></MenuItemsFooterComponent>
-          </template>
-          <SubscribeFooterComponent></SubscribeFooterComponent>
+            <SubscribeFooterComponent></SubscribeFooterComponent>
+          </div>
         </div>
       </div>
-    </div>
-    <!-- footer-bottom Footer-->
-    <LayoutCopyrightComponent></LayoutCopyrightComponent>
-  </footer>
+      <!-- footer-bottom Footer-->
+      <LayoutCopyrightComponent></LayoutCopyrightComponent>
+    </footer>
+  </template>
 </template>
 
 <script>
@@ -75,6 +73,7 @@ export default {
   data() {
     return {
       menusLoaded: false,
+      catalogMenusLoaded: false,
       menus: {
         'catalog': [],
         'header': [],
@@ -86,6 +85,7 @@ export default {
   },
   mounted() {
     this.getMenus();
+    this.getCatalogMenus();
     this.getToken();
     $(document).trigger('changed');
   },
@@ -104,7 +104,9 @@ export default {
           const menu = menus[key];
           this.menus[menu.type].push(menu);
         }
-        this.getCatalogMenus();
+        if (this.menusLoaded === false) {
+          this.menusLoaded = true;
+        }
       })
     },
     getCatalogMenus() {
@@ -116,8 +118,8 @@ export default {
           const menu = menus[key];
           this.menus[menu.type].push(menu);
         }
-        if (this.menusLoaded === false) {
-          this.menusLoaded = true;
+        if (this.catalogMenusLoaded === false) {
+          this.catalogMenusLoaded = true;
         }
       })
       .finally(v => {

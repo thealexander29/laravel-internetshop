@@ -53,6 +53,11 @@ const router = createRouter({
             component: () => import('../views/auth/Register.vue'),
         },
         {
+            path: '/unsubscribe',
+            name: 'subscription.delete',
+            component: () => import('../views/subscription/Delete.vue'),
+        },
+        {
             path: '/404',
             name: 'error.404',
             component: () => import('../views/error/404.vue'),

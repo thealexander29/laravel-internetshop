@@ -6,14 +6,21 @@
       </div>
       <div class="footer-newsletter">
         <p class="text">Введите Email адрес для подписки на новости</p>
-        <form action="#0" class="footer-default__subscrib-form">
+        <form class="footer-default__subscrib-form">
           <div class="footer-input-box">
             <input type="email"
                    placeholder="Email адрес"
-                   name="email"
+                   v-model="email"
             >
-            <button type="submit" class="subscribe_btn">Подписаться</button>
+            <button type="submit"
+                    class="subscribe_btn"
+                    @click.prevent="subscribe"
+            >Подписаться</button>
           </div>
+          <template v-if="success">
+            <span class="text-success">Вы успешно подписаны</span>
+          </template>
+          <ErrorIndexComponent :errors="errors.email"></ErrorIndexComponent>
         </form>
       </div>
     </div>
@@ -21,8 +28,41 @@
 </template>
 
 <script>
+import ErrorIndexComponent from "@/components/Error/Index.vue";
+
 export default {
-  name: 'SubscribeFooterComponent'
+  name: 'SubscribeFooterComponent',
+  components: {
+    ErrorIndexComponent,
+  },
+  data() {
+    return {
+      email: null,
+      success: false,
+      errors: {},
+    }
+  },
+  methods: {
+    subscribe() {
+      this.success = false;
+      this.errors = {};
+      axios.patch('/api/subscriptions/news', {
+        'email': this.email,
+      })
+      .then( res => {
+        console.log(res);
+        this.email = null;
+        this.success = true;
+      })
+      .catch(err => {
+        console.log(err.response);
+        this.errors = err.response.data.errors;
+      })
+      .finally(v => {
+        $(document).trigger('changed');
+      })
+    }
+  }
 }
 </script>
 
