@@ -23,17 +23,19 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'               => 'required|string',
-            'code'                => [
+            'title'                  => 'required|string',
+            'code'                   => [
                 'required',
                 'string',
                 Rule::unique('categories')->ignore($this->category_id),
             ],
-            'preview_image'       => 'nullable',
-            'preview_image_clear' => 'nullable|integer',
-            'active'              => 'nullable|integer',
-            'sort'                => 'nullable|integer',
-            'parent_id'           => 'nullable|integer',
+            'preview_image'          => 'nullable',
+            'preview_image_clear'    => 'nullable|integer',
+            'background_image'       => 'nullable',
+            'background_image_clear' => 'nullable|integer',
+            'active'                 => 'nullable|integer',
+            'sort'                   => 'nullable|integer',
+            'parent_id'              => 'nullable|integer',
         ];
     }
 }

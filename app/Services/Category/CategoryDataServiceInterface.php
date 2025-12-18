@@ -32,6 +32,20 @@ interface CategoryDataServiceInterface
 
     public function setPreviewImageClear(bool $previewImageClear): void;
 
+    public function getBackgroundImage(): ?UploadedFile;
+
+    public function setBackgroundImage(UploadedFile $backgroundImage): void;
+
+    public function getBackgroundImageUrl(): ?string;
+
+    public function setBackgroundImageUrl(string $backgroundImageUrl): void;
+
+    public function clearBackgroundImageUrl(): void;
+
+    public function getBackgroundImageClear(): bool;
+
+    public function setBackgroundImageClear(bool $backgroundImageClear): void;
+
     public function getActive(): bool;
 
     public function setActive(bool $active): void;

@@ -22,12 +22,13 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'         => 'required|string',
-            'code'          => 'required|string|unique:categories,code',
-            'preview_image' => 'nullable',
-            'active'        => 'nullable|integer',
-            'sort'          => 'nullable|integer',
-            'parent_id'     => 'nullable|integer',
+            'title'            => 'required|string',
+            'code'             => 'required|string|unique:categories,code',
+            'preview_image'    => 'nullable',
+            'background_image' => 'nullable',
+            'active'           => 'nullable|integer',
+            'sort'             => 'nullable|integer',
+            'parent_id'        => 'nullable|integer',
         ];
     }
 }

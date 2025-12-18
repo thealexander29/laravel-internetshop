@@ -38,6 +38,11 @@ class BaseService
         return $this->getBaseConfig()['default_image'] ?? '';
     }
 
+    public function getDefaultBackgroundImage(): string
+    {
+        return $this->getBaseConfig()['default_background_image'] ?? '';
+    }
+
     protected function putImageToStorage(UploadedFile $image): string
     {
         return Storage::disk('public')->put($this->getImagePath(), $image);

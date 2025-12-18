@@ -41,17 +41,21 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         if ($categoryDataService->getPreviewImageUrl() === null && $category->preview_image) {
             $categoryDataService->setPreviewImageUrl($category->preview_image);
         }
+        if ($categoryDataService->getBackgroundImageUrl() === null && $category->background_image) {
+            $categoryDataService->setBackgroundImageUrl($category->background_image);
+        }
     }
 
     private function getDataFromCategory(Category $category): array
     {
         return [
-            'title'             => $category->title,
-            'code'              => $category->code,
-            'preview_image_url' => $category->preview_image,
-            'active'            => $category->active,
-            'sort'              => $category->sort,
-            'parent_id'         => $category->parent_id,
+            'title'                => $category->title,
+            'code'                 => $category->code,
+            'preview_image_url'    => $category->preview_image,
+            'background_image_url' => $category->background_image,
+            'active'               => $category->active,
+            'sort'                 => $category->sort,
+            'parent_id'            => $category->parent_id,
         ];
     }
 
@@ -84,12 +88,13 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     {
         $categoryDataService = $this->getCategoryDataService();
         return [
-            'title'         => $categoryDataService->getTitle(),
-            'code'          => $categoryDataService->getCode(),
-            'preview_image' => $categoryDataService->getPreviewImageUrl(),
-            'active'        => $categoryDataService->getActive() ?? false,
-            'sort'          => $categoryDataService->getSort() ?? 0,
-            'parent_id'     => $categoryDataService->getParentId(),
+            'title'            => $categoryDataService->getTitle(),
+            'code'             => $categoryDataService->getCode(),
+            'preview_image'    => $categoryDataService->getPreviewImageUrl(),
+            'background_image' => $categoryDataService->getBackgroundImageUrl(),
+            'active'           => $categoryDataService->getActive() ?? false,
+            'sort'             => $categoryDataService->getSort() ?? 0,
+            'parent_id'        => $categoryDataService->getParentId(),
         ];
     }
 
@@ -98,6 +103,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         try {
             DB::beginTransaction();
             $this->preparePreviewImage();
+            $this->prepareBackgroundImage();
             $category = Category::query()->create($this->getCategoryFormData());
             if ($category) {
                 $this->setCategory($category);
@@ -124,12 +130,27 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         $categoryDataService->setPreviewImageUrl($previewImageUrl);
     }
 
+    private function prepareBackgroundImage(): void
+    {
+        $categoryDataService = $this->getCategoryDataService();
+        $backgroundImage = $categoryDataService->getBackgroundImage();
+        if (empty($backgroundImage)) {
+            if ($categoryDataService->getBackgroundImageClear()) {
+                $categoryDataService->clearBackgroundImageUrl();
+            }
+            return;
+        }
+        $backgroundImageUrl = $this->putImageToStorage($backgroundImage);
+        $categoryDataService->setBackgroundImageUrl($backgroundImageUrl);
+    }
+
     public function updateCategory(): Category
     {
         $category = $this->getCategory();
         try {
             DB::beginTransaction();
             $this->preparePreviewImage();
+            $this->prepareBackgroundImage();
             $this->syncCategory();
             $category->update($this->getCategoryFormData());
             DB::commit();
@@ -151,6 +172,9 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         $categoryDataService = $this->getCategoryDataService();
         if ($category->preview_image && $categoryDataService->getPreviewImageUrl() !== $category->preview_image) {
             $this->deleteImageFromStorage($category->preview_image);
+        }
+        if ($category->background_image && $categoryDataService->getBackgroundImageUrl() !== $category->background_image) {
+            $this->deleteImageFromStorage($category->background_image);
         }
     }
 
@@ -174,6 +198,9 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         $category = $this->getCategory();
         if ($category->preview_image) {
             $this->deleteImageFromStorage($category->preview_image);
+        }
+        if ($category->background_image) {
+            $this->deleteImageFromStorage($category->background_image);
         }
     }
 

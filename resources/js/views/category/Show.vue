@@ -1,7 +1,9 @@
 <template>
   <main class="overflow-hidden ">
     <!--Start Breadcrumb Style2-->
-    <div class="breadcrumb-area" style="background-image: url(http://laravel-internetshop/assets/images/inner-pages/breadcum-bg.png);">
+    <div class="breadcrumb-area"
+         :style="`background-image: url(${backgroundImage});`"
+    >
       <div class="container">
         <div class="row">
           <div class="col-xl-12">
@@ -9,7 +11,9 @@
               <h2>{{ title }}</h2>
               <div class="breadcrumb-menu">
                 <ul>
-                  <li><a href="/"><i class="flaticon-home pe-2"></i>Home</a></li>
+                  <li>
+                    <router-link :to="{name: 'main.index'}">Главная</router-link>
+                  </li>
                   <li> <i class="flaticon-next"></i> </li>
                   <li class="active">{{ title }}</li>
                 </ul>
@@ -50,6 +54,7 @@ export default {
       categoriesLoaded: false,
       categories: [],
       category: null,
+      backgroundImage: '',
       title: ''
     }
   },
@@ -60,6 +65,7 @@ export default {
         console.log(res);
         this.category = res.data.data ?? null;
         this.title = this.category.title ?? '';
+        this.backgroundImage = this.category.background_image_url ?? '';
         this.categories = this.category.children ?? [];
         if (this.categoriesLoaded === false) {
           this.categoriesLoaded = true;
