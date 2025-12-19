@@ -5,11 +5,7 @@
         <div class="col-xl-12">
           <div class="error-page__inner text-center pt-120 pb-120">
             <div class="thumb wow fadeInUp animated">
-              <img src="http://laravel-internetshop/assets/images/inner-pages/error.png" alt="">
-            </div>
-            <div class="error-page__content wow fadeInUp animated">
-              <h3>Страница не найдена.</h3>
-              <p>Похоже, по этому адресу ничего не найдено.</p>
+              <img :src="imageSrc" alt="">
             </div>
           </div>
         </div>
@@ -19,8 +15,15 @@
 </template>
 
 <script>
+import Image from "@/../img/error-404.webp";
+
 export default {
-  name: 'Error404'
+  name: 'Error404',
+  data() {
+    return {
+      imageSrc: Image,
+    }
+  }
 }
 </script>
 

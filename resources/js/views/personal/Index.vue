@@ -1,25 +1,6 @@
 <template>
   <main class="overflow-hidden ">
-    <!--Start Breadcrumb Style2-->
-    <section class="breadcrumb-area" style="background-image: url(http://laravel-internetshop/assets/images/inner-pages/breadcum-bg.png);">
-      <div class="container">
-        <div class="row">
-          <div class="col-xl-12">
-            <div class="breadcrumb-content text-center wow fadeInUp animated">
-              <h2>My Account </h2>
-              <div class="breadcrumb-menu">
-                <ul>
-                  <li><a href="index.html"><i class="flaticon-home pe-2"></i>Home</a></li>
-                  <li> <i class="flaticon-next"></i> </li>
-                  <li class="active">My Account</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!--End Breadcrumb Style2-->
+    <LayoutBreadcrumbComponent></LayoutBreadcrumbComponent>
     <!--Start My Account Page-->
     <section class="my-account-page pt-120 pb-120">
       <div class="container">
@@ -60,7 +41,7 @@
                         aria-selected="false"
                 ><span>Профиль</span>
                 </button>
-                <LogoutComponent></LogoutComponent>
+                <AuthLogoutComponent></AuthLogoutComponent>
               </div>
             </div>
           </div>
@@ -103,14 +84,21 @@
 </template>
 
 <script>
-import UserShowComponent from "@/components/User/Show.vue";
+import AuthLogoutComponent from "@/components/Auth/Logout.vue";
+import LayoutBreadcrumbComponent from "@/components/Layout/Breadcrumb.vue";
 import OrderIndexComponent from "@/components/Order/Index.vue";
 import UserEditComponent from "@/components/User/Edit.vue";
-import LogoutComponent from "@/components/Logout.vue";
+import UserShowComponent from "@/components/User/Show.vue";
 
 export default {
   name: 'PersonalView',
-  components: {UserShowComponent, OrderIndexComponent, UserEditComponent, LogoutComponent},
+  components: {
+    AuthLogoutComponent,
+    LayoutBreadcrumbComponent,
+    OrderIndexComponent,
+    UserEditComponent,
+    UserShowComponent
+  },
   mounted() {
     $(document).trigger('changed');
   }

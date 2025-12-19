@@ -22,5 +22,5 @@
 @endsection
 
 @section('content')
-    @include('page.show', ['entityName' => 'product_review', 'entity' => $productReview])
+    @include('entity.show', ['entityName' => 'product_review', 'entity' => $productReview])
 @endsection

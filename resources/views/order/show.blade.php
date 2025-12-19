@@ -53,7 +53,7 @@
 
 @section('content')
     @can('update', $order)
-        @include('page.show', ['entityName' => 'order', 'entity' => $order, 'withPolicy' => true, 'buttons' => [
+        @include('entity.show', ['entityName' => 'order', 'entity' => $order, 'withPolicy' => true, 'buttons' => [
             ['name' => 'edit', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canEdit],
             ['name' => 'patch', 'route' => 'order.status.next', 'value' => 'Продвинуть', 'class' => 'btn-success', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canNext],
             ['name' => 'patch', 'route' => 'order.status.complete', 'value' => 'Завершить', 'class' => 'btn-warning', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canComplete],
@@ -63,6 +63,6 @@
             ['name' => 'patch', 'route' => 'order.payment_status.refund', 'value' => 'Вернуть оплату', 'class' => 'btn-danger', 'entityName' => 'order', 'entity' => $order, 'condition' => $order->canRefund],
         ]])
     @else
-        @include('page.show', ['entityName' => 'order', 'entity' => $order, 'withPolicy' => true, 'buttons' => []])
+        @include('entity.show', ['entityName' => 'order', 'entity' => $order, 'withPolicy' => true, 'buttons' => []])
     @endcan
 @endsection

@@ -45,9 +45,12 @@
 <script>
 import router from "@/router";
 import App from "@/App.vue";
+
 export default {
-  'name': 'RegisterComponent',
-  components: {App},
+  'name': 'AuthRegisterComponent',
+  components: {
+    App,
+  },
   data() {
     return {
       name: null,

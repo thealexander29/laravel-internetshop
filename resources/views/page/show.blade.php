@@ -1,35 +1,22 @@
-@php
-    if (isset($buttons) === false) {
-        $buttons = [
-            ['name' => 'edit', 'policy' => 'update', 'entityName' => $entityName ?? '', 'entity' => $entity ?? null],
-            ['name' => 'delete', 'policy' => 'update', 'entityName' => $entityName ?? '', 'entity' => $entity ?? null],
-        ];
-    }
-@endphp
-<div class="col-12">
-    <div class="card">
-        <div class="card-header d-flex p-3">
-            @foreach($buttons as $button)
-                @if(isset($button['condition']) === false || $button['condition'])
-                    @if(empty($withPolicy) === false && empty($button['policy']) === false)
-                        @can($button['policy'], $entity)
-                            @include("button.{$button['name']}", $button)
-                        @endcan
-                    @else
-                        @include("button.{$button['name']}", $button)
-                    @endif
-                @endif
-            @endforeach
-        </div>
-        <!-- /.card-header -->
-        <div class="card-body table-responsive p-0">
-            <table class="table table-hover text-nowrap">
-                <tbody>
-                    @yield('show_table_body')
-                </tbody>
-            </table>
-        </div>
-        <!-- /.card-body -->
-    </div>
-    <!-- /.card -->
-</div>
+@extends('layouts.main')
+
+@section('title')
+    {{ $page->title }}
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('page', $page) }}
+@endsection
+
+@section('show_table_body')
+    @include('show.text', ['title' => 'ID', 'value' => $page->id])
+    @include('show.text', ['title' => 'Наименование', 'value' => $page->title])
+    @include('show.text', ['title' => 'Код', 'value' => $page->code])
+    @include('show.image', ['title' => 'Фоновое изображение', 'value' => $page->background_image, 'alt' => 'background_image', 'height' => 60])
+    @include('show.entity', ['title' => 'Родительская страница', 'value' => $page->parent, 'route' => 'page.show'])
+    @include('show.text', ['title' => 'Контент', 'value' => $page->content])
+@endsection
+
+@section('content')
+    @include('entity.show', ['entityName' => 'page', 'entity' => $page])
+@endsection

@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-    @include('page.index', ['entityName' => 'banner', 'entities' => $banners, 'values' => [
+    @include('entity.index', ['entityName' => 'banner', 'entities' => $banners, 'values' => [
         ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
         ['title' => 'Заголовок', 'field' => 'title', 'type' => 'show', 'route' => 'banner.show'],
         ['title' => 'Изображение', 'field' => 'image', 'type' => 'image', 'alt' => 'image', 'height' => 60],

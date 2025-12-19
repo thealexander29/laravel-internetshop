@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Banner;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateRequest extends FormRequest
 {

@@ -23,5 +23,5 @@
 @endsection
 
 @section('content')
-    @include('page.edit', ['entityName' => 'banner', 'entity' => $banner])
+    @include('entity.edit', ['entityName' => 'banner', 'entity' => $banner])
 @endsection

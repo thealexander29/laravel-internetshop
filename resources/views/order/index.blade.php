@@ -9,7 +9,7 @@
 @endsection
 
 @section('content')
-    @include('page.index', ['entityName' => 'order', 'entities' => $orders, 'values' => [
+    @include('entity.index', ['entityName' => 'order', 'entities' => $orders, 'values' => [
         ['title' => 'ID', 'field' => 'id', 'type' => 'show', 'route' => 'order.show'],
         ['title' => 'Пользователь', 'field' => 'user', 'type' => 'entity', 'route' => 'user.show'],
         ['title' => 'Способ доставки', 'field' => 'shippingTitle', 'type' => 'text'],

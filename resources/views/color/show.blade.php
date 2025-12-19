@@ -15,5 +15,5 @@
 @endsection
 
 @section('content')
-    @include('page.show', ['entityName' => 'color', 'entity' => $color])
+    @include('entity.show', ['entityName' => 'color', 'entity' => $color])
 @endsection

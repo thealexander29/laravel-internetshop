@@ -5,9 +5,12 @@
 <script>
 import router from "@/router";
 import App from "@/App.vue";
+
 export default {
-  'name': 'LogoutComponent',
-  components: {App},
+  'name': 'AuthLogoutComponent',
+  components: {
+    App,
+  },
   methods: {
     logout() {
       axios.post('/api/logout', {})

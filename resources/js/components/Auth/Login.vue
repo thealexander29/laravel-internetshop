@@ -24,9 +24,12 @@
 <script>
 import router from "@/router";
 import App from "@/App.vue";
+
 export default {
-  'name': 'LoginComponent',
-  components: {App},
+  'name': 'AuthLoginComponent',
+  components: {
+    App,
+  },
   data() {
     return {
       email: null,

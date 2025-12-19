@@ -232,8 +232,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
 
     public function getCategoryByCode(string $code): Category
     {
-        list($sort, $order) = $this->getDefaultSort();
-        return Category::query()->orderBy($sort, $order)->where([
+        return Category::query()->where([
             ['code', $code],
             self::getIsActiveCondition(),
         ])->firstOrFail();

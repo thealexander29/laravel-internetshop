@@ -78,6 +78,15 @@ Route::group([
         Route::patch('/{order}/pay', [\App\Http\Controllers\Order\UpdatePaymentStatusController::class, 'pay'])->name('order.payment_status.pay');
         Route::patch('/{order}/refund', [\App\Http\Controllers\Order\UpdatePaymentStatusController::class, 'refund'])->name('order.payment_status.refund');
     });
+    Route::group(['prefix' => 'pages'], function () {
+        Route::get('/', \App\Http\Controllers\Page\IndexController::class)->name('page.index');
+        Route::get('/create', \App\Http\Controllers\Page\CreateController::class)->name('page.create');
+        Route::post('/', \App\Http\Controllers\Page\StoreController::class)->name('page.store');
+        Route::get('/{page}/edit', \App\Http\Controllers\Page\EditController::class)->name('page.edit');
+        Route::get('/{page}', \App\Http\Controllers\Page\ShowController::class)->name('page.show');
+        Route::patch('/{page}', \App\Http\Controllers\Page\UpdateController::class)->name('page.update');
+        Route::delete('/{page}', \App\Http\Controllers\Page\DeleteController::class)->name('page.delete');
+    });
     Route::group(['prefix' => 'payments'], function () {
         Route::get('/', \App\Http\Controllers\Payment\IndexController::class)->name('payment.index');
         Route::get('/create', \App\Http\Controllers\Payment\CreateController::class)->name('payment.create');

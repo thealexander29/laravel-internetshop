@@ -1,37 +1,19 @@
 <template>
   <main class="overflow-hidden ">
-    <!--Start Breadcrumb Style2-->
-    <section class="breadcrumb-area" style="background-image: url(http://laravel-internetshop/assets/images/inner-pages/breadcum-bg.png);">
-      <div class="container">
-        <div class="row">
-          <div class="col-xl-12">
-            <div class="breadcrumb-content text-center wow fadeInUp animated">
-              <h2>Login</h2>
-              <div class="breadcrumb-menu">
-                <ul>
-                  <li><a href="index.html"><i class="flaticon-home pe-2"></i>Home</a></li>
-                  <li> <i class="flaticon-next"></i> </li>
-                  <li class="active">Login</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!--End Breadcrumb Style2-->
+    <LayoutBreadcrumbComponent></LayoutBreadcrumbComponent>
     <!--Start Login Page-->
     <section class="login-page pt-120 pb-120 wow fadeInUp animated">
       <div class="container">
         <div class="row justify-content-center">
           <div class="col-xl-6 col-lg-8 col-md-9">
             <div class="login-register-form"
-                 style="background-image: url('http://laravel-internetshop/assets/images/inner-pages/login-bg.png');">
+                 :style="`background-image: url('${imageSrc}');`"
+            >
               <div class="top-title text-center ">
                 <h2>Авторизация</h2>
                 <p>Нет аккаунта? <router-link :to="{name: 'auth.register'}">Зарегистрироваться</router-link></p>
               </div>
-              <LoginComponent></LoginComponent>
+              <AuthLoginComponent></AuthLoginComponent>
             </div>
           </div>
         </div>
@@ -42,11 +24,21 @@
 </template>
 
 <script>
-import LoginComponent from "@/components/Login.vue";
+import Image from "@/../img/login-bg.png";
+import AuthLoginComponent from "@/components/Auth/Login.vue";
+import LayoutBreadcrumbComponent from "@/components/Layout/Breadcrumb.vue";
 
 export default {
   name: 'LoginView',
-  components: {LoginComponent},
+  components: {
+    AuthLoginComponent,
+    LayoutBreadcrumbComponent
+  },
+  data() {
+    return {
+      imageSrc: Image,
+    }
+  },
   mounted() {
     $(document).trigger('changed');
   }

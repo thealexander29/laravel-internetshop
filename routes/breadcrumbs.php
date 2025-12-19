@@ -9,6 +9,7 @@ use App\Models\Group;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\Shipping;
@@ -144,6 +145,27 @@ Breadcrumbs::for('order', function (BreadcrumbTrail $trail, Order $order) {
 Breadcrumbs::for('edit_order', function (BreadcrumbTrail $trail, Order $order) {
     $trail->parent('order', $order);
     $trail->push('Редактировать', route('order.edit', $order));
+});
+
+// Main > Pages
+Breadcrumbs::for('pages', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Страницы сайта', route('page.index'));
+});
+// Main > Pages > Create
+Breadcrumbs::for('create_page', function (BreadcrumbTrail $trail) {
+    $trail->parent('pages');
+    $trail->push('Добавить', route('page.create'));
+});
+// Main > Pages > [Page]
+Breadcrumbs::for('page', function (BreadcrumbTrail $trail, Page $page) {
+    $trail->parent('pages');
+    $trail->push($page->title, route('page.show', $page));
+});
+// Main > Pages > [Page] > Edit
+Breadcrumbs::for('edit_page', function (BreadcrumbTrail $trail, Page $page) {
+    $trail->parent('page', $page);
+    $trail->push('Редактировать', route('page.edit', $page));
 });
 
 // Main > Payments

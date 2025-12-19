@@ -1,25 +1,6 @@
 <template>
   <main class="overflow-hidden ">
-    <!--Start Breadcrumb Style2-->
-    <section class="breadcrumb-area" style="background-image: url(http://laravel-internetshop/assets/images/inner-pages/breadcum-bg.png);">
-      <div class="container">
-        <div class="row">
-          <div class="col-xl-12">
-            <div class="breadcrumb-content text-center wow fadeInUp animated">
-              <h2>Cart</h2>
-              <div class="breadcrumb-menu">
-                <ul>
-                  <li><a href="index.html"><i class="flaticon-home pe-2"></i>Home</a></li>
-                  <li> <i class="flaticon-next"></i> </li>
-                  <li class="active">Cart</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!--End Breadcrumb Style2-->
+    <LayoutBreadcrumbComponent></LayoutBreadcrumbComponent>
     <!--Start cart area-->
     <section class="cart-area pt-120 pb-120">
       <div class="container">
@@ -65,6 +46,7 @@
 import Cart from "@/cart.js";
 import CartIndexComponent from "@/components/Cart/Index.vue";
 import CartTitleComponent from "@/components/Cart/Title.vue";
+import LayoutBreadcrumbComponent from "@/components/Layout/Breadcrumb.vue";
 import OrderCreateComponent from "@/components/Order/Create.vue";
 import OrderSuccessComponent from "@/components/Order/Success.vue";
 import OrderTitleComponent from "@/components/Order/Title.vue";
@@ -74,6 +56,7 @@ export default {
   components: {
     CartIndexComponent,
     CartTitleComponent,
+    LayoutBreadcrumbComponent,
     OrderCreateComponent,
     OrderSuccessComponent,
     OrderTitleComponent

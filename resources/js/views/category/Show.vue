@@ -14,7 +14,9 @@
                   <li>
                     <router-link :to="{name: 'main.index'}">Главная</router-link>
                   </li>
-                  <li> <i class="flaticon-next"></i> </li>
+                  <li>
+                    <i class="flaticon-next"></i>
+                  </li>
                   <li class="active">{{ title }}</li>
                 </ul>
               </div>

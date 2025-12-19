@@ -46,6 +46,9 @@ Route::group(['prefix' => 'menus'], function () {
     Route::post('/', \App\Http\Controllers\API\Menu\IndexController::class);
     Route::post('/catalog', \App\Http\Controllers\API\Menu\CatalogController::class);
 });
+Route::group(['prefix' => 'pages'], function () {
+    Route::get('/{code}', \App\Http\Controllers\API\Page\ShowController::class);
+});
 Route::group(['prefix' => 'products'], function () {
     Route::post('/', \App\Http\Controllers\API\Product\IndexController::class);
     Route::post('/filters', \App\Http\Controllers\API\Product\FilterListController::class);

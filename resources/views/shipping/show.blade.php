@@ -15,5 +15,5 @@
 @endsection
 
 @section('content')
-    @include('page.show', ['entityName' => 'shipping', 'entity' => $shipping])
+    @include('entity.show', ['entityName' => 'shipping', 'entity' => $shipping])
 @endsection

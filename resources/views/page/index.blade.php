@@ -1,60 +1,19 @@
-@php
-    if (isset($buttons) === false) {
-        $buttons = [
-            ['name' => 'create', 'policy' => 'create', 'entityName' => $entityName ?? ''],
-        ];
-    }
-@endphp
-<div class="col-12">
-    <div class="card">
-        @foreach($buttons as $button)
-            @if(isset($button['condition']) === false || $button['condition'])
-                @if(empty($withPolicy) === false && empty($button['policy']) === false)
-                    @can($button['policy'], $entity)
-                        @include("button.{$button['name']}", $button)
-                    @endcan
-                @else
-                    @include("button.{$button['name']}", $button)
-                @endif
-            @endif
-        @endforeach
-        <!-- /.card-header -->
-        <div class="card-body table-responsive p-0">
-            <table class="table table-hover text-nowrap">
-                <thead>
-                <tr>
-                    @foreach($values as $value)
-                        <th>{{ $value['title'] }}</th>
-                    @endforeach
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($entities as $entityItem)
-                    <tr>
-                        @foreach($values as $value)
-                            @php
-                                $fieldKey = empty($value['is_multiple']) ? 'value' : 'values';
-                                if (isset($value['value'])) {
-                                    $fieldValue = $value['value'];
-                                } elseif ($value['type'] === 'show') {
-                                    $fieldValue = $entityItem;
-                                } else {
-                                    $field = $value['field'];
-                                    $fieldValue = $entityItem->$field;
-                                }
-                            @endphp
-                            <td>
-                                @include("index.{$value['type']}", array_merge($value, [
-                                    $fieldKey => $fieldValue,
-                                ]))
-                            </td>
-                        @endforeach
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
-        </div>
-        <!-- /.card-body -->
-    </div>
-    <!-- /.card -->
-</div>
+@extends('layouts.main')
+
+@section('title')
+    Страницы сайта
+@endsection
+
+@section('breadcrumbs')
+    {{ Breadcrumbs::render('pages') }}
+@endsection
+
+@section('content')
+    @include('entity.index', ['entityName' => 'page', 'entities' => $pages, 'values' => [
+        ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
+        ['title' => 'Наименование', 'field' => 'title', 'type' => 'show', 'route' => 'page.show'],
+        ['title' => 'Код', 'field' => 'code', 'type' => 'text'],
+        ['title' => 'Фоновое изображение', 'field' => 'background_image', 'type' => 'image', 'alt' => 'background_image', 'height' => 60],
+        ['title' => 'Родительская страница', 'field' => 'parent', 'type' => 'entity', 'route' => 'page.show'],
+    ]])
+@endsection

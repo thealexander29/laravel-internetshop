@@ -19,5 +19,5 @@
 @endsection
 
 @section('content')
-    @include('page.create', ['entityName' => 'category'])
+    @include('entity.create', ['entityName' => 'category'])
 @endsection

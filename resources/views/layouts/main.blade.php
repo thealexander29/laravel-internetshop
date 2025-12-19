@@ -144,74 +144,67 @@
                 >
                     <li class="nav-item">
                         <a href="{{ route('order.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-clipboard-fill"></i>
                             <p>Заказы</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('shipping.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-clipboard-fill"></i>
                             <p>Доставки</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('payment.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-clipboard-fill"></i>
                             <p>Оплаты</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('product.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-box-seam-fill"></i>
                             <p>Продукты</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('product_review.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-hand-thumbs-up-fill"></i>
                             <p>Отзывы на продукты</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('group.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-ui-checks-grid"></i>
                             <p>Группы</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('category.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-table"></i>
                             <p>Категории</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('tag.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-grip-horizontal"></i>
                             <p>Теги</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('color.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-palette"></i>
                             <p>Цвета</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('banner.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-table"></i>
                             <p>Баннеры</p>
                         </a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('menu.index') }}" class="nav-link">
-                            <i class="nav-icon bi bi-table"></i>
                             <p>Меню</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('page.index') }}" class="nav-link">
+                            <p>Страницы сайта</p>
                         </a>
                     </li>
                     @can('viewAny', \App\Models\User::class)
                         <li class="nav-item">
                             <a href="{{ route('user.index') }}" class="nav-link">
-                                <i class="nav-icon bi bi-hand-thumbs-up-fill"></i>
                                 <p>Пользователи</p>
                             </a>
                         </li>

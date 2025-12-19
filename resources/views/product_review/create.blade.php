@@ -19,5 +19,5 @@
 @endsection
 
 @section('content')
-    @include('page.create', ['entityName' => 'product_review'])
+    @include('entity.create', ['entityName' => 'product_review'])
 @endsection

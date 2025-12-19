@@ -20,5 +20,5 @@
 @endsection
 
 @section('content')
-    @include('page.edit', ['entityName' => 'category', 'entity' => $category])
+    @include('entity.edit', ['entityName' => 'category', 'entity' => $category])
 @endsection
