@@ -14,6 +14,7 @@ use App\Services\Payment\AllPaymentsService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class OrderService extends BaseService implements OrderServiceInterface
@@ -440,5 +441,10 @@ class OrderService extends BaseService implements OrderServiceInterface
             $validPayments[] = $payment;
         }
         return $validPayments;
+    }
+
+    public function getUserOrders(): Collection
+    {
+        return Order::query()->where('user_id', auth()->user()->id)->orderBy('id', 'desc')->get();
     }
 }

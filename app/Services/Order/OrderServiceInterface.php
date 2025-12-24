@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Services\Cart\CartService;
 use App\Services\Payment\AbstractPaymentService;
 use App\Services\Shipping\AbstractShippingService;
+use Illuminate\Database\Eloquent\Collection;
 
 interface OrderServiceInterface
 {
@@ -50,4 +51,10 @@ interface OrderServiceInterface
     public function getTotal(): float;
 
     public function canEdit(): bool;
+
+    public function getValidShippings(): array;
+
+    public function getValidPayments(): array;
+
+    public function getUserOrders(): Collection;
 }

@@ -1,6 +1,6 @@
 <template>
   <main class="overflow-hidden ">
-    <LayoutBreadcrumbComponent></LayoutBreadcrumbComponent>
+    <LayoutBreadcrumbComponent :title="title"></LayoutBreadcrumbComponent>
     <template v-if="categoriesLoaded">
       <!--Start Product Categories One-->
       <CategoryIndexComponent :categories="categories"></CategoryIndexComponent>

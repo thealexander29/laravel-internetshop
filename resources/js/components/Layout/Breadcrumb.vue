@@ -8,7 +8,7 @@
         <div class="row">
           <div class="col-xl-12">
             <div class="breadcrumb-content pb-60 text-center wow fadeInUp animated">
-              <h2>{{ page.title }}</h2>
+              <h2>{{ title ?? page.title }}</h2>
               <div class="breadcrumb-menu">
                 <ul>
                   <template v-if="page.parent">
@@ -22,7 +22,7 @@
                       <i class="flaticon-next"></i>
                     </li>
                   </template>
-                  <li class="active">{{ page.title }}</li>
+                  <li class="active">{{ title ?? page.title }}</li>
                 </ul>
               </div>
             </div>
@@ -37,6 +37,9 @@
 <script>
 export default {
   name: 'LayoutBreadcrumbComponent',
+  props: [
+    'title'
+  ],
   mounted() {
     this.getPageData();
   },

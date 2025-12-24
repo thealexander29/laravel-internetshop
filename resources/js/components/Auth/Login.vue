@@ -26,7 +26,7 @@ import router from "@/router";
 import App from "@/App.vue";
 
 export default {
-  'name': 'AuthLoginComponent',
+  name: 'AuthLoginComponent',
   components: {
     App,
   },

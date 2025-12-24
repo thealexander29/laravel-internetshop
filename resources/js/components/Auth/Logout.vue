@@ -7,7 +7,7 @@ import router from "@/router";
 import App from "@/App.vue";
 
 export default {
-  'name': 'AuthLogoutComponent',
+  name: 'AuthLogoutComponent',
   components: {
     App,
   },

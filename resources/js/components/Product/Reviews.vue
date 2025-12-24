@@ -56,7 +56,7 @@ export default {
       });
     },
     getUser() {
-      return axios.get('/api/personal')
+      axios.get('/api/personal')
       .then( res => {
         console.log(res);
         this.params.user = res.data.data;

@@ -1,33 +1,21 @@
 <template>
-  <template v-if="userName">
-    <h4><span>Добро пожаловать, {{ userName }}</span></h4>
-    <h5 v-if="userBalance !== null">Ваш баланс: <span>{{ userBalance }}</span>.</h5>
+  <template v-if="user">
+    <h4>
+      <span>Добро пожаловать, {{ user.name }}</span>
+    </h4>
+    <template v-if="user.balance">
+      <h5>Ваш баланс: <span>{{ user.balance }}</span>.</h5>
+    </template>
     <h5>В личном кабинете Вы можете <span>посмотреть историю заказов</span> и <span>отредактировать данные пользователя</span>.</h5>
   </template>
 </template>
 
 <script>
   export default {
-    'name': 'UserShowComponent',
-    data() {
-      return {
-        userName: null,
-        userBalance: null,
-      }
-    },
-    mounted() {
-      this.getUser();
-    },
-    methods: {
-      getUser() {
-        return axios.get('/api/personal')
-        .then( res => {
-          console.log(res);
-          this.userName = res.data.data.name;
-          this.userBalance = res.data.data.balance;
-        });
-      }
-    }
+    name: 'UserShowComponent',
+    props: [
+      'user'
+    ]
   }
 </script>
 

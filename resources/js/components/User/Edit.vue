@@ -96,17 +96,20 @@
 
 <script>
   export default {
-    'name': 'UserEditComponent',
+    name: 'UserEditComponent',
+    props: [
+      'user'
+    ],
     data() {
       return {
-        name: null,
-        surname: null,
-        patronymic: null,
-        email: null,
-        age: null,
-        gender: null,
-        genders: null,
-        address: null,
+        name: this.user.name,
+        surname: this.user.surname,
+        patronymic: this.user.patronymic,
+        email: this.user.email,
+        age: this.user.age,
+        gender: this.user.gender,
+        genders: this.user.genders,
+        address: this.user.address,
         password: null,
         passwordConfirmation: null,
         oldPassword: null,
@@ -114,28 +117,7 @@
         success: {},
       }
     },
-    mounted() {
-      this.getUser();
-    },
     methods: {
-      getUser() {
-        return axios.get('/api/personal/edit')
-        .then( res => {
-          console.log(res);
-          const user = res.data.data;
-          this.name = user.name;
-          this.surname = user.surname;
-          this.patronymic = user.patronymic;
-          this.email = user.email;
-          this.age = user.age;
-          this.gender = user.gender;
-          this.address = user.address;
-          this.genders = user.genders;
-        })
-        .finally(v => {
-          $(document).trigger('changed');
-        });
-      },
       setGender() {
         const gender = $('.gender-select .option.selected').attr('data-value');
         if (gender) {

@@ -13,7 +13,6 @@ Route::group(['namespace' => 'App\Http\Controllers\API'], function () {
 Route::group(['middleware' => 'auth:sanctum'], function () {
     Route::group(['prefix' => 'personal'], function () {
         Route::get('/', \App\Http\Controllers\API\User\ShowController::class);
-        Route::get('/edit', \App\Http\Controllers\API\User\EditController::class);
         Route::patch('/', \App\Http\Controllers\API\User\UpdateController::class);
         Route::patch('/password', \App\Http\Controllers\API\User\UpdatePasswordController::class);
     });
