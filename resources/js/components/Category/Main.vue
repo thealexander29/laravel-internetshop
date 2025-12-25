@@ -7,9 +7,9 @@
             <img :src="category.image_url" :alt="category.title">
             <div class="text">
               <h2>
-                <router-link :to="{name: 'category.show', params: {code: category.code}}">
+                <CategoryUrlComponent :category="category">
                   {{ category.title }}
-                </router-link>
+                </CategoryUrlComponent>
               </h2>
             </div>
           </div>
@@ -20,8 +20,13 @@
 </template>
 
 <script>
+import CategoryUrlComponent from "@/components/Category/Url.vue";
+
 export default {
   name: 'CategoryMainComponent',
+  components: {
+    CategoryUrlComponent
+  },
   mounted() {
     this.getCategories();
   },

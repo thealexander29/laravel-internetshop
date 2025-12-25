@@ -17,11 +17,11 @@
                 <div class="review-one__single-content" v-if="productReview.product">
                   <div class="review-one__aurthor">
                     <div class="thumb">
-                      <router-link :to="{name: 'product.show', params: {sku: productReview.product.sku}}">
+                      <ProductUrlComponent :product="productReview.product">
                         <img :src="productReview.product.image_url"
                              :alt="productReview.product.title"
                         >
-                      </router-link>
+                      </ProductUrlComponent>
                     </div>
                     <span class="quate">
                       <i class="flaticon-right-quotes-symbol"></i>
@@ -38,9 +38,9 @@
                       <span>{{ productReview.review }}</span>
                     </p>
                     <h4>{{ productReview.user_name }}</h4>
-                    <router-link :to="{name: 'product.show', params: {sku: productReview.product.sku}}">
+                    <ProductUrlComponent :product="productReview.product">
                       <span>Отзыв на продукт «{{ productReview.product.title }}»</span>
-                    </router-link>
+                    </ProductUrlComponent>
                   </div>
                 </div>
               </div>
@@ -53,8 +53,13 @@
 </template>
 
 <script>
+import ProductUrlComponent from "@/components/Product/Url.vue";
+
 export default {
   name: 'ProductReviewMainComponent',
+  components: {
+    ProductUrlComponent
+  },
   mounted() {
     this.getProductReviews();
   },

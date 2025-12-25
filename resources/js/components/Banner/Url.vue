@@ -6,18 +6,18 @@
       </a>
     </template>
     <template v-else-if="banner.product && banner.product.sku">
-      <router-link :to="{name: 'product.show', params: {sku: banner.product.sku}}"
-                   :class="`${className}`"
+      <ProductUrlComponent :product="banner.product"
+                           :className="className"
       >
         <slot />
-      </router-link>
+      </ProductUrlComponent>
     </template>
     <template v-else-if="banner.category && banner.category.code">
-      <router-link :to="{name: 'category.show', params: {code: banner.category.code}}"
-                   :class="`${className}`"
+      <CategoryUrlComponent :category="banner.category"
+                            :className="className"
       >
         <slot />
-      </router-link>
+      </CategoryUrlComponent>
     </template>
     <template v-else>
       <slot />
@@ -26,8 +26,15 @@
 </template>
 
 <script>
+import CategoryUrlComponent from "@/components/Category/Url.vue";
+import ProductUrlComponent from "@/components/Product/Url.vue";
+
 export default {
   name: 'BannerUrlComponent',
+  components: {
+    CategoryUrlComponent,
+    ProductUrlComponent
+  },
   props: [
     'banner',
     'className'

@@ -27,6 +27,17 @@
       <span class="cart-price" v-else>{{ product.print_price }}</span>
     </td>
   </template>
+  <template v-else-if="type === 'order'">
+    <template v-if="product.old_price">
+      <div class="sale">{{ product.price }}</div>
+      <div>
+        <del>{{ product.old_price }}</del>
+      </div>
+    </template>
+    <template v-else>
+      <div>{{ product.price }}</div>
+    </template>
+  </template>
 </template>
 
 <script>

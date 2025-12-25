@@ -21,11 +21,11 @@
           <template v-for="groupProduct in product.group_products">
             <li>
               <template v-for="color in groupProduct.colors">
-                <router-link :to="{name: 'product.show', params: {sku: groupProduct.sku}}"
-                             class="shop-details-top-color-sky-img"
+                <ProductUrlComponent :product="groupProduct"
+                                     :className="'shop-details-top-color-sky-img'"
                 >
                   <div :style="`width: 70px; height: 70px; background: #${color.rgb_value}`"></div>
-                </router-link>
+                </ProductUrlComponent>
               </template>
             </li>
           </template>
@@ -36,8 +36,13 @@
 </template>
 
 <script>
+import ProductUrlComponent from "@/components/Product/Url.vue";
+
 export default {
   name: 'ProductGroupIndexComponent',
+  components: {
+    ProductUrlComponent
+  },
   props: [
     'product',
     'type'

@@ -16,9 +16,11 @@ class OrderProductResource extends JsonResource
     {
         $product = $this->product;
         return [
-            'product_id'     => $this->product_id,
-            'product_sku'    => $product->sku,
-            'product_active' => $product->active,
+            'product'        => [
+                'id'     => $this->product_id,
+                'sku'    => $product->sku,
+                'active' => $product->active,
+            ],
             'title'          => $this->title,
             'sku'            => $this->sku,
             'image_url'      => $this->imageUrl,

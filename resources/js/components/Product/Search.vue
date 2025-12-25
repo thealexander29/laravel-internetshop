@@ -17,18 +17,9 @@
           <template v-for="product in products">
             <div class="m-3">
               <ProductTitleComponent :product="product"
+                                     :type="productType"
                                      @hide-products="hideProducts()"
               ></ProductTitleComponent>
-              <router-link :to="{name: 'product.show', params: {sku: product.sku}}"
-                           @click="hideProducts"
-              >
-                <img :src="product.image_url"
-                     :alt="product.title"
-                     width="50px"
-                     height="50px"
-                >
-                <span class="m-2">{{ product.title }}</span>
-              </router-link>
             </div>
           </template>
           <template v-if="products && products.length > 0">
@@ -62,7 +53,7 @@ import ProductTitleComponent from "@/components/Product/Title.vue";
 export default {
   name: 'ProductSearchComponent',
   components: {
-    ProductTitleComponent,
+    ProductTitleComponent
   },
   props: [
     'type'
@@ -73,6 +64,7 @@ export default {
       productsLoaded: false,
       products: null,
       keyword: this.$route.query.keyword ?? '',
+      productType: 'search',
     }
   },
   methods: {

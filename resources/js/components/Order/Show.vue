@@ -30,15 +30,15 @@
         <TableRowsComponent :rows="rows"
                             :tableClass="'table table-hover text-nowrap'"
         ></TableRowsComponent>
-        <OrderShowProductsComponent :order="order"></OrderShowProductsComponent>
+        <OrderProductIndexComponent :order="order"></OrderProductIndexComponent>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import OrderProductIndexComponent from "@/components/Order/Product/Index.vue";
 import OrderShowButtonsComponent from "@/components/Order/Show/Buttons.vue";
-import OrderShowProductsComponent from "@/components/Order/Show/Products.vue";
 import OrderShowResponseComponent from "@/components/Order/Show/Response.vue";
 import OrderShowTitleComponent from "@/components/Order/Show/Title.vue";
 import TableRowsComponent from "@/components/Table/Rows.vue";
@@ -46,8 +46,8 @@ import TableRowsComponent from "@/components/Table/Rows.vue";
 export default {
   name: 'OrderShowComponent',
   components: {
+    OrderProductIndexComponent,
     OrderShowButtonsComponent,
-    OrderShowProductsComponent,
     OrderShowResponseComponent,
     OrderShowTitleComponent,
     TableRowsComponent

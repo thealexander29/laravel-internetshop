@@ -2,9 +2,9 @@
   <template v-if="type === 'index' || type === 'show'">
     <template v-if="product.category">
       <template v-if="product.category.active">
-        <router-link :to="{name: 'category.show', params: {code: product.category.code}}">
+        <CategoryUrlComponent :category="product.category">
           <span>{{ product.category.title }}</span>
-        </router-link>
+        </CategoryUrlComponent>
       </template>
       <template v-else>
         <span>{{ product.category.title }}</span>
@@ -14,8 +14,13 @@
 </template>
 
 <script>
+import CategoryUrlComponent from "@/components/Category/Url.vue";
+
 export default {
   name: 'ProductCategoryTitleComponent',
+  components: {
+    CategoryUrlComponent
+  },
   props: [
     'product',
     'type'
@@ -26,5 +31,3 @@ export default {
 <style scoped>
 
 </style>
-<script setup lang="ts">
-</script>
