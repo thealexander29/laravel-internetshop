@@ -1,6 +1,6 @@
 <template>
   <main class="overflow-hidden ">
-    <LayoutBreadcrumbComponent></LayoutBreadcrumbComponent>
+    <LayoutBreadcrumbPageComponent></LayoutBreadcrumbPageComponent>
     <!--Start Login Page-->
     <section class="login-page pt-120 pb-120">
       <div class="container">
@@ -26,13 +26,13 @@
 <script>
 import Image from "@/../img/login-bg.png";
 import AuthRegisterComponent from "@/components/Auth/Register.vue";
-import LayoutBreadcrumbComponent from "@/components/Layout/Breadcrumb.vue";
+import LayoutBreadcrumbPageComponent from "@/components/Layout/Breadcrumb/Page.vue";
 
 export default {
   name: 'RegisterView',
   components: {
     AuthRegisterComponent,
-    LayoutBreadcrumbComponent
+    LayoutBreadcrumbPageComponent
   },
   data() {
     return {

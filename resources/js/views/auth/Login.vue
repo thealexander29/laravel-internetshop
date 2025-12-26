@@ -1,6 +1,6 @@
 <template>
   <main class="overflow-hidden ">
-    <LayoutBreadcrumbComponent></LayoutBreadcrumbComponent>
+    <LayoutBreadcrumbPageComponent></LayoutBreadcrumbPageComponent>
     <!--Start Login Page-->
     <section class="login-page pt-120 pb-120 wow fadeInUp animated">
       <div class="container">
@@ -26,13 +26,13 @@
 <script>
 import Image from "@/../img/login-bg.png";
 import AuthLoginComponent from "@/components/Auth/Login.vue";
-import LayoutBreadcrumbComponent from "@/components/Layout/Breadcrumb.vue";
+import LayoutBreadcrumbPageComponent from "@/components/Layout/Breadcrumb/Page.vue";
 
 export default {
   name: 'LoginView',
   components: {
     AuthLoginComponent,
-    LayoutBreadcrumbComponent
+    LayoutBreadcrumbPageComponent
   },
   data() {
     return {

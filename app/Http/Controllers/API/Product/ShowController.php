@@ -11,10 +11,8 @@ class ShowController extends Controller
 {
     public function __invoke(string $sku): ProductResource
     {
-        $product = Product::query()->where([
-            ['sku', $sku],
-            ProductService::getIsActiveCondition(),
-        ])->firstOrFail();
+        $productService = new ProductService();
+        $product = $productService->getProductBySku($sku);
         return new ProductResource($product);
     }
 }

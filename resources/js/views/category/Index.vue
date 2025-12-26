@@ -1,6 +1,6 @@
 <template>
   <main class="overflow-hidden ">
-    <LayoutBreadcrumbComponent :title="title"></LayoutBreadcrumbComponent>
+    <LayoutBreadcrumbPageComponent :title="title"></LayoutBreadcrumbPageComponent>
     <template v-if="categoriesLoaded">
       <!--Start Product Categories One-->
       <CategoryIndexComponent :categories="categories"></CategoryIndexComponent>
@@ -13,14 +13,14 @@
 </template>
 
 <script>
-import LayoutBreadcrumbComponent from "@/components/Layout/Breadcrumb.vue";
+import LayoutBreadcrumbPageComponent from "@/components/Layout/Breadcrumb/Page.vue";
 import CategoryIndexComponent from "@/components/Category/Index.vue";
 import ProductIndexComponent from "@/components/Product/Index.vue";
 
 export default {
   name: 'ProductIndex',
   components: {
-    LayoutBreadcrumbComponent,
+    LayoutBreadcrumbPageComponent,
     CategoryIndexComponent,
     ProductIndexComponent
   },

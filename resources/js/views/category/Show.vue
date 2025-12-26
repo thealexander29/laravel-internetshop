@@ -1,32 +1,10 @@
 <template>
   <main class="overflow-hidden ">
-    <!--Start Breadcrumb Style2-->
-    <div class="breadcrumb-area"
-         :style="`background-image: url(${backgroundImage});`"
-    >
-      <div class="container">
-        <div class="row">
-          <div class="col-xl-12">
-            <div class="breadcrumb-content pb-60 text-center wow fadeInUp animated">
-              <h2>{{ title }}</h2>
-              <div class="breadcrumb-menu">
-                <ul>
-                  <li>
-                    <router-link :to="{name: 'main.index'}">Главная</router-link>
-                  </li>
-                  <li>
-                    <i class="flaticon-next"></i>
-                  </li>
-                  <li class="active">{{ title }}</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!--End Breadcrumb Style2-->
     <template v-if="categoriesLoaded">
+      <LayoutBreadcrumbCatalogComponent :category="category"
+                                        :title="title"
+                                        :backgroundImage="backgroundImage"
+      ></LayoutBreadcrumbCatalogComponent>
       <!--Start Product Categories One-->
       <CategoryIndexComponent :categories="categories"></CategoryIndexComponent>
       <!--End Product Categories One-->
@@ -39,12 +17,14 @@
 
 <script>
 import CategoryIndexComponent from "@/components/Category/Index.vue";
+import LayoutBreadcrumbCatalogComponent from "@/components/Layout/Breadcrumb/Catalog.vue";
 import ProductIndexComponent from "@/components/Product/Index.vue";
 
 export default {
   name: 'CategoryShow',
   components: {
     CategoryIndexComponent,
+    LayoutBreadcrumbCatalogComponent,
     ProductIndexComponent
   },
   mounted() {

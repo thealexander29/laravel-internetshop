@@ -1,5 +1,7 @@
 <template>
-  <button @click.prevent="logout" class="nav-link"><span>Выйти</span></button>
+  <button @click.prevent="logout" class="nav-link">
+    <span>Выйти</span>
+  </button>
 </template>
 
 <script>

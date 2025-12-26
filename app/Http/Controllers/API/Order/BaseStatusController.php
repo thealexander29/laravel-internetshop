@@ -20,6 +20,7 @@ class BaseStatusController extends Controller
             'order'         => new OrderResource($order),
         ], 422);
     }
+
     protected function sendSuccessResponse(Order $order, string $message = ''): JsonResponse
     {
         return response()->json([

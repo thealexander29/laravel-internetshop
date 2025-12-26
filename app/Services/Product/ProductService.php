@@ -444,4 +444,12 @@ class ProductService extends BaseService implements ProductServiceInterface
     {
         return $this->getConfig()['tabs_limit'] ?? self::TABS_LIMIT;
     }
+
+    public function getProductBySku(string $sku): Product
+    {
+        return Product::query()->where([
+            ['sku', $sku],
+            self::getIsActiveCondition(),
+        ])->firstOrFail();
+    }
 }

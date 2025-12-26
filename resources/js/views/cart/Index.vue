@@ -1,6 +1,6 @@
 <template>
   <main class="overflow-hidden ">
-    <LayoutBreadcrumbComponent></LayoutBreadcrumbComponent>
+    <LayoutBreadcrumbPageComponent></LayoutBreadcrumbPageComponent>
     <!--Start cart area-->
     <section class="cart-area pt-120 pb-120">
       <div class="container">
@@ -46,7 +46,7 @@
 import Cart from "@/cart.js";
 import CartIndexComponent from "@/components/Cart/Index.vue";
 import CartTitleComponent from "@/components/Cart/Title.vue";
-import LayoutBreadcrumbComponent from "@/components/Layout/Breadcrumb.vue";
+import LayoutBreadcrumbPageComponent from "@/components/Layout/Breadcrumb/Page.vue";
 import OrderCreateComponent from "@/components/Order/Create.vue";
 import OrderSuccessComponent from "@/components/Order/Success.vue";
 import OrderTitleComponent from "@/components/Order/Title.vue";
@@ -56,7 +56,7 @@ export default {
   components: {
     CartIndexComponent,
     CartTitleComponent,
-    LayoutBreadcrumbComponent,
+    LayoutBreadcrumbPageComponent,
     OrderCreateComponent,
     OrderSuccessComponent,
     OrderTitleComponent

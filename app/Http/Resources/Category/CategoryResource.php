@@ -21,6 +21,7 @@ class CategoryResource extends JsonResource
             'image_url'            => $this->imageUrl,
             'background_image_url' => $this->backgroundImageUrl,
             'active'               => $this->active,
+            'parent'               => new CategoryResource($this->parent),
         ];
     }
 }
