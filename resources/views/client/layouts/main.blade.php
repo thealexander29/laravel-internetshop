@@ -8,7 +8,8 @@
         <!-- Title For This Document -->
         <title>Магазинчик</title>
         <!-- Favicon For This Document -->
-        <link rel="shortcut icon" type="image/x-icon" href="{{ asset('assets/images/logo/favicon-32x32.png') }}">
+        <link rel="icon" type="image/jpg" href="{{ asset('assets/images/logo/logo-icon.jpg') }}">
+        <link rel="shortcut icon" type="image/jpg" href="{{ asset('assets/images/logo/logo-icon.jpg') }}">
         <!-- Bootstrap 5 Css -->
         <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.5.1.1.min.css') }}">
         <!-- Google fonts -->

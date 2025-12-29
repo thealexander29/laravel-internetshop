@@ -9,6 +9,8 @@
     <meta name="title" content="@yield('title')" />
     <meta name="description" content="Магазинчик на Laravel 12 и Vue 3"/>
     <meta name="keywords" content="laravel vue"/>
+    <link rel="icon" type="image/jpg" href="{{ asset('assets/images/logo/logo-icon.jpg') }}">
+    <link rel="shortcut icon" type="image/jpg" href="{{ asset('assets/images/logo/logo-icon.jpg') }}">
     <!--end::Primary Meta Tags-->
     <!--begin::Fonts-->
     <link
