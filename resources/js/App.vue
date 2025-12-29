@@ -3,14 +3,14 @@
     <header class="header-default">
     <!-- Start Desktop Menu -->
       <div class="menubox">
-        <MenuItemsMobileComponent :menus="menus" :withCatalogMenu="true"></MenuItemsMobileComponent>
+        <MenuItemsMobileComponent :menus="menus" :withCatalogMenu="true" :token="token"></MenuItemsMobileComponent>
         <MenuItemsDesktopComponent :menus="menus" :token="token"></MenuItemsDesktopComponent>
         <MenuItemsMegaComponent :menus="menus.catalog"
                                 :positionClassName="'position-relative'"
         ></MenuItemsMegaComponent>
       </div>
       <div class="sticy-header">
-        <MenuItemsMobileComponent :menus="menus"></MenuItemsMobileComponent>
+        <MenuItemsMobileComponent :menus="menus" :token="token"></MenuItemsMobileComponent>
         <div class="container position-relative  d-lg-block d-none">
           <div class="d-flex align-items-center justify-content-between">
             <LayoutLogoComponent :aClassName="'logo me-2'"></LayoutLogoComponent>

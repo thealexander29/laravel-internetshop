@@ -25,6 +25,7 @@
         </span>
         </div>
         <ProductSearchComponent :type="type"></ProductSearchComponent>
+        <LayoutAuthComponent :token="token"></LayoutAuthComponent>
         <MenuIndexComponent :menus="menus.catalog"
                             :ulClassName="'page-dropdown-menu'"
                             :liClassName="'dropdown-list'"
@@ -39,6 +40,7 @@
 <script>
 import CartButtonIndexComponent from "@/components/Cart/Button/Index.vue";
 import MenuIndexComponent from "@/components/Menu/Index.vue";
+import LayoutAuthComponent from "@/components/Layout/Auth.vue";
 import LayoutLogoComponent from "@/components/Layout/Logo.vue";
 import ProductSearchComponent from "@/components/Product/Search.vue";
 
@@ -47,12 +49,14 @@ export default {
   components: {
     CartButtonIndexComponent,
     MenuIndexComponent,
+    LayoutAuthComponent,
     LayoutLogoComponent,
     ProductSearchComponent
   },
   props: [
     'menus',
-    'withCatalogMenu'
+    'withCatalogMenu',
+    'token'
   ],
   data() {
     return {
