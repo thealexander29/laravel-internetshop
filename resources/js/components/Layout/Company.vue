@@ -3,7 +3,7 @@
     <div class="footer-default__single-box">
       <div class="company-info">
         <div class="footer-logo">
-          <LayoutLogoComponent :fileName="'logo-2'"></LayoutLogoComponent>
+          <LayoutLogoComponent :fileName="'logo-black'"></LayoutLogoComponent>
         </div>
         <LayoutAddressComponent></LayoutAddressComponent>
       </div>

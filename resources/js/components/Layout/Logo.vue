@@ -4,14 +4,16 @@
       <img :src="logoSrc"
            alt=""
            :class="imgClassName ?? ''"
+           :width="logoWidth"
+           :height="logoHeight"
       >
     </router-link>
   </template>
 </template>
 
 <script>
-import Logo from "@/../img/logo.png";
-import Logo2 from "@/../img/logo-2.png";
+import LogoWhite from "@/../img/logo-white.jpg";
+import LogoBlack from "@/../img/logo-black.jpg";
 
 export default {
   name: 'LayoutLogoComponent',
@@ -23,13 +25,15 @@ export default {
   data() {
     return {
       logoSrc: null,
+      logoWidth: 145,
+      logoHeight: 44,
     }
   },
   mounted() {
-    if (this.fileName === 'logo-2') {
-      this.logoSrc = Logo2;
+    if (this.fileName === 'logo-black') {
+      this.logoSrc = LogoBlack;
     } else {
-      this.logoSrc = Logo;
+      this.logoSrc = LogoWhite;
     }
   }
 }
