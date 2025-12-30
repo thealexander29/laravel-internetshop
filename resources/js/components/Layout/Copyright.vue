@@ -3,7 +3,10 @@
     <div class="container">
       <div class="footer_bottom_content">
         <div class="copyright wow fadeInUp animated">
-          <p>© 2025 <router-link :to="{name: 'main.index'}">Магазинчик</router-link> Все права защищены.</p>
+          <p>
+            © 2025-{{ new Date().getFullYear() }}
+            <router-link :to="{name: 'main.index'}">Магазинчик</router-link> Все права защищены.
+          </p>
         </div>
       </div>
     </div>

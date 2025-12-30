@@ -58,6 +58,9 @@ class BaseController extends Controller
 
     protected function getMessagePhrase(int $status, ?string $message): string
     {
-        return $message ?: self::MESSAGE_PHRASES[$status];
+        if ($message) {
+            return $message;
+        }
+        return self::MESSAGE_PHRASES[$status] ?? '';
     }
 }

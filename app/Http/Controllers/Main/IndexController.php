@@ -13,15 +13,12 @@ class IndexController extends Controller
 {
     public function __invoke(): View
     {
-        $countOrders = Order::count();
-        $countProducts = Product::count();
-        $countUsers = User::count();
-        $countProductReviews = ProductReview::count();
-        return view('main.index', compact(
-            'countOrders',
-            'countProducts',
-            'countUsers',
-            'countProductReviews'
-        ));
+        $countEntities = [
+            'order' => Order::count(),
+            'product' => Product::count(),
+            'user' => User::count(),
+            'product_review' => ProductReview::count(),
+        ];
+        return view('main.index', compact('countEntities'));
     }
 }

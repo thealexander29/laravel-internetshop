@@ -1,3 +1,7 @@
+@include('partials.menu.left')
+@include('partials.menu.profile')
+@include('partials.sitename')
+
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <!--begin::Head-->
@@ -7,7 +11,7 @@
     <!--begin::Primary Meta Tags-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="title" content="@yield('title')" />
-    <meta name="description" content="Магазинчик на Laravel 12 и Vue 3"/>
+    <meta name="description" content="@yield('site_name') на Laravel 12 и Vue 3"/>
     <meta name="keywords" content="laravel vue"/>
     <link rel="icon" type="image/jpg" href="{{ asset('assets/images/logo/logo-icon.jpg') }}">
     <link rel="shortcut icon" type="image/jpg" href="{{ asset('assets/images/logo/logo-icon.jpg') }}">
@@ -73,49 +77,7 @@
             </ul>
             <!--end::Start Navbar Links-->
             <!--begin::End Navbar Links-->
-            <ul class="navbar-nav ms-auto">
-                <!--begin::User Menu Dropdown-->
-                @if (Route::has('login'))
-                    @auth
-                        <li class="nav-item dropdown user-menu">
-                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                                <span class="d-none d-md-inline">{{ auth()->user()->name }}</span>
-                            </a>
-                            <form action="{{ route('logout') }}" method="post">
-                                @csrf
-                                <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
-                                    <!--begin::Menu Body-->
-                                    <li>
-                                        <!--begin::Row-->
-                                        <div class="row">
-                                            @can('view', auth()->user())
-                                                <a href="{{ route('user.show', auth()->user()->id) }}"
-                                                   class="btn btn-default btn-flat"
-                                                >Профиль</a>
-                                            @endcan
-                                            <input type="submit" class="btn btn-default btn-flat float-end" value="Выйти">
-                                        </div>
-                                        <!--end::Row-->
-                                    </li>
-                                    <!--end::Menu Body-->
-                                </ul>
-                            </form>
-                        </li>
-                    @else
-                        <li class="nav-item dropdown user-menu">
-                            <a href="{{ route('login') }}" class="nav-link">
-                                <span class="d-none d-md-inline">Авторизация</span>
-                            </a>
-                        </li>
-                        <li class="nav-item dropdown user-menu">
-                            <a href="{{ route('register') }}" class="nav-link">
-                                <span class="d-none d-md-inline">Регистрация</span>
-                            </a>
-                        </li>
-                    @endauth
-                @endif
-                <!--end::User Menu Dropdown-->
-            </ul>
+            @yield('menu_profile')
             <!--end::End Navbar Links-->
         </div>
         <!--end::Container-->
@@ -128,93 +90,14 @@
             <!--begin::Brand Link-->
             <a href="{{ route('main.index') }}" class="brand-link">
                 <!--begin::Brand Text-->
-                <span class="brand-text fw-light">Магазинчик</span>
+                <span class="brand-text fw-light">@yield('site_name')</span>
                 <!--end::Brand Text-->
             </a>
             <!--end::Brand Link-->
         </div>
         <!--end::Sidebar Brand-->
         <!--begin::Sidebar Wrapper-->
-        <div class="sidebar-wrapper">
-            <nav class="mt-2">
-                <!--begin::Sidebar Menu-->
-                <ul
-                    class="nav sidebar-menu flex-column"
-                    data-lte-toggle="treeview"
-                    role="menu"
-                    data-accordion="false"
-                >
-                    <li class="nav-item">
-                        <a href="{{ route('order.index') }}" class="nav-link">
-                            <p>Заказы</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('shipping.index') }}" class="nav-link">
-                            <p>Доставки</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('payment.index') }}" class="nav-link">
-                            <p>Оплаты</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('product.index') }}" class="nav-link">
-                            <p>Продукты</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('product_review.index') }}" class="nav-link">
-                            <p>Отзывы на продукты</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('group.index') }}" class="nav-link">
-                            <p>Группы</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('category.index') }}" class="nav-link">
-                            <p>Категории</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('tag.index') }}" class="nav-link">
-                            <p>Теги</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('color.index') }}" class="nav-link">
-                            <p>Цвета</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('banner.index') }}" class="nav-link">
-                            <p>Баннеры</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('menu.index') }}" class="nav-link">
-                            <p>Меню</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('page.index') }}" class="nav-link">
-                            <p>Страницы сайта</p>
-                        </a>
-                    </li>
-                    @can('viewAny', \App\Models\User::class)
-                        <li class="nav-item">
-                            <a href="{{ route('user.index') }}" class="nav-link">
-                                <p>Пользователи</p>
-                            </a>
-                        </li>
-                    @endcan
-                </ul>
-                <!--end::Sidebar Menu-->
-            </nav>
-        </div>
+        @yield('menu_left')
         <!--end::Sidebar Wrapper-->
     </aside>
     <!--end::Sidebar-->
@@ -226,7 +109,11 @@
             <div class="container-fluid">
                 <!--begin::Row-->
                 <div class="row">
-                    <div class="col-sm-6"><h3 class="mb-0">@yield('title')</h3></div>
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">
+                            @yield('title')
+                        </h3>
+                    </div>
                     <div class="col-sm-6">
                         @yield('breadcrumbs')
                     </div>
@@ -255,8 +142,8 @@
     <footer class="app-footer">
         <!--begin::Copyright-->
         <strong>
-            Copyright &copy; 2014-{{ now()->year }}&nbsp;
-            <a href="{{ route('main.index') }}" class="text-decoration-none">Магазинчик</a>.
+            &copy; 2025-{{ now()->year }}&nbsp;
+            <a href="{{ route('main.index') }}" class="text-decoration-none">@yield('site_name')</a>.
         </strong>
         Все права защищены
         <!--end::Copyright-->
