@@ -10,8 +10,8 @@ class UpdatePaymentStatusController extends BaseStatusController
     public function pay(Order $order): JsonResponse
     {
         if ($order->getPaymentStatusService()->pay(true)) {
-            return $this->sendSuccessResponse($order, 'Заказ оплачен');
+            return $this->sendSuccessResponse(message: 'Заказ оплачен');
         }
-        return $this->sendErrorResponse($order);
+        return $this->sendOrderStatusErrorResponse($order);
     }
 }

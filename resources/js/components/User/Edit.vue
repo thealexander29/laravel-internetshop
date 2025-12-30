@@ -145,9 +145,6 @@
         axios.patch('/api/personal/password', this.formPassword)
         .then( res => {
           console.log(res);
-          this.formPassword.password = null;
-          this.formPassword.password_confirmation = null;
-          this.formPassword.oldPassword = null;
           this.errors = {};
           this.success.user_password = 'Пароль успешно изменен';
         })

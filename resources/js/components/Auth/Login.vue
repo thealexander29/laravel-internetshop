@@ -63,7 +63,7 @@ export default {
       });
     },
     sendLogin() {
-      axios.post('/api/login', this.form)
+      axios.post('/api/auth/login', this.form)
       .then( res => {
         console.log(res);
         App.methods.setToken(res.data.token);

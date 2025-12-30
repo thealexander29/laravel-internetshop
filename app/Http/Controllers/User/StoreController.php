@@ -5,6 +5,8 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\StoreRequest;
 use App\Models\User;
+use App\Services\User\UserDataService;
+use App\Services\User\UserService;
 use Illuminate\Http\RedirectResponse;
 
 class StoreController extends Controller
@@ -13,9 +15,8 @@ class StoreController extends Controller
     {
         $this->authorize('create', User::class);
         $data = $request->validated();
-        User::firstOrCreate([
-            'email' => $data['email'],
-        ], $data);
+        $userService = new UserService(userDataService: new UserDataService($data));
+        $userService->storeUser();
         return redirect()->route('user.index');
     }
 }

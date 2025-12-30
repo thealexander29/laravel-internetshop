@@ -15,7 +15,7 @@ export default {
   },
   methods: {
     logout() {
-      axios.post('/api/logout', {})
+      axios.post('/api/auth/logout', {})
       .then( res => {
         console.log(res);
         App.methods.removeToken();

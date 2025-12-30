@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\API\ProductReview;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Resources\ProductReview\ProductReviewResource;
 use App\Models\ProductReview;
 use App\Services\BaseService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class IndexController extends Controller
+class IndexController extends BaseController
 {
     public function __invoke(): AnonymousResourceCollection
     {

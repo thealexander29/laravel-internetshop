@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers\API\User;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\User\UpdateRequest;
 use App\Http\Resources\User\UserResource;
+use App\Services\User\AuthService;
+use App\Services\User\UserDataService;
 use Illuminate\Http\JsonResponse;
 
-class UpdateController extends Controller
+class UpdateController extends BaseController
 {
     public function __invoke(UpdateRequest $request): JsonResponse|UserResource
     {
         $data = $request->validated();
-        auth()->user()->update($data);
-        return new UserResource(auth()->user());
+        $authService = new AuthService(new UserDataService($data));
+        $user = $authService->updateUser();
+        return new UserResource($user);
     }
 }

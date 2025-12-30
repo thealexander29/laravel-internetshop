@@ -200,7 +200,7 @@ class OrderService extends BaseService implements OrderServiceInterface
     private function isValidCart(): bool
     {
         if ($this->getCartService()->isValid() === false) {
-            $this->addError('cart', 'Cart is empty');
+            $this->addError('cart', 'Корзина пуста');
             return false;
         }
         return true;
@@ -210,11 +210,11 @@ class OrderService extends BaseService implements OrderServiceInterface
     {
         $shippingService = $this->getShippingService();
         if ($shippingService === null) {
-            $this->addError('shipping', 'Shipping is empty');
+            $this->addError('shipping', 'Способ доставки не указан');
             return false;
         }
         if ($shippingService->isValid() === false) {
-            $this->addError('shipping', 'Shipping is not valid');
+            $this->addError('shipping', 'Способ доставки не действует для данного заказа');
             return false;
         }
         return true;
@@ -224,11 +224,11 @@ class OrderService extends BaseService implements OrderServiceInterface
     {
         $paymentService = $this->getPaymentService();
         if ($paymentService === null) {
-            $this->addError('payment', 'Payment is empty');
+            $this->addError('payment', 'Способ оплаты не указан');
             return false;
         }
         if ($paymentService->isValid() === false) {
-            $this->addError('payment', 'Payment is not valid');
+            $this->addError('payment', 'Способ оплаты не действует для данного заказа');
             return false;
         }
         return true;
@@ -240,7 +240,7 @@ class OrderService extends BaseService implements OrderServiceInterface
             return false;
         }
         if ($this->getShippingService()->needAddress() && empty($this->getOrderDataService()->getContactAddress())) {
-            $this->addError('contact_address', 'Address is required for selected shipping');
+            $this->addError('contact_address', 'Адрес обязателен для выбранного способа доставки');
             return false;
         }
         return true;

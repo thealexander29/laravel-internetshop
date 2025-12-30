@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers\API\Product;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Resources\Product\ProductResource;
-use App\Models\Product;
 use App\Services\Product\ProductService;
 
-class ShowController extends Controller
+class ShowController extends BaseController
 {
     public function __invoke(string $sku): ProductResource
     {

@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Services\User;
+
+use App\Models\User;
+use Exception;
+use Illuminate\Support\Facades\DB;
+
+class UserService implements UserServiceInterface
+{
+    private ?User $user = null;
+    private UserDataService $userDataService;
+
+    public function __construct(?User $user = null, ?UserDataService $userDataService = null)
+    {
+        if ($user) {
+            $this->initFromUser($user, $userDataService);
+            return;
+        }
+        if ($userDataService === null) {
+            $userDataService = new UserDataService();
+        }
+        $this->initFromUserDataService($userDataService);
+    }
+
+    private function initFromUser(User $user, ?UserDataService $userDataService = null): void
+    {
+        if ($userDataService) {
+            $this->setDefaultData($user, $userDataService);
+        } else {
+            $userDataService = new UserDataService($this->getDataFromUser($user));
+        }
+        $this->initFromUserDataService($userDataService);
+        $this->setUser($user);
+    }
+
+    private function setDefaultData(User $user, UserDataService $userDataService): void
+    {
+        if ($userDataService->getPassword() === null && $user->password) {
+            $userDataService->setPassword($user->password);
+        }
+    }
+
+    private function getDataFromUser(User $user): array
+    {
+        return [
+            'name'       => $user->name,
+            'surname'    => $user->surname,
+            'patronymic' => $user->patronymic,
+            'email'      => $user->email,
+            'age'        => $user->age,
+            'gender'     => $user->gender,
+            'address'    => $user->address,
+            'password'   => $user->password,
+            'role'       => $user->role,
+            'balance'    => $user->balance,
+        ];
+    }
+
+    private function initFromUserDataService(UserDataService $userDataService): void
+    {
+        $this->setUserDataService($userDataService);
+    }
+
+    private function setUserDataService(UserDataService $userDataService): void
+    {
+        $this->userDataService = $userDataService;
+    }
+
+    protected function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    protected function setUser(User $user): void
+    {
+        $this->user = $user;
+    }
+
+    protected function getUserDataService(): UserDataService
+    {
+        return $this->userDataService;
+    }
+
+    private function getUserFormData(): array
+    {
+        $userDataService = $this->getUserDataService();
+        return [
+            'name'       => $userDataService->getName(),
+            'surname'    => $userDataService->getSurname(),
+            'patronymic' => $userDataService->getPatronymic(),
+            'email'      => $userDataService->getEmail(),
+            'age'        => $userDataService->getAge() ?? 0,
+            'gender'     => $userDataService->getGender() ?? 0,
+            'address'    => $userDataService->getAddress(),
+            'password'   => $userDataService->getPassword(),
+            'role'       => $userDataService->getRole(),
+            'balance'    => $userDataService->getBalance() ?? 0,
+        ];
+    }
+
+    public function storeUser(): User|false
+    {
+        try {
+            DB::beginTransaction();
+            $user = User::query()->create($this->getUserFormData());
+            if ($user) {
+                $this->setUser($user);
+            }
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return $user;
+    }
+
+    public function updateUser(): User
+    {
+        $user = $this->getUser();
+        try {
+            DB::beginTransaction();
+            $user->update($this->getUserFormData());
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return $user;
+        }
+        return $user;
+    }
+
+    public function deleteUser(): bool
+    {
+        $user = $this->getUser();
+        try {
+            DB::beginTransaction();
+            $user->delete();
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        return true;
+    }
+}

@@ -2,29 +2,26 @@
 
 namespace App\Http\Controllers\API\User;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\User\UpdatePasswordRequest;
-use App\Http\Resources\User\UserResource;
+use App\Services\User\AuthService;
+use App\Services\User\UserDataService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Hash;
 
-class UpdatePasswordController extends Controller
+class UpdatePasswordController extends BaseController
 {
-    public function __invoke(UpdatePasswordRequest $request): JsonResponse|UserResource
+    public function __invoke(UpdatePasswordRequest $request): JsonResponse
     {
         $data = $request->validated();
-        if (Hash::check($data['old_password'], auth()->user()->password) === false) {
-            return response()->json([
-                'response_code' => 422,
-                'status'        => 'error',
-                'message'       => 'Неверный пароль',
-                'errors'        => [
-                    'old_password' => ['Неверный пароль'],
-                ],
-            ], 422);
+        $authService = new AuthService(new UserDataService($data));
+        if ($authService->isValidPassword($data) === false) {
+            return $this->sendErrorResponse(
+                self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
+                'Неверный пароль',
+                'old_password'
+            );
         }
-        unset($data['old_password']);
-        auth()->user()->update($data);
-        return new UserResource(auth()->user());
+        $authService->updateUserPassword();
+        return $this->sendSuccessResponse();
     }
 }

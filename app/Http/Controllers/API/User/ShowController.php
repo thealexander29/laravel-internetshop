@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\API\User;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Resources\User\UserResource;
 use Illuminate\Http\JsonResponse;
 
-class ShowController extends Controller
+class ShowController extends BaseController
 {
     public function __invoke(): JsonResponse|UserResource
     {

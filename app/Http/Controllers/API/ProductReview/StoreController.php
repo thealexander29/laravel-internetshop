@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\API\ProductReview;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\ProductReview\StoreRequest;
 use App\Http\Resources\ProductReview\ProductReviewResource;
 use App\Models\ProductReview;
 use Illuminate\Http\JsonResponse;
 
-class StoreController extends Controller
+class StoreController extends BaseController
 {
     public function __invoke(StoreRequest $request): JsonResponse|ProductReviewResource
     {

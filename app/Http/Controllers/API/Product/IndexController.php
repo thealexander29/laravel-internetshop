@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\API\Product;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController;
 use App\Http\Requests\API\Product\IndexRequest;
 use App\Http\Resources\Product\IndexProductResource;
 use App\Services\Product\ProductService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
-class IndexController extends Controller
+class IndexController extends BaseController
 {
     public function __invoke(IndexRequest $request): AnonymousResourceCollection
     {

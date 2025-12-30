@@ -1,6 +1,6 @@
 <template>
   <div class="message mb-3">
-    <div :class="`${response.status === 'ok' ? 'text-success' : 'text-danger'}`">
+    <div :class="`${response.status === 'success' ? 'text-success' : 'text-danger'}`">
       <strong>{{ response.message }}</strong>
     </div>
   </div>

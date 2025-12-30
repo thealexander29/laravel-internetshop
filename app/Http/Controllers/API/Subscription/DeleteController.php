@@ -2,40 +2,27 @@
 
 namespace App\Http\Controllers\API\Subscription;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\API\BaseController;
 use App\Models\Subscription;
 use Illuminate\Http\JsonResponse;
 
-class DeleteController extends Controller
+class DeleteController extends BaseController
 {
     public function __invoke(string $code): JsonResponse
     {
         $subscription = Subscription::query()->where('code', $code)->first();
         if (empty($subscription)) {
-            return $this->sendErrorResponse('Неверный код');
+            return $this->sendErrorResponse(
+                status: self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
+                message: 'Неверный код'
+            );
         }
-        return $subscription->delete()
-            ? $this->sendSuccessResponse()
-            : $this->sendErrorResponse('Не удалось выполнить отписку');
-    }
-
-    private function sendErrorResponse(string $message = ''): JsonResponse
-    {
-        return response()->json([
-            'response_code' => 422,
-            'status'        => 'error',
-            'message'       => $message ?: 'Не удалось выполнить операцию',
-            'errors'        => [
-                'code' => [$message ?: 'Не удалось выполнить операцию'],
-            ],
-        ], 422);
-    }
-
-    private function sendSuccessResponse(): JsonResponse
-    {
-        return response()->json([
-            'response_code' => 200,
-            'status'        => 'success',
-        ]);
+        if ($subscription->delete() === false) {
+            return $this->sendErrorResponse(
+                status: self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
+                message: 'Не удалось выполнить отписку'
+            );
+        }
+        return $this->sendSuccessResponse();
     }
 }

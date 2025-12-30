@@ -88,7 +88,7 @@ export default {
       });
     },
     sendRegister() {
-      axios.post('/api/register', this.form)
+      axios.post('/api/auth/register', this.form)
       .then( res => {
         console.log(res);
         App.methods.setToken(res.data.token);
