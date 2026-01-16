@@ -4,6 +4,9 @@
       <div class="product-grid-two__img">
         <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
         <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
+        <WishlistButtonAddProductComponent :product="product"
+                                           :type="'mobile'"
+        ></WishlistButtonAddProductComponent>
       </div>
       <div class="product-grid-two-content text-center">
         <ProductCategoryTitleComponent :product="product"
@@ -41,6 +44,7 @@ import ProductImageShowComponent from "@/components/Product/Image/Show.vue";
 import ProductLinksComponent from "@/components/Product/Links.vue";
 import ProductPriceComponent from "@/components/Product/Price.vue";
 import ProductTitleComponent from "@/components/Product/Title.vue";
+import WishlistButtonAddProductComponent from "@/components/Wishlist/Button/AddProduct.vue";
 
 export default {
   name: 'ProductItemListComponent',
@@ -52,7 +56,8 @@ export default {
     ProductImageShowComponent,
     ProductLinksComponent,
     ProductPriceComponent,
-    ProductTitleComponent
+    ProductTitleComponent,
+    WishlistButtonAddProductComponent
   },
   props: [
     'product',

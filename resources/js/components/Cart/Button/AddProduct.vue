@@ -23,6 +23,7 @@
 
 <script>
 import Cart from '@/cart.js';
+
 export default {
   name: 'CartButtonAddProductComponent',
   props: [

@@ -35,6 +35,7 @@
                                             @change-product="(productId) => getProduct(productId)"
                 ></ProductGroupIndexComponent>
                 <ProductAddToCartComponent :product="product" :type="type"></ProductAddToCartComponent>
+                <WishlistButtonAddProductComponent :product="product" :type="type"></WishlistButtonAddProductComponent>
                 <ProductElementsComponent :product="product" :type="type"></ProductElementsComponent>
               </div>
             </div>
@@ -57,6 +58,7 @@ import ProductPriceComponent from "@/components/Product/Price.vue";
 import ProductReviewCountComponent from "@/components/ProductReview/Count.vue";
 import ProductTabShowComponent from "@/components/Product/Tab/Show.vue";
 import ProductTitleComponent from "@/components/Product/Title.vue";
+import WishlistButtonAddProductComponent from "@/components/Wishlist/Button/AddProduct.vue";
 
 export default {
   name: 'ProductShow',
@@ -69,7 +71,8 @@ export default {
     ProductPriceComponent,
     ProductReviewCountComponent,
     ProductTabShowComponent,
-    ProductTitleComponent
+    ProductTitleComponent,
+    WishlistButtonAddProductComponent
   },
   mounted() {
     $(document).trigger('changed');
