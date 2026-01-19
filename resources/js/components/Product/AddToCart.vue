@@ -38,6 +38,7 @@
       <CartButtonAddProductComponent :product="product"
                                      :tagName="'button'"
                                      :buttonClassName="'btn--primary style2'"
+                                     :isSingle="false"
       ></CartButtonAddProductComponent>
     </div>
   </template>

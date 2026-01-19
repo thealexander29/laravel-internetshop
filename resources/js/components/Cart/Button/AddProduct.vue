@@ -48,7 +48,7 @@ export default {
     },
     getQuantity() {
       let quantityElement = $('.qtyValue');
-      const quantity = Number(quantityElement.val() ?? 1);
+      const quantity = Number(quantityElement ? quantityElement.val() : 1);
       quantityElement.val(1);
       return quantity;
     },
