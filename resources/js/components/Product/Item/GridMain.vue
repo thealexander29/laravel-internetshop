@@ -2,9 +2,9 @@
   <div class="products-grid-one">
     <div class="products-grid-one__product-image">
       <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
-      <WishlistButtonAddProductComponent :product="product"
-                                         :type="'mobile'"
-      ></WishlistButtonAddProductComponent>
+      <WishlistButtonToggleProductComponent :product="product"
+                                            :type="'icon'"
+      ></WishlistButtonToggleProductComponent>
       <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
       <div class="products-grid__usefull-links">
         <ProductLinksComponent :product="product"
@@ -15,7 +15,8 @@
     </div>
     <div class="products-grid__content">
       <CartButtonAddProductComponent :product="product"
-                                     :type="type"
+                                     :tagName="'a'"
+                                     :aClassName="'products-grid__cart-btn btn--primary'"
       ></CartButtonAddProductComponent>
       <ProductReviewCountComponent :product="product" :type="type"></ProductReviewCountComponent>
       <ProductTitleComponent :product="product" :type="type"></ProductTitleComponent>
@@ -34,7 +35,7 @@ import ProductLinksComponent from "@/components/Product/Links.vue";
 import ProductReviewCountComponent from "@/components/ProductReview/Count.vue";
 import ProductPriceComponent from "@/components/Product/Price.vue";
 import ProductTitleComponent from "@/components/Product/Title.vue";
-import WishlistButtonAddProductComponent from "@/components/Wishlist/Button/AddProduct.vue";
+import WishlistButtonToggleProductComponent from "@/components/Wishlist/Button/ToggleProduct.vue";
 
 export default {
   name: 'ProductItemGridMainComponent',
@@ -46,7 +47,7 @@ export default {
     ProductReviewCountComponent,
     ProductPriceComponent,
     ProductTitleComponent,
-    WishlistButtonAddProductComponent
+    WishlistButtonToggleProductComponent
   },
   props: [
     'product',

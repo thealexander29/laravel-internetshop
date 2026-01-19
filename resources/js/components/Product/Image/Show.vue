@@ -1,5 +1,14 @@
 <template>
-  <div class="show_image">
+  <template v-if="type === 'wishlist'">
+    <td>
+      <div class="wishlist-thumb">
+        <ProductUrlComponent :product="product">
+          <img :src="product.image_url" :alt="product.title">
+        </ProductUrlComponent>
+      </div>
+    </td>
+  </template>
+  <div v-else class="show_image">
     <template v-if="type === 'index'">
       <ProductUrlComponent :product="product"
                            :className="'d-block'"

@@ -38,6 +38,14 @@
       </div>
     </td>
   </template>
+  <template v-else-if="type === 'wishlist'">
+    <td>
+      <ProductUrlComponent :product="product">
+        <h5>{{ product.title }}</h5>
+        <span class="sku">{{ product.sku }}</span>
+      </ProductUrlComponent>
+    </td>
+  </template>
   <template v-else-if="type === 'new'">
     <ProductUrlComponent :product="product">
       <h6>

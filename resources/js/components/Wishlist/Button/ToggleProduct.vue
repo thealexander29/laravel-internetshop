@@ -1,5 +1,5 @@
 <template>
-  <template v-if="type === 'show' || type === 'popup'">
+  <template v-if="type === 'button'">
     <div class="shop-details-top-cart-box-btn wishlist-box-btn">
       <button @click.prevent="toggleToWishlist"
               :class="`btn--primary ${productsInWishlist[product.id] ? 'show-in-wishlist' : ''}`"
@@ -7,11 +7,11 @@
       >{{ this.dynamicButtonText }}</button>
     </div>
   </template>
-  <template v-else-if="type === 'mobile'">
-    <div class="wishlist-mobile-button">
+  <template v-else-if="type === 'icon'">
+    <div class="wishlist-icon-button">
       <a @click.prevent="toggleToWishlist"
          href="#"
-         :class="`love ${productsInWishlist[product.id] ? 'mobile-in-wishlist' : ''}`"
+         :class="`love ${productsInWishlist[product.id] ? 'icon-in-wishlist' : ''}`"
       >
         <i class="flaticon-like"></i>
       </a>
@@ -24,9 +24,22 @@
          :class="productsInWishlist[product.id] ? 'links-in-wishlist' : ''"
       >
         <i class="flaticon-heart"></i>
-        <span>Избранное</span>
       </a>
     </div>
+  </template>
+  <template v-else-if="type === 'remove'">
+    <td>
+      <div class="remove"
+           @click.prevent="toggleToWishlist"
+      >
+        <template v-if="productsInWishlist[product.id]">
+          <i class="flaticon-cross"></i>
+        </template>
+        <template v-else>
+          <span>Вернуть в избранное</span>
+        </template>
+      </div>
+    </td>
   </template>
 </template>
 
@@ -34,7 +47,7 @@
 import Wishlist from '@/wishlist.js';
 
 export default {
-  name: 'WishlistButtonAddProductComponent',
+  name: 'WishlistButtonToggleProductComponent',
   props: [
     'product',
     'type'
@@ -69,7 +82,7 @@ export default {
 .love {
   color: var(--thm-black);
 }
-.mobile-in-wishlist {
+.icon-in-wishlist {
   color: var(--thm-base);
 }
 .show-in-wishlist, .links-in-wishlist {
@@ -80,7 +93,7 @@ export default {
 .wishlist-box-btn {
   margin: 20px 0;
 }
-.wishlist-mobile-button {
+.wishlist-icon-button {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -93,8 +106,11 @@ export default {
   flex-direction: column;
   z-index: 2;
 }
+.remove {
+  min-width: 100px;
+}
 @media (min-width: 992px) {
-  .wishlist-mobile-button {
+  .wishlist-icon-button {
     display: none !important;
   }
 }

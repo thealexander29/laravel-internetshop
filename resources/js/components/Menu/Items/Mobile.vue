@@ -26,6 +26,7 @@
         </div>
         <ProductSearchComponent :type="type"></ProductSearchComponent>
         <LayoutAuthComponent :token="token"></LayoutAuthComponent>
+        <WishlistButtonIndexComponent :type="type"></WishlistButtonIndexComponent>
         <MenuIndexComponent :menus="menus.catalog"
                             :ulClassName="'page-dropdown-menu'"
                             :liClassName="'dropdown-list'"
@@ -43,6 +44,7 @@ import MenuIndexComponent from "@/components/Menu/Index.vue";
 import LayoutAuthComponent from "@/components/Layout/Auth.vue";
 import LayoutLogoComponent from "@/components/Layout/Logo.vue";
 import ProductSearchComponent from "@/components/Product/Search.vue";
+import WishlistButtonIndexComponent from "@/components/Wishlist/Button/Index.vue";
 
 export default {
   name: 'MenuItemsMobileComponent',
@@ -51,7 +53,8 @@ export default {
     MenuIndexComponent,
     LayoutAuthComponent,
     LayoutLogoComponent,
-    ProductSearchComponent
+    ProductSearchComponent,
+    WishlistButtonIndexComponent
   },
   props: [
     'menus',

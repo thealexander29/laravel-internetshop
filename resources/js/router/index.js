@@ -38,6 +38,11 @@ const router = createRouter({
             component: () => import('../views/cart/Index.vue'),
         },
         {
+            path: '/wishlist',
+            name: 'wishlist.index',
+            component: () => import('../views/wishlist/Index.vue'),
+        },
+        {
             path: '/personal/orders',
             name: 'personal.orders',
             component: () => import('../views/personal/Orders.vue'),

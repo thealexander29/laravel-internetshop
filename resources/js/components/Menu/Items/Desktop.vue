@@ -29,6 +29,9 @@
                   <i class="flaticon-user"></i>
                 </router-link>
               </li>
+              <li class="d-lg-block d-none">
+                <WishlistButtonIndexComponent :type="type"></WishlistButtonIndexComponent>
+              </li>
               <li class="cartm">
                 <CartButtonIndexComponent :type="type"></CartButtonIndexComponent>
               </li>
@@ -44,13 +47,15 @@
 import CartButtonIndexComponent from "@/components/Cart/Button/Index.vue";
 import LayoutLogoComponent from "@/components/Layout/Logo.vue";
 import ProductSearchComponent from "@/components/Product/Search.vue";
+import WishlistButtonIndexComponent from "@/components/Wishlist/Button/Index.vue";
 
 export default {
   name: 'MenuItemsDesktopComponent',
   components: {
     CartButtonIndexComponent,
     LayoutLogoComponent,
-    ProductSearchComponent
+    ProductSearchComponent,
+    WishlistButtonIndexComponent
   },
   props: [
     'menus',

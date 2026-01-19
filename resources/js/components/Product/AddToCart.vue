@@ -8,7 +8,9 @@
           <span class="increaseQty"> <i class="flaticon-plus"></i></span>
         </div>
         <CartButtonAddProductComponent :product="product"
-                                       :type="type"
+                                       :tagName="'button'"
+                                       :buttonClassName="'btn--primary'"
+                                       :isSingle="false"
         ></CartButtonAddProductComponent>
       </div>
     </div>
@@ -34,9 +36,20 @@
     </div>
     <div class="shop-details-top-cart-box-btn" v-if="product.count">
       <CartButtonAddProductComponent :product="product"
-                                     :type="type"
+                                     :tagName="'button'"
+                                     :buttonClassName="'btn--primary style2'"
       ></CartButtonAddProductComponent>
     </div>
+  </template>
+  <template v-else-if="type === 'wishlist'">
+    <td class="add-to-cart-btn">
+      <template v-if="product.count">
+        <CartButtonAddProductComponent :product="product"
+                                       :tagName="'a'"
+                                       :aClassName="'btn--primary style2'"
+        ></CartButtonAddProductComponent>
+      </template>
+    </td>
   </template>
 </template>
 

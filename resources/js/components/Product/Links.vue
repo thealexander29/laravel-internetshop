@@ -2,9 +2,9 @@
   <template v-if="type === 'index' || type === 'main'">
     <ul>
       <li>
-        <WishlistButtonAddProductComponent :product="product"
-                                           :type="'links'"
-        ></WishlistButtonAddProductComponent>
+        <WishlistButtonToggleProductComponent :product="product"
+                                              :type="'links'"
+        ></WishlistButtonToggleProductComponent>
       </li>
       <li>
         <a @click.prevent="$emit('change-product', product.sku)"
@@ -12,7 +12,6 @@
            class="popup_link"
         >
           <i class="flaticon-eye"></i>
-          <span>Быстрый просмотр</span>
         </a>
       </li>
     </ul>
@@ -20,12 +19,12 @@
 </template>
 
 <script>
-import WishlistButtonAddProductComponent from "@/components/Wishlist/Button/AddProduct.vue";
+import WishlistButtonToggleProductComponent from "@/components/Wishlist/Button/ToggleProduct.vue";
 
 export default {
   name: 'ProductLinksComponent',
   components: {
-    WishlistButtonAddProductComponent
+    WishlistButtonToggleProductComponent
   },
   props: [
     'product',

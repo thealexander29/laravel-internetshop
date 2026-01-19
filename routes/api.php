@@ -61,3 +61,6 @@ Route::group(['prefix' => 'subscriptions'], function () {
     Route::patch('/news', \App\Http\Controllers\API\Subscription\StoreNewsController::class);
     Route::delete('/{code}', \App\Http\Controllers\API\Subscription\DeleteController::class);
 });
+Route::group(['prefix' => 'wishlist'], function () {
+    Route::post('/', \App\Http\Controllers\API\Wishlist\IndexController::class);
+});

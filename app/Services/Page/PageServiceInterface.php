@@ -12,5 +12,5 @@ interface PageServiceInterface
 
     public function deletePage(): bool;
 
-    public function getPageByCode(string $code): Page;
+    public function getPageByCode(string $code): ?Page;
 }

@@ -4,11 +4,12 @@
       <div class="products-three-single-img">
         <ProductImageShowComponent :product="product" :type="type"></ProductImageShowComponent>
         <ProductBadgesComponent :product="product" :type="type"></ProductBadgesComponent>
-        <WishlistButtonAddProductComponent :product="product"
-                                           :type="'mobile'"
-        ></WishlistButtonAddProductComponent>
+        <WishlistButtonToggleProductComponent :product="product"
+                                              :type="'icon'"
+        ></WishlistButtonToggleProductComponent>
         <CartButtonAddProductComponent :product="product"
-                                       :type="type"
+                                       :tagName="'a'"
+                                       :aClassName="'addcart btn--primary style2'"
         ></CartButtonAddProductComponent>
         <div class="products-grid__usefull-links">
           <ProductLinksComponent :product="product"
@@ -36,7 +37,7 @@ import ProductImageShowComponent from "@/components/Product/Image/Show.vue";
 import ProductLinksComponent from "@/components/Product/Links.vue";
 import ProductPriceComponent from "@/components/Product/Price.vue";
 import ProductTitleComponent from "@/components/Product/Title.vue";
-import WishlistButtonAddProductComponent from "@/components/Wishlist/Button/AddProduct.vue";
+import WishlistButtonToggleProductComponent from "@/components/Wishlist/Button/ToggleProduct.vue";
 
 export default {
   name: 'ProductItemGridIndexComponent',
@@ -48,7 +49,7 @@ export default {
     ProductLinksComponent,
     ProductPriceComponent,
     ProductTitleComponent,
-    WishlistButtonAddProductComponent
+    WishlistButtonToggleProductComponent
   },
   props: [
     'product',

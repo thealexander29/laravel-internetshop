@@ -174,10 +174,10 @@ class PageService extends BaseService implements PageServiceInterface
         }
     }
 
-    public function getPageByCode(string $code): Page
+    public function getPageByCode(string $code): ?Page
     {
         return Page::query()->where([
             ['code', $code],
-        ])->firstOrFail();
+        ])->first();
     }
 }
