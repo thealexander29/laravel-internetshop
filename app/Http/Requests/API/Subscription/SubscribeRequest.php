@@ -23,6 +23,7 @@ class SubscribeRequest extends FormRequest
     {
         return [
             'email' => 'required|email',
+            'type'  => 'required|string',
         ];
     }
 }

@@ -38,6 +38,7 @@ export default {
   data() {
     return {
       email: null,
+      subscriptionType: 'news',
       success: false,
       errors: {},
     }
@@ -46,8 +47,9 @@ export default {
     subscribe() {
       this.success = false;
       this.errors = {};
-      axios.patch('/api/subscriptions/news', {
+      axios.post('/api/subscriptions', {
         'email': this.email,
+        'type': this.subscriptionType,
       })
       .then( res => {
         console.log(res);

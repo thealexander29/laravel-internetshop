@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\User\UserService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -19,19 +20,27 @@ class User extends Authenticatable
     const ROLE_MANAGER = 'manager';
     const ROLE_ADMIN = 'admin';
     const ROLE_SUPERADMIN = 'superadmin';
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
     protected $guarded = false;
+    private ?UserService $userService = null;
 
-    static function getGenders(): array
+    public function initUserService(): void
+    {
+        $this->userService = new UserService($this);
+    }
+
+    public function getUserService(): UserService
+    {
+        if ($this->userService === null) {
+            $this->initUserService();
+        }
+        return $this->userService;
+    }
+
+    public static function getGenders(): array
     {
         return [
             self::GENDER_MALE   => 'Мужской',
@@ -39,7 +48,7 @@ class User extends Authenticatable
         ];
     }
 
-    static function getGendersCollection(): Collection
+    public static function getGendersCollection(): Collection
     {
         $genders = [];
         foreach (self::getGenders() as $genderId => $genderTitle) {
@@ -56,7 +65,7 @@ class User extends Authenticatable
         return self::getGenders()[$this->gender] ?? 'Не указан';
     }
 
-    static function getRoles(): array
+    public static function getRoles(): array
     {
         return [
             self::ROLE_USER       => self::ROLE_USER,
@@ -106,5 +115,10 @@ class User extends Authenticatable
         return $this->update([
             'balance' => $this->balance - $balance,
         ]);
+    }
+
+    public function getSubscriptionsAttribute(): Collection
+    {
+        return $this->getUserService()->getUserSubscriptions();
     }
 }

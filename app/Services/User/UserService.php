@@ -2,8 +2,10 @@
 
 namespace App\Services\User;
 
+use App\Models\Subscription;
 use App\Models\User;
 use Exception;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class UserService implements UserServiceInterface
@@ -141,5 +143,21 @@ class UserService implements UserServiceInterface
             return false;
         }
         return true;
+    }
+
+    public function getUserSubscriptions(): Collection
+    {
+        $userSubscriptions = [];
+        $subscriptions = Subscription::query()->where([
+            ['email', $this->getUser()?->email],
+        ])->get();
+        foreach ($subscriptions as $subscription) {
+            $type = $subscription['type'];
+            if (empty($type)) {
+                continue;
+            }
+            $userSubscriptions[$type] = $subscription;
+        }
+        return collect($userSubscriptions);
     }
 }

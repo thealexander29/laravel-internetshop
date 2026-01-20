@@ -8,15 +8,28 @@ use Illuminate\Support\Facades\Crypt;
 class Subscription extends Model
 {
     const TYPE_NEWS = 'news';
-
+    const TYPE_PRODUCTS = 'products';
     protected $table = 'subscriptions';
     protected $guarded = false;
 
-    public static function storeNews(array $data): void
+    public static function getTypes(): array
     {
-        self::query()->firstOrCreate($data, array_merge($data, [
-            'type' => self::TYPE_NEWS,
-            'code' => Crypt::encryptString($data['email'] . '|' . self::TYPE_NEWS),
+        return [
+            self::TYPE_NEWS     => 'Подписка на новости',
+            self::TYPE_PRODUCTS => 'Подписка на товары',
+        ];
+    }
+
+    public static function storeSubscription(array $data): Subscription
+    {
+        return self::query()->firstOrCreate($data, array_merge($data, [
+            'type' => $data['type'],
+            'code' => Crypt::encryptString($data['email'] . '|' . $data['type']),
         ]));
+    }
+
+    public function getTypeTitleAttribute(): ?string
+    {
+        return self::getTypes()[$this->type] ?? null;
     }
 }

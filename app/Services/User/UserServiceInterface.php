@@ -3,6 +3,7 @@
 namespace App\Services\User;
 
 use App\Models\User;
+use Illuminate\Support\Collection;
 
 interface UserServiceInterface
 {
@@ -11,4 +12,6 @@ interface UserServiceInterface
     public function updateUser(): User;
 
     public function deleteUser(): bool;
+
+    public function getUserSubscriptions(): Collection;
 }

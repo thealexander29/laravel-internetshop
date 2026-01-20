@@ -34,7 +34,7 @@ class Menu extends Model
         return $this->menuService;
     }
 
-    static function getTypes(): array
+    public static function getTypes(): array
     {
         return [
             self::TYPE_CATALOG            => self::TYPE_CATALOG,

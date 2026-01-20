@@ -35,7 +35,7 @@ class Banner extends Model
         return $this->bannerService;
     }
 
-    static function getTypes(): array
+    public static function getTypes(): array
     {
         return [
             self::TYPE_MAIN     => self::TYPE_MAIN,

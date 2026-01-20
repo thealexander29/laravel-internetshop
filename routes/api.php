@@ -58,7 +58,7 @@ Route::group(['prefix' => 'product_reviews'], function () {
     Route::get('/', \App\Http\Controllers\API\ProductReview\IndexController::class);
 });
 Route::group(['prefix' => 'subscriptions'], function () {
-    Route::patch('/news', \App\Http\Controllers\API\Subscription\StoreNewsController::class);
+    Route::post('/', \App\Http\Controllers\API\Subscription\StoreController::class);
     Route::delete('/{code}', \App\Http\Controllers\API\Subscription\DeleteController::class);
 });
 Route::group(['prefix' => 'wishlist'], function () {
