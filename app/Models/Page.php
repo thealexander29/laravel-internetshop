@@ -28,7 +28,6 @@ class Page extends Model
 
     public function getBackgroundImageUrlAttribute(): string
     {
-        $image = $this->background_image ?: $this->getPageService()->getDefaultBackgroundImage();
-        return url("storage/{$image}");
+        return $this->getPageService()->getBackgroundImageUrl($this->background_image);
     }
 }

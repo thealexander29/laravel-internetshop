@@ -28,6 +28,11 @@ class BaseService
         return $this->baseConfig;
     }
 
+    public function getStoragePath(): string
+    {
+        return $this->getBaseConfig()['storage_path'] ?? '';
+    }
+
     public function getImagePath(): string
     {
         return $this->getBaseConfig()['image_path'] ?? '';
@@ -38,9 +43,21 @@ class BaseService
         return $this->getBaseConfig()['default_image'] ?? '';
     }
 
+    public function getImageUrl(?string $image = null): string
+    {
+        $imagePath = $image ? "{$this->getStoragePath()}{$image}" : $this->getDefaultImage();
+        return url($imagePath);
+    }
+
     public function getDefaultBackgroundImage(): string
     {
         return $this->getBaseConfig()['default_background_image'] ?? '';
+    }
+
+    public function getBackgroundImageUrl(?string $image = null): string
+    {
+        $imagePath = $image ? "{$this->getStoragePath()}{$image}" : $this->getDefaultBackgroundImage();
+        return url($imagePath);
     }
 
     protected function putImageToStorage(UploadedFile $image): string

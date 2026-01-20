@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\BaseService;
 use Illuminate\Database\Eloquent\Model;
 
 class ProductImage extends Model
@@ -11,6 +12,7 @@ class ProductImage extends Model
 
     public function getImageUrlAttribute(): string
     {
-        return url("storage/$this->file_path");
+        $baseService = new BaseService();
+        return $baseService->getImageUrl($this->file_path);
     }
 }

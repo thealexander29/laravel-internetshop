@@ -50,23 +50,18 @@ class Category extends Model
 
     public function getImageUrlAttribute(): string
     {
-        $image = $this->preview_image ?: $this->getCategoryService()->getDefaultImage();
-        return url("storage/{$image}");
+        return $this->getCategoryService()->getImageUrl($this->preview_image);
     }
 
     public function getBackgroundImageUrlAttribute(): string
     {
+        $categoryService = $this->getCategoryService();
         if ($this->background_image) {
-            return $this->getImageUrl($this->background_image);
+            return $categoryService->getBackgroundImageUrl($this->background_image);
         }
         if ($this->parent) {
             return $this->parent->backgroundImageUrl;
         }
-        return $this->getImageUrl($this->getCategoryService()->getDefaultBackgroundImage());
-    }
-
-    private function getImageUrl(string $image): string
-    {
-        return url("storage/{$image}");
+        return $categoryService->getBackgroundImageUrl();
     }
 }

@@ -69,8 +69,7 @@ class Product extends Model
 
     public function getImageUrlAttribute(): string
     {
-        $image = $this->preview_image ?: $this->getProductService()->getDefaultImage();
-        return url("storage/{$image}");
+        return $this->getProductService()->getImageUrl($this->preview_image);
     }
 
     public function group(): BelongsTo

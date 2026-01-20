@@ -59,6 +59,6 @@ class Banner extends Model
 
     public function getImageUrlAttribute(): string
     {
-        return url("storage/{$this->image}");
+        return $this->getBannerService()->getImageUrl($this->image);
     }
 }

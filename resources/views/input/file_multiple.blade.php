@@ -1,18 +1,21 @@
 <div class="mb-3">
+    @php
+        $storagePath = (new \App\Services\BaseService())->getStoragePath();
+    @endphp
     @if(empty($values) === false && $values->isNotEmpty())
         <div class="d-flex flex-row bd-highlight">
             @foreach($values as $key => $value)
                 <div class="p-2 bd-highlight">
                     @switch($type)
                         @case('image')
-                            <img src="{{ asset("storage/{$value->file_path}") }}"
+                            <img src="{{ asset("{$storagePath}{$value->file_path}") }}"
                                  alt="{{ $value->file_path }}"
                                  width="{{ $width ?? 100 }}px"
                                  height="{{ $height ?? 100 }}px"
                             >
                             @break
                         @default
-                            <a href="{{ asset("storage/{$value->file_path}") }}">{{ $value->file_path }}</a>
+                            <a href="{{ asset("{$storagePath}{$value->file_path}") }}">{{ $value->file_path }}</a>
                     @endswitch
                     <div>
                         <input class="form-check-input"

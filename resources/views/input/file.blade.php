@@ -1,16 +1,19 @@
 <div class="mb-3">
+    @php
+        $storagePath = (new \App\Services\BaseService())->getStoragePath();
+    @endphp
     @if(empty($entity) === false && empty($entity->$name) === false)
         <div>
             @switch($type)
                 @case('image')
-                    <img src="{{ asset("storage/{$entity->$name}") }}"
+                    <img src="{{ asset("{$storagePath}{$entity->$name}") }}"
                          alt="{{ $entity->$name }}"
                          width="{{ $width ?? 100 }}px"
                          height="{{ $height ?? 100 }}px"
                     >
                     @break
                 @default
-                    <a href="{{ asset("storage/{$entity->$name}") }}">{{ $entity->$name }}</a>
+                    <a href="{{ asset("{$storagePath}{$entity->$name}") }}">{{ $entity->$name }}</a>
             @endswitch
         </div>
         <div class="form-check">
