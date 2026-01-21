@@ -121,4 +121,13 @@ class User extends Authenticatable
     {
         return $this->getUserService()->getUserSubscriptions();
     }
+
+    public function getSubscriptionTitlesAttribute(): string
+    {
+        $subscriptionTitles = [];
+        foreach ($this->subscriptions as $subscription) {
+            $subscriptionTitles[] = $subscription->title;
+        }
+        return implode(', ', $subscriptionTitles);
+    }
 }

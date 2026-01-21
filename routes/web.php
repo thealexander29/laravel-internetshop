@@ -123,6 +123,9 @@ Route::group([
         Route::patch('/{shipping}', \App\Http\Controllers\Shipping\UpdateController::class)->name('shipping.update');
         Route::delete('/{shipping}', \App\Http\Controllers\Shipping\DeleteController::class)->name('shipping.delete');
     });
+    Route::group(['prefix' => 'subscriptions'], function () {
+        Route::get('/', \App\Http\Controllers\Subscription\IndexController::class)->name('subscription.index');
+    });
     Route::group(['prefix' => 'tags'], function () {
         Route::get('/', \App\Http\Controllers\Tag\IndexController::class)->name('tag.index');
         Route::get('/create', \App\Http\Controllers\Tag\CreateController::class)->name('tag.create');

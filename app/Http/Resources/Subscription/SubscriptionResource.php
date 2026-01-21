@@ -15,11 +15,11 @@ class SubscriptionResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'         => $this->id,
-            'email'      => $this->email,
-            'code'       => $this->code,
-            'type'       => $this->type,
-            'type_title' => $this->typeTitle,
+            'id'    => $this->id,
+            'email' => $this->email,
+            'code'  => $this->code,
+            'type'  => $this->type,
+            'title' => $this->title,
         ];
     }
 }

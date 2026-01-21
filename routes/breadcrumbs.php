@@ -13,6 +13,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\Shipping;
+use App\Models\Subscription;
 use App\Models\Tag;
 use App\Models\User;
 use Diglactic\Breadcrumbs\Breadcrumbs;
@@ -250,6 +251,12 @@ Breadcrumbs::for('shipping', function (BreadcrumbTrail $trail, Shipping $shippin
 Breadcrumbs::for('edit_shipping', function (BreadcrumbTrail $trail, Shipping $shipping) {
     $trail->parent('shipping', $shipping);
     $trail->push('Редактировать', route('shipping.edit', $shipping));
+});
+
+// Main > Subscriptions
+Breadcrumbs::for('subscriptions', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Подписки', route('subscription.index'));
 });
 
 // Main > Tags

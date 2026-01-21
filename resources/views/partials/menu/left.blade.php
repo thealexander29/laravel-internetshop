@@ -13,6 +13,7 @@
             ['route' => 'banner.index', 'title' => 'Баннеры'],
             ['route' => 'menu.index', 'title' => 'Меню'],
             ['route' => 'page.index', 'title' => 'Страницы сайта'],
+            ['route' => 'subscription.index', 'title' => 'Подписки'],
         ];
     @endphp
     @can('viewAny', \App\Models\User::class)

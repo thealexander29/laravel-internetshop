@@ -12,7 +12,7 @@ class StoreController extends Controller
     public function __invoke(StoreRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        Group::firstOrCreate($data);
+        Group::query()->firstOrCreate($data);
         return redirect()->route('group.index');
     }
 }

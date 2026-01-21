@@ -28,7 +28,7 @@ class Subscription extends Model
         ]));
     }
 
-    public function getTypeTitleAttribute(): ?string
+    public function getTitleAttribute(): ?string
     {
         return self::getTypes()[$this->type] ?? null;
     }

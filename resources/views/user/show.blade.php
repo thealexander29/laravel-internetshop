@@ -19,6 +19,7 @@
     @include('show.text', ['title' => 'Адрес', 'value' => $user->address])
     @include('show.text', ['title' => 'Роль', 'value' => $user->role])
     @include('show.text', ['title' => 'Баланс', 'value' => $user->balance])
+    @include('show.text', ['title' => 'Подписки', 'value' => $user->subscriptionTitles])
 @endsection
 
 @section('content')

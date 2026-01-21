@@ -12,7 +12,7 @@ class StoreController extends Controller
     public function __invoke(StoreRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        Shipping::firstOrCreate($data);
+        Shipping::query()->firstOrCreate($data);
         return redirect()->route('shipping.index');
     }
 }

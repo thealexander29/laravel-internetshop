@@ -12,7 +12,7 @@ class StoreController extends Controller
     public function __invoke(StoreRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        Payment::firstOrCreate($data);
+        Payment::query()->firstOrCreate($data);
         return redirect()->route('payment.index');
     }
 }
