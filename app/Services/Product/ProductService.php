@@ -351,7 +351,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         $products = Product::query()->orderBy($sort, $order)->filter($filter);
         $page = (int)($data['page'] ?? $this->getDefaultPage());
         $pageSize = (int)($data['page_size'] ?? $this->getDefaultPageSize());
-        return $products->paginate($pageSize, ['*'], 'page', $page);
+        return $products->paginate($pageSize, page: $page);
     }
 
     private function getSortFromData(array $data): array

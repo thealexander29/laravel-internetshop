@@ -24,7 +24,34 @@
                 <thead>
                 <tr>
                     @foreach($values as $value)
-                        <th>{{ $value['title'] }}</th>
+                        <th>
+                            @if(empty($data) || empty($value['with_sort']))
+                                {{ $value['title'] }}
+                            @else
+                                @php
+                                    $sort = $value['sort'] ?? $value['field'];
+                                    $currentOrder = $data['order'] ?? 'asc';
+                                    $isCurrentSort = isset($data['sort']) && $data['sort'] === $sort;
+                                    $order = ($isCurrentSort && $currentOrder === 'asc') ? 'desc' : 'asc';
+                                    $sortParams = [
+                                        'sort'  => $sort,
+                                        'order' => $order,
+                                    ];
+                                @endphp
+                                <a href="{{ route("{$entityName}.index", $sortParams) }}"
+                                   class="text-dark text-decoration-none"
+                                >
+                                    {{ $value['title'] }}
+                                    @if($isCurrentSort)
+                                        @if($currentOrder === 'desc')
+                                            <i class="bi bi-arrow-down"></i>
+                                        @else
+                                            <i class="bi bi-arrow-up"></i>
+                                        @endif
+                                    @endif
+                                </a>
+                            @endif
+                        </th>
                     @endforeach
                 </tr>
                 </thead>
@@ -54,6 +81,11 @@
                 </tbody>
             </table>
         </div>
+        @if(empty($withPagination) === false && $entities->withQueryString()->lastPage() > 1)
+            <div class="m-3 mb-0">
+                {{ $entities->withQueryString()->links() }}
+            </div>
+        @endif
         <!-- /.card-body -->
     </div>
     <!-- /.card -->

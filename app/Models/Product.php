@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Traits\Filterable;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithBoolean;
+use App\Models\Traits\WithFilterData;
 use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,6 +17,7 @@ class Product extends Model
     use Filterable;
     use WithActive;
     use WithBoolean;
+    use WithFilterData;
 
     protected $table = 'products';
     protected $guarded = false;

@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Order;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Entity\FilterRequest;
 use App\Models\Order;
-use App\Models\User;
 use Illuminate\View\View;
 
 class IndexController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(FilterRequest $request): View
     {
         $this->authorize('viewAny', Order::class);
-        $orders = Order::all();
-        return view('order.index', compact('orders'));
+        $data = Order::getData($request);
+        $orders = Order::getByData($data);
+        return view('order.index', compact('data', 'orders'));
     }
 }

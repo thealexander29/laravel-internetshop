@@ -17,8 +17,7 @@ class IndexController extends BaseController
         $pageSize = $baseService->getDefaultPageSize();
         $productReviews = ProductReview::query()->orderBy('id', 'desc')->where([
             BaseService::getIsActiveCondition(),
-
-        ])->paginate($pageSize, ['*'], 'page', $page);
+        ])->paginate($pageSize, page: $page);
         return ProductReviewResource::collection($productReviews);
     }
 }

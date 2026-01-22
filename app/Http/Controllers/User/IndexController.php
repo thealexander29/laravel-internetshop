@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Entity\FilterRequest;
 use App\Models\User;
 use Illuminate\View\View;
 
 class IndexController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(FilterRequest $request): View
     {
         $this->authorize('viewAny', User::class);
-        $users = User::all();
-        return view('user.index', compact('users'));
+        $data = User::getData($request);
+        $users = User::getByData($data);
+        return view('user.index', compact('data', 'users'));
     }
 }

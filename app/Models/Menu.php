@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\WithActive;
+use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
 use App\Services\Menu\MenuService;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 class Menu extends Model
 {
     use WithActive;
+    use WithFilterData;
     use WithTree;
 
     const TYPE_CATALOG = 'catalog';

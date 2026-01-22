@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\WithFilterData;
 use App\Services\Cart\CartService;
 use App\Services\Order\OrderService;
 use App\Services\Order\OrderStatusService;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
+    use WithFilterData;
+
     protected $table = 'orders';
     protected $guarded = false;
     private ?OrderService $orderService = null;

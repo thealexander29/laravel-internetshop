@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\WithActive;
+use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
 use App\Services\Category\CategoryService;
 use App\Services\Product\ProductService;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Category extends Model
 {
     use WithActive;
+    use WithFilterData;
     use WithTree;
 
     protected $table = 'categories';

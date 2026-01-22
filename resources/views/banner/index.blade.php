@@ -9,14 +9,19 @@
 @endsection
 
 @section('content')
-    @include('entity.index', ['entityName' => 'banner', 'entities' => $banners, 'values' => [
-        ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
-        ['title' => 'Заголовок', 'field' => 'title', 'type' => 'show', 'route' => 'banner.show'],
-        ['title' => 'Изображение', 'field' => 'image', 'type' => 'image', 'alt' => 'image', 'height' => 60],
-        ['title' => 'Продукт', 'field' => 'product', 'type' => 'entity', 'route' => 'product.show'],
-        ['title' => 'Категория', 'field' => 'category', 'type' => 'entity', 'route' => 'category.show'],
-        ['title' => 'Тип баннера', 'field' => 'type', 'type' => 'text'],
-        ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
-        ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text'],
-    ]])
+    @include('entity.index', [
+        'entityName'     => 'banner',
+        'entities'       => $banners,
+        'withPagination' => true,
+        'values'         => [
+            ['title' => 'ID', 'field' => 'id', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Заголовок', 'field' => 'title', 'type' => 'show', 'route' => 'banner.show', 'with_sort' => true],
+            ['title' => 'Изображение', 'field' => 'image', 'type' => 'image', 'alt' => 'image', 'height' => 60],
+            ['title' => 'Продукт', 'field' => 'product', 'type' => 'entity', 'route' => 'product.show', 'with_sort' => true, 'sort' => 'product_id'],
+            ['title' => 'Категория', 'field' => 'category', 'type' => 'entity', 'route' => 'category.show', 'with_sort' => true, 'sort' => 'category_id'],
+            ['title' => 'Тип баннера', 'field' => 'type', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'active'],
+            ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text', 'with_sort' => true],
+        ],
+    ])
 @endsection

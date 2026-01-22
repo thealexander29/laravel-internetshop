@@ -9,8 +9,13 @@
 @endsection
 
 @section('content')
-    @include('entity.index', ['entityName' => 'group', 'entities' => $groups, 'values' => [
-        ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
-        ['title' => 'Наименование', 'field' => 'title', 'type' => 'show', 'route' => 'group.show'],
-    ]])
+    @include('entity.index', [
+        'entityName'     => 'group',
+        'entities'       => $groups,
+        'withPagination' => true,
+        'values'         => [
+            ['title' => 'ID', 'field' => 'id', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Наименование', 'field' => 'title', 'type' => 'show', 'route' => 'group.show', 'with_sort' => true],
+        ],
+    ])
 @endsection

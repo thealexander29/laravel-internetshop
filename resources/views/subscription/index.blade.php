@@ -9,9 +9,15 @@
 @endsection
 
 @section('content')
-    @include('entity.index', ['entityName' => 'subscription', 'entities' => $subscriptions, 'values' => [
-        ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
-        ['title' => 'Email', 'field' => 'email', 'type' => 'text'],
-        ['title' => 'Тип подписки', 'field' => 'title', 'type' => 'text'],
-    ], 'buttons' => []])
+    @include('entity.index', [
+        'entityName'     => 'subscription',
+        'entities'       => $subscriptions,
+        'withPagination' => true,
+        'buttons'        => [],
+        'values'         => [
+            ['title' => 'ID', 'field' => 'id', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Email', 'field' => 'email', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Тип подписки', 'field' => 'title', 'type' => 'text', 'with_sort' => true, 'sort' => 'type'],
+        ],
+    ])
 @endsection

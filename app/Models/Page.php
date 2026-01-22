@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
 use App\Services\Page\PageService;
 use Illuminate\Database\Eloquent\Model;
 
 class Page extends Model
 {
+    use WithFilterData;
     use WithTree;
 
     protected $table = 'pages';

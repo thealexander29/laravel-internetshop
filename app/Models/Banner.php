@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Traits\WithActive;
+use App\Models\Traits\WithFilterData;
 use App\Services\Banner\BannerService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Banner extends Model
 {
     use WithActive;
+    use WithFilterData;
 
     const TYPE_MAIN = 'main';
     const TYPE_TILE = 'tile';

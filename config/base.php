@@ -10,4 +10,8 @@ return [
     'print_price_template'     => '{currency}{price}',
     'default_page'             => 1,
     'default_page_size'        => 12,
+    'admin_default_page'       => 1,
+    'admin_default_page_size'  => 10,
+    'admin_default_sort'       => 'id',
+    'admin_default_order'      => 'desc',
 ];

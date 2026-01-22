@@ -9,13 +9,18 @@
 @endsection
 
 @section('content')
-    @include('entity.index', ['entityName' => 'menu', 'entities' => $menus, 'values' => [
-        ['title' => 'ID', 'field' => 'id', 'type' => 'text'],
-        ['title' => 'Заголовок', 'field' => 'title', 'type' => 'show', 'route' => 'menu.show'],
-        ['title' => 'Ссылка', 'field' => 'url', 'type' => 'text'],
-        ['title' => 'Тип меню', 'field' => 'type', 'type' => 'text'],
-        ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text'],
-        ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text'],
-        ['title' => 'Родительский элемент меню', 'field' => 'parent', 'type' => 'entity', 'route' => 'menu.show'],
-    ]])
+    @include('entity.index', [
+        'entityName'     => 'menu',
+        'entities'       => $menus,
+        'withPagination' => true,
+        'values'         => [
+            ['title' => 'ID', 'field' => 'id', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Заголовок', 'field' => 'title', 'type' => 'show', 'route' => 'menu.show', 'with_sort' => true],
+            ['title' => 'Ссылка', 'field' => 'url', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Тип меню', 'field' => 'type', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'active'],
+            ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Родительский элемент меню', 'field' => 'parent', 'type' => 'entity', 'route' => 'menu.show', 'with_sort' => true, 'sort' => 'parent_id'],
+        ],
+    ])
 @endsection
