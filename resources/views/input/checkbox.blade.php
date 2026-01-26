@@ -5,7 +5,7 @@
                name="{{ $name }}"
                id="{{ $name }}"
                value="1"
-               {{ isset($entity) && (empty($value) === false || $entity->$name) ? 'checked' : '' }}
+               {{ empty($value) === false || isset($entity) && $entity->$name ? 'checked' : '' }}
         >
         <label class="form-check-label" for="{{ $name }}">
             {{ $placeholder ?? '' }}

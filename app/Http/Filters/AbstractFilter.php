@@ -15,6 +15,20 @@ abstract class AbstractFilter implements FilterInterface
 
     abstract protected function getCallbacks(): array;
 
+    public function intervals(Builder $builder, array $values, string $key): void
+    {
+        if (empty($values[0]) === false && empty($values[1]) === false) {
+            $builder->whereBetween($key, $values);
+        }
+    }
+
+    public function boolean(Builder $builder, bool $value, string $key): void
+    {
+        if ($value) {
+            $builder->where($key, 1);
+        }
+    }
+
     public function apply(Builder $builder): void
     {
         $this->before($builder);

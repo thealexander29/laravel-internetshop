@@ -1,9 +1,25 @@
+@php
+    if (isset($valuesIds)) {
+        $preparedValuesIds = [];
+        foreach($valuesIds as $valueId) {
+            $preparedValuesIds[] = (int)$valueId;
+        }
+        $valuesIds = $preparedValuesIds;
+    }
+@endphp
 <div class="mb-3">
     <label>{{ $placeholder ?? '' }}</label>
     <select class="form-select" multiple="" name="{{ $name }}[]">
         @foreach($values as $value)
+            @php
+                if (isset($valuesIds)) {
+                    $selected = in_array($value->id, $valuesIds, true);
+                } else {
+                    $selected = isset($entity) && isset($entitiesName) && $entity->$entitiesName->contains($value);
+                }
+            @endphp
             <option value="{{ $value->id }}"
-                {{ isset($entity) && $entity->$entitiesName->contains($value) ? ' selected' : '' }}
+                {{ $selected ? ' selected' : '' }}
             >{{ $value->title }}</option>
         @endforeach
     </select>

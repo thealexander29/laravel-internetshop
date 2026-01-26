@@ -8,11 +8,26 @@
     {{ Breadcrumbs::render('products') }}
 @endsection
 
+@section('filter')
+    @include('input.text', ['name' => 'id', 'placeholder' => 'ID', 'value' => $data['id'] ?? ''])
+    @include('input.text', ['name' => 'keyword', 'placeholder' => 'Поиск', 'value' => $data['keyword'] ?? ''])
+    @include('input.number_interval', ['name' => 'prices', 'placeholder' => 'Цена', 'values' => $data['prices'] ?? []])
+    @include('input.number_interval', ['name' => 'counts', 'placeholder' => 'Количество на складе', 'values' => $data['counts'] ?? []])
+    @include('input.checkbox', ['name' => 'new', 'placeholder' => 'Новинка', 'value' => $data['new'] ?? ''])
+    @include('input.checkbox', ['name' => 'hit', 'placeholder' => 'Хит', 'value' => $data['hit'] ?? ''])
+    @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность', 'value' => $data['active'] ?? ''])
+    @include('input.entity_multiple', ['name' => 'categories', 'entitiesName' => 'categories', 'placeholder' => 'Выберите категории', 'values' => $categories, 'valuesIds' => $data['categories'] ?? []])
+    @include('input.entity_multiple', ['name' => 'tags', 'entitiesName' => 'tags', 'placeholder' => 'Выберите теги', 'values' => $tags, 'valuesIds' => $data['tags'] ?? []])
+    @include('input.entity_multiple', ['name' => 'colors', 'entitiesName' => 'colors', 'placeholder' => 'Выберите цвета', 'values' => $colors, 'valuesIds' => $data['colors'] ?? []])
+    @include('input.entity_multiple', ['name' => 'groups', 'entitiesName' => 'groups', 'placeholder' => 'Выберите группы', 'values' => $groups, 'valuesIds' => $data['groups'] ?? []])
+@endsection
+
 @section('content')
     @include('entity.index', [
         'data'           => $data,
         'entityName'     => 'product',
         'entities'       => $products,
+        'withFilter'     => true,
         'withPagination' => true,
         'values'         => [
             ['title' => 'ID', 'field' => 'id', 'type' => 'text', 'with_sort' => true],

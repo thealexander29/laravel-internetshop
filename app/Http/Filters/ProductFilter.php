@@ -6,16 +6,20 @@ use App\Models\Category;
 use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Builder;
 
-class ProductFilter extends AbstractFilter
+class ProductFilter extends EntityFilter
 {
     const FILTER_CALLBACK_NAMES = [
+        'id',
         'keyword',
         'categories',
         'colors',
         'prices',
+        'counts',
         'tags',
+        'groups',
         'new',
         'hit',
+        'active',
         'sale',
         'available',
     ];
@@ -66,7 +70,14 @@ class ProductFilter extends AbstractFilter
 
     public function prices(Builder $builder, array $values): void
     {
-        $builder->whereBetween('price', $values);
+        $this->intervals($builder, $values, 'price');
+    }
+
+    public function counts(Builder $builder, array $values): void
+    {
+        if (empty($values[0]) === false && empty($values[1]) === false) {
+            $builder->whereBetween('count', $values);
+        }
     }
 
     public function tags(Builder $builder, array $values): void
@@ -76,18 +87,19 @@ class ProductFilter extends AbstractFilter
         });
     }
 
+    public function groups(Builder $builder, array $values): void
+    {
+        $builder->whereIn('group_id', $this->prepareCategoryValues($values));
+    }
+
     public function new(Builder $builder, bool $value): void
     {
-        if ($value) {
-            $builder->where('new', 1);
-        }
+        $this->boolean($builder, $value, 'new');
     }
 
     public function hit(Builder $builder, bool $value): void
     {
-        if ($value) {
-            $builder->where('hit', 1);
-        }
+        $this->boolean($builder, $value, 'hit');
     }
 
     public function sale(Builder $builder, bool $value): void

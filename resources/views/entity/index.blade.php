@@ -6,6 +6,41 @@
     }
 @endphp
 <div class="col-12">
+    @if(empty($withFilter) === false)
+        <div class="accordion" id="filter">
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="filter-entities">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#filter-entity"
+                            aria-expanded="false"
+                            aria-controls="filter-entity"
+                    >
+                        Фильтр
+                    </button>
+                </h2>
+                <div id="filter-entity" class="accordion-collapse collapse" aria-labelledby="filter-entities">
+                    <div class="accordion-body">
+                        <form method="get">
+                            @yield('filter')
+                            <div class="mb-3 d-flex">
+                                <div class="me-3">
+                                    <input type="submit" class="btn btn-primary" value="Фильтровать">
+                                </div>
+                                <div class="me-3">
+                                    <a href="{{ route("{$entityName}.index") }}" class="btn btn-secondary">Сбросить</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+    <div class="mt-3">
+        <strong>Показано записей: {{ $entities->withQueryString()?->total() ?? 0 }}</strong>
+    </div>
     <div class="card">
         @foreach($buttons as $button)
             @if(isset($button['condition']) === false || $button['condition'])

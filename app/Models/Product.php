@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Filters\ProductFilter;
 use App\Models\Traits\Filterable;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithBoolean;
@@ -34,6 +35,11 @@ class Product extends Model
             $this->initProductService();
         }
         return $this->productService;
+    }
+
+    public static function getFilter(array $data): ProductFilter
+    {
+        return app()->make(ProductFilter::class, ['queryParams' => array_filter($data)]);
     }
 
     public function category(): BelongsTo

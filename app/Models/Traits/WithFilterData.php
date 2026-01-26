@@ -17,21 +17,26 @@ trait WithFilterData
     public static function getData(FormRequest $request): array
     {
         $data = $request->validated();
-        return [
+        return array_merge($data, [
             'page'     => $data['page'] ?? self::getDefaultPage(),
             'per_page' => $data['per_page'] ?? self::getDefaultPageSize(),
             'sort'     => $data['sort'] ?? self::getDefaultSort(),
             'order'    => $data['order'] ?? self::getDefaultOrder(),
-        ];
+        ]);
     }
 
-    public static function getByData(array $data): LengthAwarePaginator
+    public static function getByData(array $data, bool $withFilter = false): LengthAwarePaginator
     {
         $page = $data['page'] ?? self::getDefaultPage();
         $perPage = $data['per_page'] ?? self::getDefaultPageSize();
         $sort = $data['sort'] ?? self::getDefaultSort();
         $order = $data['order'] ?? self::getDefaultOrder();
-        return self::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
+        $query = self::query()->orderBy($sort, $order);
+        if ($withFilter && method_exists(self::class, 'getFilter')) {
+            $filter = self::getFilter($data);
+            $query->filter($filter);
+        }
+        return $query->paginate($perPage, page: $page);
     }
 
     private static function getDefaultPage(): int
