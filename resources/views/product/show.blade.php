@@ -27,6 +27,8 @@
     @include('show.entity_multiple', ['title' => 'Теги', 'values' => $product->tags, 'route' => 'tag.show'])
     @include('show.entity_multiple', ['title' => 'Цвета', 'values' => $product->colors, 'route' => 'color.show'])
     @include('show.entity', ['title' => 'Группа', 'value' => $product->group, 'route' => 'group.show'])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $product->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $product->updated_at])
 @endsection
 
 @section('content')

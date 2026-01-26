@@ -20,6 +20,8 @@
     @include('show.text', ['title' => 'Роль', 'value' => $user->role])
     @include('show.text', ['title' => 'Баланс', 'value' => $user->balance])
     @include('show.text', ['title' => 'Подписки', 'value' => $user->subscriptionTitles])
+    @include('show.text', ['title' => 'Дата регистрации', 'value' => $user->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $user->updated_at])
 @endsection
 
 @section('content')

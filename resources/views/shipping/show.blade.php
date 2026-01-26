@@ -12,6 +12,8 @@
     @include('show.text', ['title' => 'ID', 'value' => $shipping->id])
     @include('show.text', ['title' => 'Наименование', 'value' => $shipping->title])
     @include('show.text', ['title' => 'Код', 'value' => $shipping->code])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $shipping->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $shipping->updated_at])
 @endsection
 
 @section('content')

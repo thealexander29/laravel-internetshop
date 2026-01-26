@@ -16,6 +16,8 @@
     @include('show.text', ['title' => 'Активность', 'value' => $menu->activeTitle])
     @include('show.text', ['title' => 'Сортировка', 'value' => $menu->sort])
     @include('show.entity', ['title' => 'Родительский элемент меню', 'value' => $menu->parent, 'route' => 'menu.show'])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $menu->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $menu->updated_at])
 @endsection
 
 @section('content')

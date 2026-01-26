@@ -21,6 +21,8 @@
             ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'active'],
             ['title' => 'Сортировка', 'field' => 'sort', 'type' => 'text', 'with_sort' => true],
             ['title' => 'Родительский элемент меню', 'field' => 'parent', 'type' => 'entity', 'route' => 'menu.show', 'with_sort' => true, 'sort' => 'parent_id'],
+            ['title' => 'Дата создания', 'field' => 'created_at', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Дата изменения', 'field' => 'updated_at', 'type' => 'text', 'with_sort' => true],
         ],
     ])
 @endsection

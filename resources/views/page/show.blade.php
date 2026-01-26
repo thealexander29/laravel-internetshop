@@ -15,6 +15,8 @@
     @include('show.image', ['title' => 'Фоновое изображение', 'value' => $page->background_image, 'alt' => 'background_image', 'height' => 60])
     @include('show.entity', ['title' => 'Родительская страница', 'value' => $page->parent, 'route' => 'page.show'])
     @include('show.text', ['title' => 'Контент', 'value' => $page->content])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $page->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $page->updated_at])
 @endsection
 
 @section('content')

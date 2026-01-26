@@ -19,6 +19,8 @@
     @include('show.text', ['title' => 'Рейтинг', 'value' => $productReview->rating])
     @include('show.text', ['title' => 'Активность', 'value' => $productReview->activeTitle])
     @include('show.text', ['title' => 'Текст отзыва', 'value' => $productReview->review])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $productReview->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $productReview->updated_at])
 @endsection
 
 @section('content')

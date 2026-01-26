@@ -17,6 +17,8 @@
     @include('show.text', ['title' => 'Активность', 'value' => $category->activeTitle])
     @include('show.text', ['title' => 'Сортировка', 'value' => $category->sort])
     @include('show.entity', ['title' => 'Родительская категория', 'value' => $category->parent, 'route' => 'category.show'])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $category->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $category->updated_at])
 @endsection
 
 @section('content')

@@ -20,6 +20,8 @@
             ['title' => 'Имя автора', 'field' => 'user_name', 'type' => 'text', 'with_sort' => true],
             ['title' => 'Рейтинг', 'field' => 'rating', 'type' => 'text', 'with_sort' => true],
             ['title' => 'Активность', 'field' => 'activeTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'active'],
+            ['title' => 'Дата создания', 'field' => 'created_at', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Дата изменения', 'field' => 'updated_at', 'type' => 'text', 'with_sort' => true],
         ],
     ])
 @endsection

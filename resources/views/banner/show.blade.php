@@ -20,6 +20,8 @@
     @include('show.text', ['title' => 'Тип баннера', 'value' => $banner->type])
     @include('show.text', ['title' => 'Активность', 'value' => $banner->activeTitle])
     @include('show.text', ['title' => 'Сортировка', 'value' => $banner->sort])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $banner->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $banner->updated_at])
 @endsection
 
 @section('content')

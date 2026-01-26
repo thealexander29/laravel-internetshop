@@ -26,6 +26,8 @@
             ['title' => 'Адрес', 'field' => 'address', 'type' => 'text', 'with_sort' => true],
             ['title' => 'Роль', 'field' => 'role', 'type' => 'text', 'with_sort' => true],
             ['title' => 'Баланс', 'field' => 'balance', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Дата регистрации', 'field' => 'created_at', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Дата изменения', 'field' => 'updated_at', 'type' => 'text', 'with_sort' => true],
         ],
     ])
 @endsection

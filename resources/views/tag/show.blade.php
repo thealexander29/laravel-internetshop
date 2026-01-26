@@ -11,6 +11,8 @@
 @section('show_table_body')
     @include('show.text', ['title' => 'ID', 'value' => $tag->id])
     @include('show.text', ['title' => 'Наименование', 'value' => $tag->title])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $tag->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $tag->updated_at])
 @endsection
 
 @section('content')

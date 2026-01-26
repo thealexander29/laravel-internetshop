@@ -22,6 +22,8 @@
             ['title' => 'Статус заказа', 'field' => 'statusTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'status'],
             ['title' => 'Статус оплаты', 'field' => 'paymentStatusTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'payment_status'],
             ['title' => 'Стоимость заказа', 'field' => 'total', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Дата создания', 'field' => 'created_at', 'type' => 'text', 'with_sort' => true],
+            ['title' => 'Дата изменения', 'field' => 'updated_at', 'type' => 'text', 'with_sort' => true],
         ],
     ])
 @endsection

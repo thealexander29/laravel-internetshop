@@ -49,6 +49,8 @@
     @include('show.text', ['title' => 'Размер скидки', 'value' => $order->discount])
     @include('show.text', ['title' => 'Стоимость доставки', 'value' => $order->delivery])
     @include('show.text', ['title' => 'Стоимость заказа', 'value' => $order->total])
+    @include('show.text', ['title' => 'Дата создания', 'value' => $order->created_at])
+    @include('show.text', ['title' => 'Дата изменения', 'value' => $order->updated_at])
 @endsection
 
 @section('content')
