@@ -17,8 +17,11 @@ abstract class AbstractFilter implements FilterInterface
 
     public function intervals(Builder $builder, array $values, string $key): void
     {
-        if (empty($values[0]) === false && empty($values[1]) === false) {
-            $builder->whereBetween($key, $values);
+        if (empty($values[0]) === false || empty($values[1]) === false) {
+            $builder->whereBetween($key, [
+                $values[0] ?? PHP_INT_MIN,
+                $values[1] ?? PHP_INT_MAX,
+            ]);
         }
     }
 

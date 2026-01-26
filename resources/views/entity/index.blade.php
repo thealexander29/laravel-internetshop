@@ -23,13 +23,23 @@
                 <div id="filter-entity" class="accordion-collapse collapse" aria-labelledby="filter-entities">
                     <div class="accordion-body">
                         <form method="get">
+                            <input type="hidden" name="sort" value="{{ $data['sort'] ?? '' }}">
+                            <input type="hidden" name="order" value="{{ $data['order'] ?? '' }}">
                             @yield('filter')
                             <div class="mb-3 d-flex">
                                 <div class="me-3">
                                     <input type="submit" class="btn btn-primary" value="Фильтровать">
                                 </div>
                                 <div class="me-3">
-                                    <a href="{{ route("{$entityName}.index") }}" class="btn btn-secondary">Сбросить</a>
+                                    @php
+                                        $currentSortParams = [
+                                            'sort'  => $data['sort'] ?? '',
+                                            'order' => $data['order'] ?? '',
+                                        ];
+                                    @endphp
+                                    <a href="{{ route("{$entityName}.index", $currentSortParams) }}"
+                                       class="btn btn-secondary"
+                                    >Сбросить</a>
                                 </div>
                             </div>
                         </form>
@@ -73,7 +83,7 @@
                                         'order' => $order,
                                     ];
                                 @endphp
-                                <a href="{{ route("{$entityName}.index", $sortParams) }}"
+                                <a href="{{ route("{$entityName}.index", array_merge($data, $sortParams)) }}"
                                    class="text-dark text-decoration-none"
                                 >
                                     {{ $value['title'] }}

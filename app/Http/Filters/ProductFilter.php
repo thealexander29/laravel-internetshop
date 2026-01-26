@@ -75,9 +75,7 @@ class ProductFilter extends EntityFilter
 
     public function counts(Builder $builder, array $values): void
     {
-        if (empty($values[0]) === false && empty($values[1]) === false) {
-            $builder->whereBetween('count', $values);
-        }
+        $this->intervals($builder, $values, 'count');
     }
 
     public function tags(Builder $builder, array $values): void
