@@ -8,7 +8,7 @@
         @foreach($values as $value)
             <option value="{{ $value->id }}"
                 {{ isset($entity) && $value->id === $entity->$name ? 'selected' : '' }}
-            >{{ $value->title }}</option>
+            >[{{ $value->id }}] {{ $value->title }}</option>
         @endforeach
     </select>
     @error($name)

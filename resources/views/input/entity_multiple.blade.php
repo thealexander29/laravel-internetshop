@@ -20,7 +20,7 @@
             @endphp
             <option value="{{ $value->id }}"
                 {{ $selected ? ' selected' : '' }}
-            >{{ $value->title }}</option>
+            >[{{ $value->id }}] {{ $value->title }}</option>
         @endforeach
     </select>
     @error($name)
