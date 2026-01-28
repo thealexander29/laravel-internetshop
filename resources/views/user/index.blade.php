@@ -8,11 +8,27 @@
     {{ Breadcrumbs::render('users') }}
 @endsection
 
+@section('filter')
+    @include('input.text', ['name' => 'id', 'placeholder' => 'ID', 'value' => $data['id'] ?? ''])
+    @include('input.text', ['name' => 'name', 'placeholder' => 'Имя', 'value' => $data['name'] ?? ''])
+    @include('input.text', ['name' => 'surname', 'placeholder' => 'Фамилия', 'value' => $data['surname'] ?? ''])
+    @include('input.text', ['name' => 'patronymic', 'placeholder' => 'Отчество', 'value' => $data['patronymic'] ?? ''])
+    @include('input.text', ['name' => 'email', 'placeholder' => 'Email', 'value' => $data['email'] ?? ''])
+    @include('input.number_interval', ['name' => 'ages', 'placeholder' => 'Возраст', 'values' => $data['ages'] ?? []])
+    @include('input.select_multiple', ['name' => 'genders', 'placeholder' => 'Выберите полы', 'values' => \App\Models\User::getGenders(), 'valuesKeys' => $data['genders'] ?? []])
+    @include('input.text', ['name' => 'address', 'placeholder' => 'Адрес', 'value' => $data['address'] ?? ''])
+    @include('input.select_multiple', ['name' => 'roles', 'placeholder' => 'Выберите роли', 'values' => \App\Models\User::getRoles(), 'valuesKeys' => $data['roles'] ?? []])
+    @include('input.number_interval', ['name' => 'balances', 'placeholder' => 'Баланс', 'values' => $data['balances'] ?? []])
+    @include('input.date_interval', ['name' => 'created_at', 'placeholder' => 'Дата регистрации', 'values' => $data['created_at'] ?? []])
+    @include('input.date_interval', ['name' => 'updated_at', 'placeholder' => 'Дата изменения', 'values' => $data['updated_at'] ?? []])
+@endsection
+
 @section('content')
     @include('entity.index', [
         'entityName'     => 'user',
         'entities'       => $users,
         'entity'         => auth()->user(),
+        'withFilter'     => true,
         'withPagination' => true,
         'withPolicy'     => true,
         'values'         => [

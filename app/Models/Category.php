@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Filters\CategoryFilter;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
@@ -32,6 +33,11 @@ class Category extends Model
             $this->initCategoryService();
         }
         return $this->categoryService;
+    }
+
+    public static function getFilter(array $data): CategoryFilter
+    {
+        return app()->make(CategoryFilter::class, ['queryParams' => array_filter($data)]);
     }
 
     public function products(): HasMany

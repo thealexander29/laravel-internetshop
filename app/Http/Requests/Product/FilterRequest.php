@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Product;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\EntityFilterRequest;
 
-class FilterRequest extends FormRequest
+class FilterRequest extends EntityFilterRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -21,11 +21,7 @@ class FilterRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'page'       => 'nullable|integer',
-            'per_page'   => 'nullable|integer',
-            'sort'       => 'nullable|string',
-            'order'      => 'nullable|string',
+        return array_merge(parent::rules(), [
             'id'         => 'nullable|integer',
             'keyword'    => 'nullable|string',
             'prices'     => 'nullable|array',
@@ -37,6 +33,9 @@ class FilterRequest extends FormRequest
             'tags'       => 'nullable|array',
             'colors'     => 'nullable|array',
             'groups'     => 'nullable|array',
-        ];
+            'sorts'      => 'nullable|array',
+            'created_at' => 'nullable|array',
+            'updated_at' => 'nullable|array',
+        ]);
     }
 }

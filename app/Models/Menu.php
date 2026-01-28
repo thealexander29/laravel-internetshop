@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Filters\MenuFilter;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
@@ -34,6 +35,11 @@ class Menu extends Model
             $this->initMenuService();
         }
         return $this->menuService;
+    }
+
+    public static function getFilter(array $data): MenuFilter
+    {
+        return app()->make(MenuFilter::class, ['queryParams' => array_filter($data)]);
     }
 
     public static function getTypes(): array

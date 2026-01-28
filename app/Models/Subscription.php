@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Filters\SubscriptionFilter;
 use App\Models\Traits\WithFilterData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
@@ -14,6 +15,11 @@ class Subscription extends Model
     const TYPE_PRODUCTS = 'products';
     protected $table = 'subscriptions';
     protected $guarded = false;
+
+    public static function getFilter(array $data): SubscriptionFilter
+    {
+        return app()->make(SubscriptionFilter::class, ['queryParams' => array_filter($data)]);
+    }
 
     public static function getTypes(): array
     {

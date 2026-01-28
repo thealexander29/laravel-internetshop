@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Filters\PageFilter;
 use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
 use App\Services\Page\PageService;
@@ -26,6 +27,11 @@ class Page extends Model
             $this->initPageService();
         }
         return $this->pageService;
+    }
+
+    public static function getFilter(array $data): PageFilter
+    {
+        return app()->make(PageFilter::class, ['queryParams' => array_filter($data)]);
     }
 
     public function getBackgroundImageUrlAttribute(): string

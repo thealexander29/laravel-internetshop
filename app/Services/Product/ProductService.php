@@ -2,7 +2,7 @@
 
 namespace App\Services\Product;
 
-use App\Http\Filters\ProductFilter;
+use App\Http\Filters\API\ProductFilter;
 use App\Http\Resources\Category\CategoryResource;
 use App\Http\Resources\Color\ColorResource;
 use App\Http\Resources\Product\IndexProductResource;

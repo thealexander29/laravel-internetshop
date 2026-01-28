@@ -8,10 +8,22 @@
     {{ Breadcrumbs::render('categories') }}
 @endsection
 
+@section('filter')
+    @include('input.text', ['name' => 'id', 'placeholder' => 'ID', 'value' => $data['id'] ?? ''])
+    @include('input.text', ['name' => 'title', 'placeholder' => 'Наименование', 'value' => $data['title'] ?? ''])
+    @include('input.text', ['name' => 'code', 'placeholder' => 'Код', 'value' => $data['code'] ?? ''])
+    @include('input.entity_multiple', ['name' => 'parents', 'entitiesName' => 'parents', 'placeholder' => 'Выберите родительские категории', 'values' => $parents, 'valuesIds' => $data['parents'] ?? []])
+    @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность', 'value' => $data['active'] ?? ''])
+    @include('input.number_interval', ['name' => 'sorts', 'placeholder' => 'Сортировка', 'values' => $data['sorts'] ?? []])
+    @include('input.date_interval', ['name' => 'created_at', 'placeholder' => 'Дата создания', 'values' => $data['created_at'] ?? []])
+    @include('input.date_interval', ['name' => 'updated_at', 'placeholder' => 'Дата изменения', 'values' => $data['updated_at'] ?? []])
+@endsection
+
 @section('content')
     @include('entity.index', [
         'entityName'     => 'category',
         'entities'       => $categories,
+        'withFilter'     => true,
         'withPagination' => true,
         'values'         => [
             ['title' => 'ID', 'field' => 'id', 'type' => 'text', 'with_sort' => true],

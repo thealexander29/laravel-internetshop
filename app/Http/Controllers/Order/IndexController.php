@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Order;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Entity\FilterRequest;
+use App\Http\Requests\Order\FilterRequest;
 use App\Models\Order;
+use App\Models\Payment;
+use App\Models\Shipping;
 use Illuminate\View\View;
 
 class IndexController extends Controller
@@ -13,7 +15,9 @@ class IndexController extends Controller
     {
         $this->authorize('viewAny', Order::class);
         $data = Order::getData($request);
-        $orders = Order::getByData($data);
-        return view('order.index', compact('data', 'orders'));
+        $orders = Order::getByData($data, true);
+        $shippings = Shipping::all();
+        $payments = Payment::all();
+        return view('order.index', compact('data', 'orders', 'shippings', 'payments'));
     }
 }

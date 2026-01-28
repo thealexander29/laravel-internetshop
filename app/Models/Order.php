@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Filters\OrderFilter;
 use App\Models\Traits\WithFilterData;
 use App\Services\Cart\CartService;
 use App\Services\Order\OrderService;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Config;
 
 class Order extends Model
 {
@@ -58,6 +60,31 @@ class Order extends Model
     public function getPaymentStatusService(): PaymentStatusService
     {
         return $this->getOrderService()->getPaymentStatusService();
+    }
+
+    public static function getFilter(array $data): OrderFilter
+    {
+        return app()->make(OrderFilter::class, ['queryParams' => array_filter($data)]);
+    }
+
+    public static function getStatuses(): array
+    {
+        $orderStatuses = [];
+        $configOrderStatuses = Config::get(OrderStatusService::CONFIG_NAME)['statuses'] ?? [];
+        foreach ($configOrderStatuses as $key => $configOrderStatus) {
+            $orderStatuses[$key] = $configOrderStatus['title'];
+        }
+        return $orderStatuses;
+    }
+
+    public static function getPaymentStatuses(): array
+    {
+        $paymentStatuses = [];
+        $configPaymentStatuses = Config::get(PaymentStatusService::CONFIG_NAME)['statuses'] ?? [];
+        foreach ($configPaymentStatuses as $key => $configPaymentStatus) {
+            $paymentStatuses[$key] = $configPaymentStatus['title'];
+        }
+        return $paymentStatuses;
     }
 
     public function user(): BelongsTo

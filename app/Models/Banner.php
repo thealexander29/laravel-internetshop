@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Filters\BannerFilter;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithFilterData;
 use App\Services\Banner\BannerService;
@@ -35,6 +36,11 @@ class Banner extends Model
             $this->initBannerService();
         }
         return $this->bannerService;
+    }
+
+    public static function getFilter(array $data): BannerFilter
+    {
+        return app()->make(BannerFilter::class, ['queryParams' => array_filter($data)]);
     }
 
     public static function getTypes(): array

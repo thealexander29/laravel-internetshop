@@ -8,10 +8,20 @@
     {{ Breadcrumbs::render('pages') }}
 @endsection
 
+@section('filter')
+    @include('input.text', ['name' => 'id', 'placeholder' => 'ID', 'value' => $data['id'] ?? ''])
+    @include('input.text', ['name' => 'title', 'placeholder' => 'Заголовок', 'value' => $data['title'] ?? ''])
+    @include('input.text', ['name' => 'code', 'placeholder' => 'Код', 'value' => $data['code'] ?? ''])
+    @include('input.entity_multiple', ['name' => 'parents', 'entitiesName' => 'parents', 'placeholder' => 'Выберите родительские страницы', 'values' => $parents, 'valuesIds' => $data['parents'] ?? []])
+    @include('input.date_interval', ['name' => 'created_at', 'placeholder' => 'Дата создания', 'values' => $data['created_at'] ?? []])
+    @include('input.date_interval', ['name' => 'updated_at', 'placeholder' => 'Дата изменения', 'values' => $data['updated_at'] ?? []])
+@endsection
+
 @section('content')
     @include('entity.index', [
         'entityName'     => 'page',
         'entities'       => $pages,
+        'withFilter'     => true,
         'withPagination' => true,
         'values'         => [
             ['title' => 'ID', 'field' => 'id', 'type' => 'text', 'with_sort' => true],

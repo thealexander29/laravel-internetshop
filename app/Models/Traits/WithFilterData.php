@@ -2,6 +2,8 @@
 
 namespace App\Models\Traits;
 
+use App\Http\Filters\FilterInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Config;
@@ -13,6 +15,12 @@ trait WithFilterData
     const DEFAULT_PAGE_SIZE = 10;
     const DEFAULT_SORT = 'id';
     const DEFAULT_ORDER = 'asc';
+
+    public function scopeFilter(Builder $builder, FilterInterface $filter): Builder
+    {
+        $filter->apply($builder);
+        return $builder;
+    }
 
     public static function getData(FormRequest $request): array
     {

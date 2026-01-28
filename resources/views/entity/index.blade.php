@@ -7,7 +7,7 @@
 @endphp
 <div class="col-12">
     @if(empty($withFilter) === false)
-        <div class="accordion" id="filter">
+        <div class="accordion mb-3" id="filter">
             <div class="accordion-item">
                 <h2 class="accordion-header" id="filter-entities">
                     <button class="accordion-button collapsed"
@@ -48,7 +48,7 @@
             </div>
         </div>
     @endif
-    <div class="mt-3">
+    <div>
         <strong>Показано записей: {{ $entities->withQueryString()?->total() ?? 0 }}</strong>
     </div>
     <div class="card">
@@ -67,62 +67,68 @@
         <div class="card-body table-responsive p-0">
             <table class="table table-hover text-nowrap">
                 <thead>
-                <tr>
-                    @foreach($values as $value)
-                        <th>
-                            @if(empty($data) || empty($value['with_sort']))
-                                {{ $value['title'] }}
-                            @else
-                                @php
-                                    $sort = $value['sort'] ?? $value['field'];
-                                    $currentOrder = $data['order'] ?? 'asc';
-                                    $isCurrentSort = isset($data['sort']) && $data['sort'] === $sort;
-                                    $order = ($isCurrentSort && $currentOrder === 'asc') ? 'desc' : 'asc';
-                                    $sortParams = [
-                                        'sort'  => $sort,
-                                        'order' => $order,
-                                    ];
-                                @endphp
-                                <a href="{{ route("{$entityName}.index", array_merge($data, $sortParams)) }}"
-                                   class="text-dark text-decoration-none"
-                                >
-                                    {{ $value['title'] }}
-                                    @if($isCurrentSort)
-                                        @if($currentOrder === 'desc')
-                                            <i class="bi bi-arrow-down"></i>
-                                        @else
-                                            <i class="bi bi-arrow-up"></i>
-                                        @endif
-                                    @endif
-                                </a>
-                            @endif
-                        </th>
-                    @endforeach
-                </tr>
-                </thead>
-                <tbody>
-                @foreach($entities as $entityItem)
                     <tr>
                         @foreach($values as $value)
-                            @php
-                                $fieldKey = empty($value['is_multiple']) ? 'value' : 'values';
-                                if (isset($value['value'])) {
-                                    $fieldValue = $value['value'];
-                                } elseif ($value['type'] === 'show') {
-                                    $fieldValue = $entityItem;
-                                } else {
-                                    $field = $value['field'];
-                                    $fieldValue = $entityItem->$field;
-                                }
-                            @endphp
-                            <td>
-                                @include("index.{$value['type']}", array_merge($value, [
-                                    $fieldKey => $fieldValue,
-                                ]))
-                            </td>
+                            <th>
+                                @if(empty($data) || empty($value['with_sort']))
+                                    {{ $value['title'] }}
+                                @else
+                                    @php
+                                        $sort = $value['sort'] ?? $value['field'];
+                                        $currentOrder = $data['order'] ?? 'asc';
+                                        $isCurrentSort = isset($data['sort']) && $data['sort'] === $sort;
+                                        $order = ($isCurrentSort && $currentOrder === 'asc') ? 'desc' : 'asc';
+                                        $sortParams = [
+                                            'sort'  => $sort,
+                                            'order' => $order,
+                                        ];
+                                    @endphp
+                                    <a href="{{ route("{$entityName}.index", array_merge($data, $sortParams)) }}"
+                                       class="text-dark text-decoration-none"
+                                    >
+                                        {{ $value['title'] }}
+                                        @if($isCurrentSort)
+                                            @if($currentOrder === 'desc')
+                                                <i class="bi bi-arrow-down"></i>
+                                            @else
+                                                <i class="bi bi-arrow-up"></i>
+                                            @endif
+                                        @endif
+                                    </a>
+                                @endif
+                            </th>
                         @endforeach
                     </tr>
-                @endforeach
+                </thead>
+                <tbody>
+                    @if(($entities->withQueryString()?->total() ?? 0) > 0)
+                        @foreach($entities as $entityItem)
+                            <tr>
+                                @foreach($values as $value)
+                                    @php
+                                        $fieldKey = empty($value['is_multiple']) ? 'value' : 'values';
+                                        if (isset($value['value'])) {
+                                            $fieldValue = $value['value'];
+                                        } elseif ($value['type'] === 'show') {
+                                            $fieldValue = $entityItem;
+                                        } else {
+                                            $field = $value['field'];
+                                            $fieldValue = $entityItem->$field;
+                                        }
+                                    @endphp
+                                    <td>
+                                        @include("index.{$value['type']}", array_merge($value, [
+                                            $fieldKey => $fieldValue,
+                                        ]))
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    @else
+                        <tr>
+                            <td colspan="{{ count($values) }}">Результаты не найдены</td>
+                        </tr>
+                    @endif
                 </tbody>
             </table>
         </div>

@@ -20,6 +20,9 @@
     @include('input.entity_multiple', ['name' => 'tags', 'entitiesName' => 'tags', 'placeholder' => 'Выберите теги', 'values' => $tags, 'valuesIds' => $data['tags'] ?? []])
     @include('input.entity_multiple', ['name' => 'colors', 'entitiesName' => 'colors', 'placeholder' => 'Выберите цвета', 'values' => $colors, 'valuesIds' => $data['colors'] ?? []])
     @include('input.entity_multiple', ['name' => 'groups', 'entitiesName' => 'groups', 'placeholder' => 'Выберите группы', 'values' => $groups, 'valuesIds' => $data['groups'] ?? []])
+    @include('input.number_interval', ['name' => 'sorts', 'placeholder' => 'Сортировка', 'values' => $data['sorts'] ?? []])
+    @include('input.date_interval', ['name' => 'created_at', 'placeholder' => 'Дата создания', 'values' => $data['created_at'] ?? []])
+    @include('input.date_interval', ['name' => 'updated_at', 'placeholder' => 'Дата изменения', 'values' => $data['updated_at'] ?? []])
 @endsection
 
 @section('content')

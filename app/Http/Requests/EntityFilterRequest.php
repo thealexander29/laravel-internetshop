@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Entity;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class FilterRequest extends FormRequest
+class EntityFilterRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.

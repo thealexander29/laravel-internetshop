@@ -10,6 +10,9 @@ class EntityFilter extends AbstractFilter
         'id',
         'title',
         'active',
+        'sorts',
+        'created_at',
+        'updated_at',
     ];
 
     protected function getCallbacks(): array
@@ -21,24 +24,33 @@ class EntityFilter extends AbstractFilter
         return $callbacks;
     }
 
-    public function id(Builder $builder, string $value): void
+    protected function id(Builder $builder, string $value): void
     {
-        if (empty($value)) {
-            return;
-        }
-        $builder->where('id', $value);
+        $this->string($builder, $value, 'id');
     }
 
-    public function title(Builder $builder, string $value): void
+    protected function title(Builder $builder, string $value): void
     {
-        if (empty($value)) {
-            return;
-        }
-        $builder->where('title', 'like', "%{$value}%");
+        $this->stringLike($builder, $value, 'title');
     }
 
-    public function active(Builder $builder, bool $value): void
+    protected function active(Builder $builder, bool $value): void
     {
         $this->boolean($builder, $value, 'active');
+    }
+
+    protected function sorts(Builder $builder, array $values): void
+    {
+        $this->interval($builder, $values, 'sort');
+    }
+
+    protected function created_at(Builder $builder, array $values): void
+    {
+        $this->dateInterval($builder, $values, 'created_at');
+    }
+
+    protected function updated_at(Builder $builder, array $values): void
+    {
+        $this->dateInterval($builder, $values, 'updated_at');
     }
 }

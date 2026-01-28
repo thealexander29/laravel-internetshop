@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Http\Filters\ProductFilter;
-use App\Models\Traits\Filterable;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithBoolean;
 use App\Models\Traits\WithFilterData;
@@ -15,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    use Filterable;
     use WithActive;
     use WithBoolean;
     use WithFilterData;

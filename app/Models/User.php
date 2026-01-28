@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Filters\UserFilter;
 use App\Models\Traits\WithFilterData;
 use App\Services\User\UserService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -40,6 +41,11 @@ class User extends Authenticatable
             $this->initUserService();
         }
         return $this->userService;
+    }
+
+    public static function getFilter(array $data): UserFilter
+    {
+        return app()->make(UserFilter::class, ['queryParams' => array_filter($data)]);
     }
 
     public static function getGenders(): array

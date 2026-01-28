@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Banner;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Entity\FilterRequest;
+use App\Http\Requests\Banner\FilterRequest;
 use App\Models\Banner;
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\View\View;
 
 class IndexController extends Controller
@@ -12,7 +14,9 @@ class IndexController extends Controller
     public function __invoke(FilterRequest $request): View
     {
         $data = Banner::getData($request);
-        $banners = Banner::getByData($data);
-        return view('banner.index', compact('data', 'banners'));
+        $banners = Banner::getByData($data, true);
+        $products = Product::all();
+        $categories = Category::all();
+        return view('banner.index', compact('data', 'banners', 'products', 'categories'));
     }
 }
