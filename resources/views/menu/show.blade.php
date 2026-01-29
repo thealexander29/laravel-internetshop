@@ -18,6 +18,7 @@
     @include('show.entity', ['title' => 'Родительский элемент меню', 'value' => $menu->parent, 'route' => 'menu.show'])
     @include('show.text', ['title' => 'Дата создания', 'value' => $menu->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $menu->updated_at])
+    @include('show.link', ['title' => 'Дочерние элементы меню', 'value' => $menu->children->count(), 'route' => 'menu.index', 'query' => ['parents[]' => $menu->id]])
 @endsection
 
 @section('content')

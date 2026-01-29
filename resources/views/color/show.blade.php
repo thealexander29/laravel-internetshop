@@ -14,6 +14,7 @@
     @include('show.text', ['title' => 'Значение RGB', 'value' => $color->rgb_value])
     @include('show.text', ['title' => 'Дата создания', 'value' => $color->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $color->updated_at])
+    @include('show.entity_multiple', ['title' => 'Продукты', 'values' => $color->products, 'route' => 'product.show'])
 @endsection
 
 @section('content')

@@ -19,6 +19,9 @@
     @include('show.entity', ['title' => 'Родительская категория', 'value' => $category->parent, 'route' => 'category.show'])
     @include('show.text', ['title' => 'Дата создания', 'value' => $category->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $category->updated_at])
+    @include('show.link', ['title' => 'Продукты', 'value' => $category->products->count(), 'route' => 'product.index', 'query' => ['categories[]' => $category->id]])
+    @include('show.link', ['title' => 'Баннеры', 'value' => $category->banners->count(), 'route' => 'banner.index', 'query' => ['categories[]' => $category->id]])
+    @include('show.link', ['title' => 'Дочерние категории', 'value' => $category->children->count(), 'route' => 'category.index', 'query' => ['parents[]' => $category->id]])
 @endsection
 
 @section('content')

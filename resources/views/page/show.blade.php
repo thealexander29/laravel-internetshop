@@ -17,6 +17,7 @@
     @include('show.text', ['title' => 'Контент', 'value' => $page->content])
     @include('show.text', ['title' => 'Дата создания', 'value' => $page->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $page->updated_at])
+    @include('show.link', ['title' => 'Дочерние страницы', 'value' => $page->children->count(), 'route' => 'page.index', 'query' => ['parents[]' => $page->id]])
 @endsection
 
 @section('content')

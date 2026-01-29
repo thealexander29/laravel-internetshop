@@ -41,8 +41,8 @@
         ['title' => 'Скидка', 'field' => 'discount', 'type' => 'text'],
         ['title' => 'Итого', 'field' => 'total', 'type' => 'text'],
     ]])
-    @include('show.text', ['title' => 'Способ доставки', 'value' => $order->shippingTitle])
-    @include('show.text', ['title' => 'Способ оплаты', 'value' => $order->paymentTitle])
+    @include('show.entity', ['title' => 'Способ доставки', 'route' => 'shipping.show', 'value' => $order->shipping])
+    @include('show.entity', ['title' => 'Способ оплаты', 'route' => 'payment.show', 'value' => $order->payment])
     @include('show.text', ['title' => 'Статус заказа', 'value' => $order->statusTitle])
     @include('show.text', ['title' => 'Статус оплаты', 'value' => $order->paymentStatusTitle])
     @include('show.text', ['title' => 'Стоимость товаров', 'value' => $order->sub_total])

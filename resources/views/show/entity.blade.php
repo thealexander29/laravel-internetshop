@@ -2,8 +2,8 @@
     <td>{{ $title }}</td>
     @if ($value)
         <td>
-            <a href="{{ route($route, $value->id) }}">
-                [{{$value->id}}] {{ $value->title ?? $value->name }}
+            <a href="{{ route($route, $value->id) }}" target="_blank">
+                [{{ $value->id }}] {{ $value->title ?? $value->name }}
             </a>
         </td>
     @else

@@ -28,7 +28,7 @@ class IndexProductResource extends JsonResource
             'print_old_price' => $this->printOldPrice,
             'count'           => $this->count,
             'category'        => new CategoryResource($this->category),
-            'count_reviews'   => count($this->productActiveReviews),
+            'count_reviews'   => count($this->activeProductReviews),
             'average_rating'  => $this->averageRating,
             'new'             => $this->new,
             'hit'             => $this->hit,

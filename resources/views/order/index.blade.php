@@ -21,6 +21,22 @@
 @endsection
 
 @section('content')
+    @can('viewAny', \App\Models\User::class)
+        @php
+            $userField = [
+                'title'     => 'Пользователь',
+                'field'     => 'user',
+                'type'      => 'entity',
+                'route'     => 'user.show',
+                'with_sort' => true,
+                'sort'      => 'user_id',
+                ];
+        @endphp
+    @else
+        @php
+            $userField = ['title' => 'Пользователь', 'field' => 'user_id', 'type' => 'text', 'with_sort' => true];
+        @endphp
+    @endcan
     @include('entity.index', [
         'entityName'     => 'order',
         'entities'       => $orders,
@@ -29,9 +45,9 @@
         'buttons'        => [],
         'values'         => [
             ['title' => 'ID', 'field' => 'id', 'type' => 'show', 'route' => 'order.show', 'with_sort' => true],
-            ['title' => 'Пользователь', 'field' => 'user', 'type' => 'entity', 'route' => 'user.show', 'with_sort' => true, 'sort' => 'user_id'],
-            ['title' => 'Способ доставки', 'field' => 'shippingTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'shipping_id'],
-            ['title' => 'Способ оплаты', 'field' => 'paymentTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'payment_id'],
+            $userField,
+            ['title' => 'Способ доставки', 'field' => 'shipping', 'type' => 'entity', 'route' => 'shipping.show', 'with_sort' => true, 'sort' => 'shipping_id'],
+            ['title' => 'Способ оплаты', 'field' => 'payment', 'type' => 'entity', 'route' => 'payment.show', 'with_sort' => true, 'sort' => 'payment_id'],
             ['title' => 'Статус заказа', 'field' => 'statusTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'status'],
             ['title' => 'Статус оплаты', 'field' => 'paymentStatusTitle', 'type' => 'text', 'with_sort' => true, 'sort' => 'payment_status'],
             ['title' => 'Стоимость заказа', 'field' => 'total', 'type' => 'text', 'with_sort' => true],

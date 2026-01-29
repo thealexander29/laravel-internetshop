@@ -13,6 +13,7 @@
     @include('show.text', ['title' => 'Наименование', 'value' => $group->title])
     @include('show.text', ['title' => 'Дата создания', 'value' => $group->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $group->updated_at])
+    @include('show.link', ['title' => 'Продукты', 'value' => $group->products->count(), 'route' => 'product.index', 'query' => ['groups[]' => $group->id]])
 @endsection
 
 @section('content')

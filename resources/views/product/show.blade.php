@@ -29,6 +29,8 @@
     @include('show.entity', ['title' => 'Группа', 'value' => $product->group, 'route' => 'group.show'])
     @include('show.text', ['title' => 'Дата создания', 'value' => $product->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $product->updated_at])
+    @include('show.link', ['title' => 'Баннеры', 'value' => $product->banners->count(), 'route' => 'banner.index', 'query' => ['products[]' => $product->id]])
+    @include('show.link', ['title' => 'Отзывы', 'value' => $product->productReviews->count(), 'route' => 'product_review.index', 'query' => ['products[]' => $product->id]])
 @endsection
 
 @section('content')

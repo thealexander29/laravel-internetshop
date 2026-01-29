@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Traits\WithFilterData;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Shipping extends Model
 {
@@ -11,4 +12,9 @@ class Shipping extends Model
 
     protected $table = 'shippings';
     protected $guarded = false;
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
 }

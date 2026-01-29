@@ -14,6 +14,7 @@
     @include('show.text', ['title' => 'Код', 'value' => $shipping->code])
     @include('show.text', ['title' => 'Дата создания', 'value' => $shipping->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $shipping->updated_at])
+    @include('show.link', ['title' => 'Заказы', 'value' => $shipping->orders->count(), 'route' => 'order.index', 'query' => ['shippings[]' => $shipping->id]])
 @endsection
 
 @section('content')

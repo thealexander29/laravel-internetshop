@@ -12,6 +12,8 @@ class ProductReviewFilter extends EntityFilter
         'active',
         'ratings',
         'products',
+        'user_id',
+        'user_name',
         'created_at',
         'updated_at',
     ];
@@ -33,5 +35,15 @@ class ProductReviewFilter extends EntityFilter
     protected function products(Builder $builder, array $values): void
     {
         $this->entity($builder, $values, 'product_id');
+    }
+
+    protected function user_id(Builder $builder, string $value): void
+    {
+        $this->string($builder, $value, 'user_id');
+    }
+
+    protected function user_name(Builder $builder, string $value): void
+    {
+        $this->stringLike($builder, $value, 'user_name');
     }
 }

@@ -27,6 +27,8 @@ class FilterRequest extends EntityFilterRequest
             'ratings'    => 'nullable|array',
             'active'     => 'nullable|boolean',
             'products'   => 'nullable|array',
+            'user_id'    => 'nullable|integer',
+            'user_name'  => 'nullable|string',
             'created_at' => 'nullable|array',
             'updated_at' => 'nullable|array',
         ]);

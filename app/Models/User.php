@@ -6,6 +6,7 @@ use App\Http\Filters\UserFilter;
 use App\Models\Traits\WithFilterData;
 use App\Services\User\UserService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
@@ -137,5 +138,15 @@ class User extends Authenticatable
             $subscriptionTitles[] = $subscription->title;
         }
         return implode(', ', $subscriptionTitles);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function productReviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
     }
 }

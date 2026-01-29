@@ -25,7 +25,7 @@ class OrderResource extends JsonResource
             'discount'       => $this->discount,
             'delivery'       => $this->delivery,
             'total'          => $this->total,
-            'products'       => OrderProductResource::collection($this->products),
+            'products'       => OrderProductResource::collection($this->activeProducts),
             'can_click'      => $this->canUserClick,
             'can_cancel'     => $this->canUserCancel,
             'can_pay'        => $this->canUserPay,

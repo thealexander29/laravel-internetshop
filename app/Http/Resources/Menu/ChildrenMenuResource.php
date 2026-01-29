@@ -14,7 +14,7 @@ class ChildrenMenuResource extends MenuResource
     public function toArray(Request $request): array
     {
         return array_merge(parent::toArray($request), [
-            'children' => self::collection($this->children),
+            'children' => self::collection($this->activeChildren),
         ]);
     }
 }

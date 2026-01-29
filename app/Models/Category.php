@@ -42,16 +42,21 @@ class Category extends Model
 
     public function products(): HasMany
     {
+        return $this->hasMany(Product::class);
+    }
+
+    public function activeProducts(): HasMany
+    {
         return $this->hasMany(Product::class)->where([
             ProductService::getIsActiveCondition(),
         ]);
     }
 
-    public function getAllProductsAttribute(): Collection
+    public function getAllActiveProductsAttribute(): Collection
     {
-        $products = $this->products;
-        foreach ($this->children as $child) {
-            $products = $products->merge($child->allProducts);
+        $products = $this->activeProducts;
+        foreach ($this->activeChildren as $child) {
+            $products = $products->merge($child->allActiveProducts);
         }
         return $products;
     }
@@ -71,5 +76,10 @@ class Category extends Model
             return $this->parent->backgroundImageUrl;
         }
         return $categoryService->getBackgroundImageUrl();
+    }
+
+    public function banners(): HasMany
+    {
+        return $this->hasMany(Banner::class);
     }
 }

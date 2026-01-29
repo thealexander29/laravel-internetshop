@@ -22,6 +22,8 @@
     @include('show.text', ['title' => 'Подписки', 'value' => $user->subscriptionTitles])
     @include('show.text', ['title' => 'Дата регистрации', 'value' => $user->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $user->updated_at])
+    @include('show.link', ['title' => 'Заказы', 'value' => $user->orders->count(), 'route' => 'order.index', 'query' => ['user_id' => $user->id]])
+    @include('show.link', ['title' => 'Отзывы', 'value' => $user->productReviews->count(), 'route' => 'product_review.index', 'query' => ['user_id' => $user->id]])
 @endsection
 
 @section('content')

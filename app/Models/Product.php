@@ -93,7 +93,7 @@ class Product extends Model
         return $this->hasMany(ProductReview::class, 'product_id', 'id');
     }
 
-    public function productActiveReviews(): HasMany
+    public function activeProductReviews(): HasMany
     {
         return $this->hasMany(
             ProductReview::class,
@@ -108,7 +108,7 @@ class Product extends Model
     {
         $ratingSum = 0;
         $ratingCount = 0;
-        foreach ($this->productActiveReviews as $productReview) {
+        foreach ($this->activeProductReviews as $productReview) {
             $ratingSum += $productReview->rating;
             ++$ratingCount;
         }
@@ -143,5 +143,10 @@ class Product extends Model
     public function getPrintSaleAttribute(): ?string
     {
         return $this->getProductService()->getPrintSale();
+    }
+
+    public function banners(): HasMany
+    {
+        return $this->hasMany(Banner::class);
     }
 }

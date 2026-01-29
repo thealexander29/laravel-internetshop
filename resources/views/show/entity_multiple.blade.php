@@ -4,8 +4,8 @@
         @if($values)
             @foreach($values as $value)
                 <div>
-                    <a href="{{ route($route, $value->id) }}">
-                        [{{$value->id}}] {{ $value->title ?? $value->name }}
+                    <a href="{{ route($route, $value->id) }}" target="_blank">
+                        [{{ $value->id }}] {{ $value->title ?? $value->name }}
                     </a>
                 </div>
             @endforeach

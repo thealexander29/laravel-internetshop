@@ -15,7 +15,7 @@ class TreeCategoryResource extends CategoryResource
     {
         return array_merge(parent::toArray($request), [
             'parent'   => new CategoryResource($this->parent),
-            'children' => ChildrenCategoryResource::collection($this->children),
+            'children' => ChildrenCategoryResource::collection($this->activeChildren),
         ]);
     }
 }

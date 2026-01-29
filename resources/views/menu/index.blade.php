@@ -13,7 +13,7 @@
     @include('input.text', ['name' => 'title', 'placeholder' => 'Заголовок', 'value' => $data['title'] ?? ''])
     @include('input.text', ['name' => 'url', 'placeholder' => 'Ссылка', 'value' => $data['url'] ?? ''])
     @include('input.select_multiple', ['name' => 'types', 'placeholder' => 'Выберите типы меню', 'values' => \App\Models\Menu::getTypes(), 'valuesKeys' => $data['types'] ?? []])
-    @include('input.entity_multiple', ['name' => 'parents', 'entitiesName' => 'parents', 'placeholder' => 'Выберите родительские пункты меню', 'values' => $parents, 'valuesIds' => $data['parents'] ?? []])
+    @include('input.entity_multiple', ['name' => 'parents', 'entitiesName' => 'parents', 'placeholder' => 'Выберите родительские элементы меню', 'values' => $parents, 'valuesIds' => $data['parents'] ?? []])
     @include('input.checkbox', ['name' => 'active', 'placeholder' => 'Активность', 'value' => $data['active'] ?? ''])
     @include('input.number_interval', ['name' => 'sorts', 'placeholder' => 'Сортировка', 'values' => $data['sorts'] ?? []])
     @include('input.date_interval', ['name' => 'created_at', 'placeholder' => 'Дата создания', 'values' => $data['created_at'] ?? []])

@@ -13,7 +13,7 @@
     @include('show.text', ['title' => 'Заголовок', 'value' => $productReview->title])
     @include('show.entity', ['title' => 'Продукт', 'value' => $productReview->product, 'route' => 'product.show'])
     @can('viewAny', \App\Models\User::class)
-        @include('show.entity', ['title' => 'Пользователь', 'value' => $productReview->user, 'route' => 'product.show'])
+        @include('show.entity', ['title' => 'Пользователь', 'value' => $productReview->user, 'route' => 'user.show'])
     @endcan
     @include('show.text', ['title' => 'Имя автора', 'value' => $productReview->user_name])
     @include('show.text', ['title' => 'Рейтинг', 'value' => $productReview->rating])

@@ -92,6 +92,16 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function shipping(): BelongsTo
+    {
+        return $this->belongsTo(Shipping::class);
+    }
+
+    public function payment(): BelongsTo
+    {
+        return $this->belongsTo(Payment::class);
+    }
+
     public function products(): HasMany
     {
         return $this->hasMany(OrderProduct::class);

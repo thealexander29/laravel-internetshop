@@ -14,6 +14,7 @@
     @include('show.text', ['title' => 'Код', 'value' => $payment->code])
     @include('show.text', ['title' => 'Дата создания', 'value' => $payment->created_at])
     @include('show.text', ['title' => 'Дата изменения', 'value' => $payment->updated_at])
+    @include('show.link', ['title' => 'Заказы', 'value' => $payment->orders->count(), 'route' => 'order.index', 'query' => ['payments[]' => $payment->id]])
 @endsection
 
 @section('content')

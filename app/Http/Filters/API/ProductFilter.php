@@ -53,7 +53,7 @@ class ProductFilter extends AbstractFilter
         $allValues = [];
         foreach ($values as $value) {
             $category = Category::query()->find($value);
-            $allValues = array_merge($allValues, $category->allIds);
+            $allValues = array_merge($allValues, $category->allActiveIds);
         }
         return array_unique($allValues);
     }

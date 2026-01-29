@@ -386,12 +386,12 @@ class ProductService extends BaseService implements ProductServiceInterface
     private function getFilterCategoryData(int $categoryId): array
     {
         $category = Category::query()->find($categoryId);
-        $products = $category->allProducts;
+        $products = $category->allActiveProducts;
         $prices = $this->getProductAttributeValues($products, 'price');
         $colors = $this->getProductEntityValues($products, 'colors');
         $tags = $this->getProductEntityValues($products, 'tags');
         return [
-            'categories' => CategoryResource::collection($category->children),
+            'categories' => CategoryResource::collection($category->activeChildren),
             'colors'     => ColorResource::collection($colors),
             'tags'       => TagResource::collection($tags),
             'price'      => [
