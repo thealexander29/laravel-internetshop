@@ -2,17 +2,19 @@
 
 namespace App\Services\Menu;
 
-use App\Http\Resources\Category\TreeCategoryResource;
-use App\Models\Category;
 use App\Models\Menu;
 use App\Services\BaseService;
 use App\Services\Category\CategoryService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class MenuService extends BaseService implements MenuServiceInterface
 {
+    const REDIS_KEY = 'menus';
     private ?Menu $menu = null;
     private MenuDataService $menuDataService;
 
@@ -74,6 +76,45 @@ class MenuService extends BaseService implements MenuServiceInterface
         return $this->menuDataService;
     }
 
+    private function getDataCacheKey(array $data, string $type): string
+    {
+        $strData = md5(json_encode($data));
+        $key = self::REDIS_KEY . ":{$type}:{$strData}";
+        $this->registerDataCacheKey($key);
+        return $key;
+    }
+
+    protected function getKeysCacheKey(): string
+    {
+        return self::REDIS_KEY . ":keys";
+    }
+
+    private function getIndexCacheKey(array $data): string
+    {
+        return $this->getDataCacheKey($data, 'index');
+    }
+
+    protected function refreshIndex(): void
+    {
+        $this->unregisterDataCacheKey();
+    }
+
+    protected function getIndexRelations(): array
+    {
+        return [
+            ['service' => $this],
+        ];
+    }
+
+    protected function getShowRelations(Model $model): array
+    {
+        return [
+            ['service' => $this, 'model'  => $model->parent],
+            ['service' => $this, 'models' => $model->children],
+            ['service' => $this, 'models' => $model->activeChildren],
+        ];
+    }
+
     private function getMenuFormData(): array
     {
         $menuDataService = $this->getMenuDataService();
@@ -100,12 +141,16 @@ class MenuService extends BaseService implements MenuServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
+        $relationsAfter = $this->getRelations($menu);
+        $this->refreshRelations($relationsAfter);
         return $menu;
     }
 
     public function updateMenu(): Menu
     {
         $menu = $this->getMenu();
+        $relationsBefore = $this->getRelations($menu);
         try {
             DB::beginTransaction();
             $menu->update($this->getMenuFormData());
@@ -114,12 +159,18 @@ class MenuService extends BaseService implements MenuServiceInterface
             DB::rollBack();
             return $menu;
         }
+        $this->refreshIndex();
+        $this->refreshRelations($relationsBefore);
+        $menu = Menu::query()->find($menu->id);
+        $relationsAfter = $this->getRelations($menu);
+        $this->refreshRelations($relationsAfter);
         return $menu;
     }
 
     public function deleteMenu(): bool
     {
         $menu = $this->getMenu();
+        $relationsBefore = $this->getRelations($menu);
         try {
             DB::beginTransaction();
             $menu->delete();
@@ -128,10 +179,19 @@ class MenuService extends BaseService implements MenuServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
+        $this->refreshRelations($relationsBefore);
         return true;
     }
 
     public function getMainMenus(array $data): Collection
+    {
+        return Cache::remember($this->getIndexCacheKey($data), $this->getDefaultTtl(), function () use ($data) {
+            return $this->loadMainMenus($data);
+        });
+    }
+
+    private function loadMainMenus(array $data): Collection
     {
         $types = $data['types'] ?? [];
         list($sort, $order) = $this->getDefaultSort();

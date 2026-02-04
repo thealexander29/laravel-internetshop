@@ -7,6 +7,10 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ProductServiceInterface
 {
+    public function getShowCacheKey(string $sku): string;
+
+    public function getPrintSaleTemplate(): string;
+
     public function getSale(): int;
 
     public function getPrintSale(): ?string;
@@ -24,4 +28,6 @@ interface ProductServiceInterface
     public function getSortData(): array;
 
     public function getProductTabs(array $data): array;
+
+    public function getProductBySku(string $sku): Product;
 }

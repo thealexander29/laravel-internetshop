@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface CategoryServiceInterface
 {
+    public function getShowCacheKey(string $code): string;
+
     public function storeCategory(): Category|false;
 
     public function updateCategory(): Category;

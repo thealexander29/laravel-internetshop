@@ -14,17 +14,23 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductTag;
 use App\Models\Tag;
+use App\Services\Banner\BannerService;
 use App\Services\BaseService;
+use App\Services\Category\CategoryService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class ProductService extends BaseService implements ProductServiceInterface
 {
-    const CONFIG_NAME = 'product';
-    const TABS_LIMIT = 10;
+    const REDIS_KEY = 'products';
+    private const CONFIG_NAME = 'product';
+    private const TABS_LIMIT = 10;
 
     private array $config = [];
     private ?Product $product = null;
@@ -122,6 +128,70 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $this->productDataService;
     }
 
+    private function getDataCacheKey(array $data, string $type): string
+    {
+        $strData = md5(json_encode($data));
+        $key = self::REDIS_KEY . ":{$type}:{$strData}";
+        $this->registerDataCacheKey($key);
+        return $key;
+    }
+
+    protected function getKeysCacheKey(): string
+    {
+        return self::REDIS_KEY . ":keys";
+    }
+
+    private function getIndexCacheKey(array $data): string
+    {
+        return $this->getDataCacheKey($data, 'index');
+    }
+
+    private function getFilterCacheKey(array $data): string
+    {
+        return $this->getDataCacheKey($data, 'filter');
+    }
+
+    private function getTabCacheKey(array $data): string
+    {
+        return $this->getDataCacheKey($data, 'tab');
+    }
+
+    public function getShowCacheKey(string $sku): string
+    {
+        return self::REDIS_KEY . ":show:{$sku}";
+    }
+
+    protected function refreshIndex(): void
+    {
+        $this->unregisterDataCacheKey();
+    }
+
+    protected function refreshShow(Product $product): void
+    {
+        $this->refreshShowBySku($product->sku);
+    }
+
+    private function refreshShowBySku(string $sku): void
+    {
+        Cache::forget($this->getShowCacheKey($sku));
+    }
+
+    protected function getIndexRelations(): array
+    {
+        return [
+            ['service' => new CategoryService()],
+            ['service' => new BannerService()],
+            ['service' => new ProductReviewService()],
+        ];
+    }
+
+    protected function getShowRelations(Model $model): array
+    {
+        return [
+            ['service' => new CategoryService(), 'model' => $model->category],
+        ];
+    }
+
     public function getPrintSaleTemplate(): string
     {
         return $this->getConfig()['print_sale_template'] ?? '';
@@ -191,6 +261,9 @@ class ProductService extends BaseService implements ProductServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
+        $relationsAfter = $this->getRelations($product);
+        $this->refreshRelations($relationsAfter);
         return $product;
     }
 
@@ -254,6 +327,8 @@ class ProductService extends BaseService implements ProductServiceInterface
     public function updateProduct(): Product
     {
         $product = $this->getProduct();
+        $relationsBefore = $this->getRelations($product);
+        $skuBefore = $product->sku;
         try {
             DB::beginTransaction();
             $this->preparePreviewImage();
@@ -264,6 +339,12 @@ class ProductService extends BaseService implements ProductServiceInterface
             DB::rollBack();
             return $product;
         }
+        $this->refreshIndex();
+        $this->refreshShowBySku($skuBefore);
+        $this->refreshRelations($relationsBefore);
+        $product = Product::query()->find($product->id);
+        $relationsAfter = $this->getRelations($product);
+        $this->refreshRelations($relationsAfter);
         return $product;
     }
 
@@ -320,6 +401,8 @@ class ProductService extends BaseService implements ProductServiceInterface
     public function deleteProduct(): bool
     {
         $product = $this->getProduct();
+        $relationsBefore = $this->getRelations($product);
+        $skuBefore = $product->sku;
         try {
             DB::beginTransaction();
             $product->delete();
@@ -329,6 +412,9 @@ class ProductService extends BaseService implements ProductServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
+        $this->refreshShowBySku($skuBefore);
+        $this->refreshRelations($relationsBefore);
         return true;
     }
 
@@ -345,6 +431,13 @@ class ProductService extends BaseService implements ProductServiceInterface
     }
 
     public function getProducts(array $data): LengthAwarePaginator
+    {
+        return Cache::remember($this->getIndexCacheKey($data), $this->getDefaultTtl(), function () use ($data) {
+            return $this->loadProducts($data);
+        });
+    }
+
+    private function loadProducts(array $data): LengthAwarePaginator
     {
         $filter = app()->make(ProductFilter::class, ['queryParams' => array_filter($data)]);
         list($sort, $order) = $this->getSortFromData($data);
@@ -365,6 +458,13 @@ class ProductService extends BaseService implements ProductServiceInterface
     }
 
     public function getFilterData(array $data): array
+    {
+        return Cache::remember($this->getFilterCacheKey($data), $this->getDefaultTtl(), function () use ($data) {
+            return $this->loadFilterData($data);
+        });
+    }
+
+    private function loadFilterData(array $data): array
     {
         $categoryId = (int)($data['category_id'] ?? 0);
         if ($categoryId > 0) {
@@ -426,6 +526,13 @@ class ProductService extends BaseService implements ProductServiceInterface
 
     public function getProductTabs(array $data): array
     {
+        return Cache::remember($this->getTabCacheKey($data), $this->getDefaultTtl(), function () use ($data) {
+            return $this->loadProductTabs($data);
+        });
+    }
+
+    private function loadProductTabs(array $data): array
+    {
         $productTabs = [];
         $tabs = $data['tabs'] ?? [];
         $tabsLimit = $this->getTabsLimit();
@@ -446,6 +553,17 @@ class ProductService extends BaseService implements ProductServiceInterface
     }
 
     public function getProductBySku(string $sku): Product
+    {
+        return Cache::remember(
+            $this->getShowCacheKey($sku),
+            $this->getDefaultTtl(),
+            function () use ($sku) {
+                return $this->loadProductBySku($sku);
+            }
+        );
+    }
+
+    private function loadProductBySku(string $sku): Product
     {
         return Product::query()->where([
             ['sku', $sku],

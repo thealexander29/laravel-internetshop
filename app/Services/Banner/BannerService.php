@@ -4,12 +4,18 @@ namespace App\Services\Banner;
 
 use App\Models\Banner;
 use App\Services\BaseService;
+use App\Services\Category\CategoryService;
+use App\Services\Product\ProductService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class BannerService extends BaseService implements BannerServiceInterface
 {
+    const REDIS_KEY = 'banners';
     private ?Banner $banner = null;
     private BannerDataService $bannerDataService;
 
@@ -84,6 +90,45 @@ class BannerService extends BaseService implements BannerServiceInterface
         return $this->bannerDataService;
     }
 
+    private function getDataCacheKey(array $data, string $type): string
+    {
+        $strData = md5(json_encode($data));
+        $key = self::REDIS_KEY . ":{$type}:{$strData}";
+        $this->registerDataCacheKey($key);
+        return $key;
+    }
+
+    protected function getKeysCacheKey(): string
+    {
+        return self::REDIS_KEY . ":keys";
+    }
+
+    private function getIndexCacheKey(array $data): string
+    {
+        return $this->getDataCacheKey($data, 'index');
+    }
+
+    protected function refreshIndex(): void
+    {
+        $this->unregisterDataCacheKey();
+    }
+
+    protected function getIndexRelations(): array
+    {
+        return [
+            ['service' => new ProductService()],
+            ['service' => new CategoryService()],
+        ];
+    }
+
+    protected function getShowRelations(Model $model): array
+    {
+        return [
+            ['service' => new ProductService(),  'model'  => $model->product],
+            ['service' => new CategoryService(), 'model'  => $model->category],
+        ];
+    }
+
     private function getBannerFormData(): array
     {
         $bannerDataService = $this->getBannerDataService();
@@ -115,6 +160,9 @@ class BannerService extends BaseService implements BannerServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
+        $relationsAfter = $this->getRelations($banner);
+        $this->refreshRelations($relationsAfter);
         return $banner;
     }
 
@@ -135,6 +183,7 @@ class BannerService extends BaseService implements BannerServiceInterface
     public function updateBanner(): Banner
     {
         $banner = $this->getBanner();
+        $relationsBefore = $this->getRelations($banner);
         try {
             DB::beginTransaction();
             $this->prepareImage();
@@ -145,6 +194,11 @@ class BannerService extends BaseService implements BannerServiceInterface
             DB::rollBack();
             return $banner;
         }
+        $this->refreshIndex();
+        $this->refreshRelations($relationsBefore);
+        $banner = Banner::query()->find($banner->id);
+        $relationsAfter = $this->getRelations($banner);
+        $this->refreshRelations($relationsAfter);
         return $banner;
     }
 
@@ -165,6 +219,7 @@ class BannerService extends BaseService implements BannerServiceInterface
     public function deleteBanner(): bool
     {
         $banner = $this->getBanner();
+        $relationsBefore = $this->getRelations($banner);
         try {
             DB::beginTransaction();
             $banner->delete();
@@ -174,6 +229,8 @@ class BannerService extends BaseService implements BannerServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
+        $this->refreshRelations($relationsBefore);
         return true;
     }
 
@@ -186,6 +243,13 @@ class BannerService extends BaseService implements BannerServiceInterface
     }
 
     public function getBanners(array $data): Collection
+    {
+        return Cache::remember($this->getIndexCacheKey($data), $this->getDefaultTtl(), function () use ($data) {
+            return $this->loadBanners($data);
+        });
+    }
+
+    public function loadBanners(array $data): Collection
     {
         $types = $data['types'] ?? [];
         list($sort, $order) = $this->getDefaultSort();

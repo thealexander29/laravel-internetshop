@@ -3,13 +3,18 @@
 namespace App\Services\Category;
 
 use App\Models\Category;
+use App\Services\Banner\BannerService;
 use App\Services\BaseService;
+use App\Services\Product\ProductService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class CategoryService extends BaseService implements CategoryServiceInterface
 {
+    const REDIS_KEY = 'categories';
     private ?Category $category = null;
     private CategoryDataService $categoryDataService;
 
@@ -84,6 +89,56 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         return $this->categoryDataService;
     }
 
+    private function getIndexCacheKey(): string
+    {
+        return self::REDIS_KEY . ":index";
+    }
+
+    public function getShowCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":show:{$code}";
+    }
+
+    private function getSecondCacheKey(): string
+    {
+        return self::REDIS_KEY . ":second";
+    }
+
+    protected function refreshIndex(): void
+    {
+        Cache::forget($this->getIndexCacheKey());
+        Cache::forget($this->getSecondCacheKey());
+    }
+
+    protected function refreshShow(Category $category): void
+    {
+        $this->refreshShowByCode($category->code);
+    }
+
+    private function refreshShowByCode(string $code): void
+    {
+        Cache::forget($this->getShowCacheKey($code));
+    }
+
+    protected function getIndexRelations(): array
+    {
+        return [
+            ['service' => $this],
+            ['service' => new ProductService()],
+            ['service' => new BannerService()],
+        ];
+    }
+
+    protected function getShowRelations(Model $model): array
+    {
+        return [
+            ['service' => new ProductService(), 'models' => $model->products],
+            ['service' => $this,                'model'  => $model->parent],
+            ['service' => $this,                'models' => $model->children],
+            ['service' => $this,                'models' => $model->activeChildren],
+        ];
+    }
+
     private function getCategoryFormData(): array
     {
         $categoryDataService = $this->getCategoryDataService();
@@ -113,6 +168,9 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
+        $relationsAfter = $this->getRelations($category);
+        $this->refreshRelations($relationsAfter);
         return $category;
     }
 
@@ -147,6 +205,8 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     public function updateCategory(): Category
     {
         $category = $this->getCategory();
+        $relationsBefore = $this->getRelations($category);
+        $codeBefore = $category->code;
         try {
             DB::beginTransaction();
             $this->preparePreviewImage();
@@ -158,6 +218,12 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             DB::rollBack();
             return $category;
         }
+        $this->refreshIndex();
+        $this->refreshShowByCode($codeBefore);
+        $this->refreshRelations($relationsBefore);
+        $category = Category::query()->find($category->id);
+        $relationsAfter = $this->getRelations($category);
+        $this->refreshRelations($relationsAfter);
         return $category;
     }
 
@@ -181,6 +247,8 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     public function deleteCategory(): bool
     {
         $category = $this->getCategory();
+        $relationsBefore = $this->getRelations($category);
+        $codeBefore = $category->code;
         try {
             DB::beginTransaction();
             $category->delete();
@@ -190,6 +258,9 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
+        $this->refreshShowByCode($codeBefore);
+        $this->refreshRelations($relationsBefore);
         return true;
     }
 
@@ -205,6 +276,13 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     }
 
     public function getMainCategories(): Collection
+    {
+        return Cache::remember($this->getIndexCacheKey(), $this->getDefaultTtl(), function () {
+            return $this->loadMainCategories();
+        });
+    }
+
+    private function loadMainCategories(): Collection
     {
         list($sort, $order) = $this->getDefaultSort();
         return Category::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
@@ -223,6 +301,13 @@ class CategoryService extends BaseService implements CategoryServiceInterface
 
     public function getSecondLevelCategories(): Collection
     {
+        return Cache::remember($this->getSecondCacheKey(), $this->getDefaultTtl(), function () {
+            return $this->loadSecondLevelCategories();
+        });
+    }
+
+    private function loadSecondLevelCategories(): Collection
+    {
         $mainCategoryIds = $this->getMainCategoryIds();
         list($sort, $order) = $this->getDefaultSort();
         return Category::query()->orderBy($sort, $order)->whereIn('parent_id', $mainCategoryIds)->where([
@@ -231,6 +316,17 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     }
 
     public function getCategoryByCode(string $code): Category
+    {
+        return Cache::remember(
+            $this->getShowCacheKey($code),
+            $this->getDefaultTtl(),
+            function () use ($code) {
+                return $this->loadCategoryByCode($code);
+            }
+        );
+    }
+
+    private function loadCategoryByCode(string $code): Category
     {
         return Category::query()->where([
             ['code', $code],

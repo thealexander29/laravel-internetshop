@@ -6,6 +6,8 @@ use App\Models\Page;
 
 interface PageServiceInterface
 {
+    public function getShowCacheKey(string $code): string;
+
     public function storePage(): Page|false;
 
     public function updatePage(): Page;

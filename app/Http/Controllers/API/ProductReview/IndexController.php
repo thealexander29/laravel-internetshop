@@ -4,20 +4,15 @@ namespace App\Http\Controllers\API\ProductReview;
 
 use App\Http\Controllers\API\BaseController;
 use App\Http\Resources\ProductReview\ProductReviewResource;
-use App\Models\ProductReview;
-use App\Services\BaseService;
+use App\Services\Product\ProductReviewService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class IndexController extends BaseController
 {
     public function __invoke(): AnonymousResourceCollection
     {
-        $baseService = new BaseService();
-        $page = $baseService->getDefaultPage();
-        $pageSize = $baseService->getDefaultPageSize();
-        $productReviews = ProductReview::query()->orderBy('id', 'desc')->where([
-            BaseService::getIsActiveCondition(),
-        ])->paginate($pageSize, page: $page);
+        $productReviewService = new ProductReviewService();
+        $productReviews = $productReviewService->getReviews();
         return ProductReviewResource::collection($productReviews);
     }
 }

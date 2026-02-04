@@ -2,16 +2,20 @@
 
 namespace App\Services;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
 
 class BaseService
 {
+    const REDIS_KEY = 'base';
     const BASE_CONFIG_NAME = 'base';
     const DEFAULT_PAGE = 1;
     const DEFAULT_PAGE_SIZE = 10;
     const DEFAULT_SORT = 'id-asc';
+    const DEFAULT_TTL = 60 * 60 * 24;
 
     protected array $baseConfig = [];
 
@@ -107,5 +111,94 @@ class BaseService
     {
         $defaultSort = $this->getBaseConfig()['default_sort'] ?? self::DEFAULT_SORT;
         return explode('-', $defaultSort);
+    }
+
+    public function getDefaultTtl(): int
+    {
+        return $this->getBaseConfig()['default_ttl'] ?? self::DEFAULT_TTL;
+    }
+
+    protected function getRelations(Model $model): array
+    {
+        return [
+            'index' => $this->getIndexRelations(),
+            'show'  => $this->getShowRelations($model),
+        ];
+    }
+
+    protected function getIndexRelations(): array
+    {
+        return [];
+    }
+
+    protected function getShowRelations(Model $model): array
+    {
+        return [];
+    }
+
+    protected function refreshRelations(array $relations): void
+    {
+        $this->refreshIndexRelations($relations['index'] ?? []);
+        $this->refreshShowRelations($relations['show'] ?? []);
+    }
+
+    protected function refreshIndexRelations(array $relations): void
+    {
+        foreach ($relations as $relation) {
+            $service = $relation['service'] ?? null;
+            if ($service && method_exists($service, 'refreshIndex')) {
+                $service->refreshIndex();
+            }
+        }
+    }
+
+    protected function refreshShowRelations(array $relations): void
+    {
+        foreach ($relations as $relation) {
+            if (empty($relation['model']) === false) {
+                $this->refreshModel($relation, $relation['model']);
+            }
+            if (empty($relation['models']) === false) {
+                $this->refreshModels($relation);
+            }
+        }
+    }
+
+    protected function refreshModels(array $relation): void
+    {
+        foreach ($relation['models'] as $model) {
+            $this->refreshModel($relation, $model);
+        }
+    }
+
+    protected function refreshModel(array $relation, Model $model): void
+    {
+        $service = $relation['service'] ?? null;
+        if ($service && method_exists($service, 'refreshShow')) {
+            $service->refreshShow($model);
+        }
+    }
+
+    protected function getKeysCacheKey(): string
+    {
+        return self::REDIS_KEY . ":keys";
+    }
+
+    protected function registerDataCacheKey(string $key): void
+    {
+        $keysCacheKey = $this->getKeysCacheKey();
+        $keys = Cache::get($keysCacheKey, []);
+        $keys[] = $key;
+        Cache::put($keysCacheKey, $keys, $this->getDefaultTtl());
+    }
+
+    protected function unregisterDataCacheKey(): void
+    {
+        $keysCacheKey = $this->getKeysCacheKey();
+        $keys = Cache::get($keysCacheKey, []);
+        foreach ($keys as $key) {
+            Cache::forget($key);
+        }
+        Cache::forget($keysCacheKey);
     }
 }

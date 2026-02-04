@@ -5,10 +5,13 @@ namespace App\Services\Page;
 use App\Models\Page;
 use App\Services\BaseService;
 use Exception;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class PageService extends BaseService implements PageServiceInterface
 {
+    const REDIS_KEY = 'pages';
     private ?Page $page = null;
     private PageDataService $pageDataService;
 
@@ -78,6 +81,37 @@ class PageService extends BaseService implements PageServiceInterface
         return $this->pageDataService;
     }
 
+    public function getShowCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":show:{$code}";
+    }
+
+    protected function refreshShow(Page $page): void
+    {
+        $this->refreshShowByCode($page->code);
+    }
+
+    private function refreshShowByCode(string $code): void
+    {
+        Cache::forget($this->getShowCacheKey($code));
+    }
+
+    protected function getIndexRelations(): array
+    {
+        return [
+            ['service' => $this],
+        ];
+    }
+
+    protected function getShowRelations(Model $model): array
+    {
+        return [
+            ['service' => $this, 'model'  => $model->parent],
+            ['service' => $this, 'models' => $model->children],
+            ['service' => $this, 'models' => $model->activeChildren],
+        ];
+    }
+
     private function getPageFormData(): array
     {
         $pageDataService = $this->getPageDataService();
@@ -104,6 +138,8 @@ class PageService extends BaseService implements PageServiceInterface
             DB::rollBack();
             return false;
         }
+        $relationsAfter = $this->getRelations($page);
+        $this->refreshRelations($relationsAfter);
         return $page;
     }
 
@@ -124,6 +160,8 @@ class PageService extends BaseService implements PageServiceInterface
     public function updatePage(): Page
     {
         $page = $this->getPage();
+        $relationsBefore = $this->getRelations($page);
+        $codeBefore = $page->code;
         try {
             DB::beginTransaction();
             $this->prepareBackgroundImage();
@@ -134,6 +172,11 @@ class PageService extends BaseService implements PageServiceInterface
             DB::rollBack();
             return $page;
         }
+        $this->refreshShowByCode($codeBefore);
+        $this->refreshRelations($relationsBefore);
+        $page = Page::query()->find($page->id);
+        $relationsAfter = $this->getRelations($page);
+        $this->refreshRelations($relationsAfter);
         return $page;
     }
 
@@ -154,6 +197,8 @@ class PageService extends BaseService implements PageServiceInterface
     public function deletePage(): bool
     {
         $page = $this->getPage();
+        $relationsBefore = $this->getRelations($page);
+        $codeBefore = $page->code;
         try {
             DB::beginTransaction();
             $page->delete();
@@ -163,6 +208,8 @@ class PageService extends BaseService implements PageServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshShowByCode($codeBefore);
+        $this->refreshRelations($relationsBefore);
         return true;
     }
 
@@ -175,6 +222,13 @@ class PageService extends BaseService implements PageServiceInterface
     }
 
     public function getPageByCode(string $code): ?Page
+    {
+        return Cache::remember($this->getShowCacheKey($code), $this->getDefaultTtl(), function () use ($code) {
+            return $this->loadPageByCode($code);
+        });
+    }
+
+    public function loadPageByCode(string $code): ?Page
     {
         return Page::query()->where([
             ['code', $code],
