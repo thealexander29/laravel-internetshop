@@ -188,7 +188,8 @@ class ProductService extends BaseService implements ProductServiceInterface
     protected function getShowRelations(Model $model): array
     {
         return [
-            ['service' => new CategoryService(), 'model' => $model->category],
+            ['service' => new CategoryService(), 'model'  => $model->category],
+            ['service' => $this,                 'models' => $model->group?->products],
         ];
     }
 

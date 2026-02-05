@@ -155,11 +155,11 @@ class BaseService
     protected function refreshShowRelations(array $relations): void
     {
         foreach ($relations as $relation) {
-            if (empty($relation['model']) === false) {
-                $this->refreshModel($relation, $relation['model']);
-            }
             if (empty($relation['models']) === false) {
                 $this->refreshModels($relation);
+            }
+            if (empty($relation['model']) === false) {
+                $this->refreshModel($relation, $relation['model']);
             }
         }
     }
@@ -167,6 +167,9 @@ class BaseService
     protected function refreshModels(array $relation): void
     {
         foreach ($relation['models'] as $model) {
+            if (empty($model)) {
+                continue;
+            }
             $this->refreshModel($relation, $model);
         }
     }

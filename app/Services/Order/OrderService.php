@@ -114,12 +114,12 @@ class OrderService extends BaseService implements OrderServiceInterface
         if ($shippingId === null) {
             return;
         }
-        $allShippings = new AllShippingsService($this);
+        $allShippingsService = new AllShippingsService($this);
         $shipping = Shipping::find($shippingId);
         if (empty($shipping)) {
             return;
         }
-        $this->shippingService = $allShippings->getShippingByCode($shipping->code);
+        $this->shippingService = $allShippingsService->getShippingServiceByCode($shipping->code);
         if ($this->shippingService) {
             $this->shippingService->setShipping($shipping);
         }
@@ -136,7 +136,7 @@ class OrderService extends BaseService implements OrderServiceInterface
         if (empty($payment)) {
             return;
         }
-        $this->paymentService = $allPayments->getPaymentByCode($payment->code);
+        $this->paymentService = $allPayments->getPaymentServiceByCode($payment->code);
         if ($this->paymentService) {
             $this->paymentService->setPayment($payment);
         }
@@ -415,11 +415,10 @@ class OrderService extends BaseService implements OrderServiceInterface
 
     public function getValidShippings(): array
     {
-        $allShippings = Shipping::all();
         $allShippingsService = new AllShippingsService($this);
         $validShippings = [];
-        foreach ($allShippings as $shipping) {
-            $shippingService = $allShippingsService->getShippingByCode($shipping->code);
+        foreach ($allShippingsService->getShippings() as $shipping) {
+            $shippingService = $allShippingsService->getShippingServiceByCode($shipping->code);
             if ($shippingService?->isValid() === false) {
                 continue;
             }
@@ -430,11 +429,10 @@ class OrderService extends BaseService implements OrderServiceInterface
 
     public function getValidPayments(): array
     {
-        $allPayments = Payment::all();
         $allPaymentsService = new AllPaymentsService($this);
         $validPayments = [];
-        foreach ($allPayments as $payment) {
-            $paymentService = $allPaymentsService->getPaymentByCode($payment->code);
+        foreach ($allPaymentsService->getPayments() as $payment) {
+            $paymentService = $allPaymentsService->getPaymentServiceByCode($payment->code);
             if ($paymentService?->isValid() === false) {
                 continue;
             }
