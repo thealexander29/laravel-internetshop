@@ -7,7 +7,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ProductReviewServiceInterface
 {
-    public function getShowCacheKey(int $productId, int $userId): string;
+    public function getProductCacheKey(int $productId, int $userId): string;
 
     public function getReviews(): LengthAwarePaginator;
 

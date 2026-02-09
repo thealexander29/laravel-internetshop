@@ -5,8 +5,10 @@ namespace App\Models;
 use App\Http\Filters\ProductReviewFilter;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithFilterData;
+use App\Services\Product\ProductReviewService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class ProductReview extends Model
 {
@@ -15,6 +17,34 @@ class ProductReview extends Model
 
     protected $table = 'product_reviews';
     protected $guarded = false;
+    private ?ProductReviewService $productReviewService = null;
+    private ?ProductReviewService $emptyProductReviewService = null;
+
+    public function initService(): void
+    {
+        $this->productReviewService = new ProductReviewService($this);
+    }
+
+    public function getService(): ProductReviewService
+    {
+        if ($this->productReviewService === null) {
+            $this->initService();
+        }
+        return $this->productReviewService;
+    }
+
+    public function initEmptyService(): void
+    {
+        $this->emptyProductReviewService = new ProductReviewService();
+    }
+
+    public function getEmptyService(): ProductReviewService
+    {
+        if ($this->emptyProductReviewService === null) {
+            $this->initEmptyService();
+        }
+        return $this->emptyProductReviewService;
+    }
 
     public static function getFilter(array $data): ProductReviewFilter
     {
@@ -24,6 +54,18 @@ class ProductReview extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function getProduct(): ?Model
+    {
+        $service = $this->getEmptyService();
+        return Cache::remember(
+            $service->getProductCacheKey($this->product_id, $this->user_id),
+            $service->getDefaultTtl(),
+            function () {
+                return $this->product;
+            }
+        );
     }
 
     public function user(): BelongsTo

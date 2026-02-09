@@ -14,7 +14,7 @@ class ChildrenCategoryResource extends CategoryResource
     public function toArray(Request $request): array
     {
         return array_merge(parent::toArray($request), [
-            'children' => self::collection($this->activeChildren),
+            'children' => self::collection($this->getActiveChildren()),
         ]);
     }
 }

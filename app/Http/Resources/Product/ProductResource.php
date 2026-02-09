@@ -19,10 +19,8 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $groupProducts = Product::query()->whereNotNull('group_id')->where([
-            ['group_id', $this->group_id],
-            ProductService::getIsActiveCondition(),
-        ])->get();
+        $group = $this->getGroup();
+        $activeProductReviews = $this->getActiveProductReviews();
         return [
             'id'              => $this->id,
             'title'           => $this->title,
@@ -35,12 +33,12 @@ class ProductResource extends JsonResource
             'old_price'       => $this->old_price,
             'print_old_price' => $this->printOldPrice,
             'count'           => $this->count,
-            'category'        => new CategoryResource($this->category),
-            'product_images'  => ProductImageResource::collection($this->productImages),
-            'group_products'  => ProductGroupResource::collection($groupProducts),
-            'tags'            => TagResource::collection($this->tags),
-            'reviews'         => ProductReviewResource::collection($this->activeProductReviews),
-            'count_reviews'   => count($this->activeProductReviews),
+            'category'        => new CategoryResource($this->getCategory()),
+            'product_images'  => ProductImageResource::collection($this->getProductImages()),
+            'group_products'  => $group ? ProductGroupResource::collection($group->getActiveProducts()) : [],
+            'tags'            => TagResource::collection($this->getTags()),
+            'reviews'         => ProductReviewResource::collection($activeProductReviews),
+            'count_reviews'   => count($activeProductReviews),
             'average_rating'  => $this->averageRating,
             'new'             => $this->new,
             'hit'             => $this->hit,

@@ -9,10 +9,17 @@ use App\Services\Product\ProductService;
 class WishlistService implements WishlistServiceInterface
 {
     private array $wishlist = [];
+    private ProductService $productService;
 
     public function __construct(array $data)
     {
+        $this->productService = new ProductService();
         $this->init($data);
+    }
+
+    public function getProductService(): ProductService
+    {
+        return $this->productService;
     }
 
     private function init(array $data): void
@@ -44,7 +51,7 @@ class WishlistService implements WishlistServiceInterface
     private function getProduct(int $productId): ?Product
     {
         return Product::query()->where([
-            ProductService::getIsActiveCondition(),
+            $this->getProductService()->getIsActiveCondition(),
         ])->find($productId);
     }
 

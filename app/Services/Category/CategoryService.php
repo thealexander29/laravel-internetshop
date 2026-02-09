@@ -94,20 +94,34 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         return self::REDIS_KEY . ":index";
     }
 
-    public function getShowCacheKey(string $code): string
+    private function getShowCacheKey(string $code): string
     {
         return self::REDIS_KEY . ":show:{$code}";
     }
 
-    private function getSecondCacheKey(): string
+    public function getProductsCacheKey(string $code): string
     {
-        return self::REDIS_KEY . ":second";
+        return self::REDIS_KEY . ":products:{$code}";
+    }
+
+    public function getBannersCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":banners:{$code}";
+    }
+
+    public function getParentCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":parent:{$code}";
+    }
+
+    public function getChildrenCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":children:{$code}";
     }
 
     protected function refreshIndex(): void
     {
         Cache::forget($this->getIndexCacheKey());
-        Cache::forget($this->getSecondCacheKey());
     }
 
     protected function refreshShow(Category $category): void
@@ -118,6 +132,10 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     private function refreshShowByCode(string $code): void
     {
         Cache::forget($this->getShowCacheKey($code));
+        Cache::forget($this->getProductsCacheKey($code));
+        Cache::forget($this->getBannersCacheKey($code));
+        Cache::forget($this->getParentCacheKey($code));
+        Cache::forget($this->getChildrenCacheKey($code));
     }
 
     protected function getIndexRelations(): array
@@ -134,7 +152,6 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         return [
             ['service' => new ProductService(), 'models' => $model->products],
             ['service' => $this,                'model'  => $model->parent],
-            ['service' => $this,                'models' => $model->children],
             ['service' => $this,                'models' => $model->activeChildren],
         ];
     }
@@ -286,7 +303,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     {
         list($sort, $order) = $this->getDefaultSort();
         return Category::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
-            self::getIsActiveCondition(),
+            $this->getIsActiveCondition(),
         ])->get();
     }
 
@@ -301,17 +318,10 @@ class CategoryService extends BaseService implements CategoryServiceInterface
 
     public function getSecondLevelCategories(): Collection
     {
-        return Cache::remember($this->getSecondCacheKey(), $this->getDefaultTtl(), function () {
-            return $this->loadSecondLevelCategories();
-        });
-    }
-
-    private function loadSecondLevelCategories(): Collection
-    {
         $mainCategoryIds = $this->getMainCategoryIds();
         list($sort, $order) = $this->getDefaultSort();
         return Category::query()->orderBy($sort, $order)->whereIn('parent_id', $mainCategoryIds)->where([
-            self::getIsActiveCondition(),
+            $this->getIsActiveCondition(),
         ])->get();
     }
 
@@ -330,7 +340,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     {
         return Category::query()->where([
             ['code', $code],
-            self::getIsActiveCondition(),
+            $this->getIsActiveCondition(),
         ])->firstOrFail();
     }
 }

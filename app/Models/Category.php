@@ -11,6 +11,7 @@ use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 class Category extends Model
 {
@@ -21,18 +22,32 @@ class Category extends Model
     protected $table = 'categories';
     protected $guarded = false;
     private ?CategoryService $categoryService = null;
+    private ?CategoryService $emptyCategoryService = null;
 
-    public function initCategoryService(): void
+    public function initService(): void
     {
         $this->categoryService = new CategoryService($this);
     }
 
-    public function getCategoryService(): CategoryService
+    public function getService(): CategoryService
     {
         if ($this->categoryService === null) {
-            $this->initCategoryService();
+            $this->initService();
         }
         return $this->categoryService;
+    }
+
+    public function initEmptyService(): void
+    {
+        $this->emptyCategoryService = new CategoryService();
+    }
+
+    public function getEmptyService(): CategoryService
+    {
+        if ($this->emptyCategoryService === null) {
+            $this->initEmptyService();
+        }
+        return $this->emptyCategoryService;
     }
 
     public static function getFilter(array $data): CategoryFilter
@@ -48,32 +63,45 @@ class Category extends Model
     public function activeProducts(): HasMany
     {
         return $this->hasMany(Product::class)->where([
-            ProductService::getIsActiveCondition(),
+            $this->getEmptyService()->getIsActiveCondition(),
         ]);
     }
 
-    public function getAllActiveProductsAttribute(): Collection
+    public function getActiveProducts(): Collection
     {
-        $products = $this->activeProducts;
-        foreach ($this->activeChildren as $child) {
-            $products = $products->merge($child->allActiveProducts);
+        $service = $this->getEmptyService();
+        return Cache::remember(
+            $service->getProductsCacheKey($this->code),
+            $service->getDefaultTtl(),
+            function () {
+                return $this->activeProducts;
+            }
+        );
+    }
+
+    public function getAllActiveProducts(): Collection
+    {
+        $products = $this->getActiveProducts();
+        foreach ($this->getActiveChildren() as $child) {
+            $products = $products->merge($child->getAllActiveProducts());
         }
         return $products;
     }
 
     public function getImageUrlAttribute(): string
     {
-        return $this->getCategoryService()->getImageUrl($this->preview_image);
+        return $this->getService()->getImageUrl($this->preview_image);
     }
 
     public function getBackgroundImageUrlAttribute(): string
     {
-        $categoryService = $this->getCategoryService();
+        $categoryService = $this->getService();
         if ($this->background_image) {
             return $categoryService->getBackgroundImageUrl($this->background_image);
         }
-        if ($this->parent) {
-            return $this->parent->backgroundImageUrl;
+        $parent = $this->getParent();
+        if ($parent) {
+            return $parent->backgroundImageUrl;
         }
         return $categoryService->getBackgroundImageUrl();
     }
@@ -81,5 +109,17 @@ class Category extends Model
     public function banners(): HasMany
     {
         return $this->hasMany(Banner::class);
+    }
+
+    public function getBanners(): Collection
+    {
+        $service = $this->getEmptyService();
+        return Cache::remember(
+            $service->getBannersCacheKey($this->code),
+            $service->getDefaultTtl(),
+            function () {
+                return $this->banners;
+            }
+        );
     }
 }

@@ -2,14 +2,15 @@
 
 namespace App\Services\Menu;
 
+use App\Http\Resources\Menu\TreeMenuResource;
 use App\Models\Menu;
 use App\Services\BaseService;
 use App\Services\Category\CategoryService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class MenuService extends BaseService implements MenuServiceInterface
@@ -94,9 +95,36 @@ class MenuService extends BaseService implements MenuServiceInterface
         return $this->getDataCacheKey($data, 'index');
     }
 
+    private function getCatalogCacheKey(): string
+    {
+        return self::REDIS_KEY . ":catalog";
+    }
+
+    public function getParentCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":parent:{$code}";
+    }
+
+    public function getChildrenCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":children:{$code}";
+    }
+
     protected function refreshIndex(): void
     {
         $this->unregisterDataCacheKey();
+        Cache::forget($this->getCatalogCacheKey());
+    }
+
+    protected function refreshShow(Menu $menu): void
+    {
+        $this->refreshShowByCode($menu->code);
+    }
+
+    private function refreshShowByCode(string $code): void
+    {
+        Cache::forget($this->getParentCacheKey($code));
+        Cache::forget($this->getChildrenCacheKey($code));
     }
 
     protected function getIndexRelations(): array
@@ -110,7 +138,6 @@ class MenuService extends BaseService implements MenuServiceInterface
     {
         return [
             ['service' => $this, 'model'  => $model->parent],
-            ['service' => $this, 'models' => $model->children],
             ['service' => $this, 'models' => $model->activeChildren],
         ];
     }
@@ -151,6 +178,7 @@ class MenuService extends BaseService implements MenuServiceInterface
     {
         $menu = $this->getMenu();
         $relationsBefore = $this->getRelations($menu);
+        $codeBefore = $menu->code;
         try {
             DB::beginTransaction();
             $menu->update($this->getMenuFormData());
@@ -160,6 +188,7 @@ class MenuService extends BaseService implements MenuServiceInterface
             return $menu;
         }
         $this->refreshIndex();
+        $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
         $menu = Menu::query()->find($menu->id);
         $relationsAfter = $this->getRelations($menu);
@@ -171,6 +200,7 @@ class MenuService extends BaseService implements MenuServiceInterface
     {
         $menu = $this->getMenu();
         $relationsBefore = $this->getRelations($menu);
+        $codeBefore = $menu->code;
         try {
             DB::beginTransaction();
             $menu->delete();
@@ -180,14 +210,16 @@ class MenuService extends BaseService implements MenuServiceInterface
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
         return true;
     }
 
-    public function getMainMenus(array $data): Collection
+    public function getMainMenus(array $data): AnonymousResourceCollection
     {
         return Cache::remember($this->getIndexCacheKey($data), $this->getDefaultTtl(), function () use ($data) {
-            return $this->loadMainMenus($data);
+            $menus = $this->loadMainMenus($data);
+            return TreeMenuResource::collection($menus);
         });
     }
 
@@ -196,13 +228,16 @@ class MenuService extends BaseService implements MenuServiceInterface
         $types = $data['types'] ?? [];
         list($sort, $order) = $this->getDefaultSort();
         return Menu::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
-            self::getIsActiveCondition(),
+            $this->getIsActiveCondition(),
         ])->whereIn('type', $types)->get();
     }
 
-    public function getCatalogMenus(): Collection
+    public function getCatalogMenus(): AnonymousResourceCollection
     {
-        $categoryService = new CategoryService();
-        return $categoryService->getSecondLevelCategories();
+        return Cache::remember($this->getCatalogCacheKey(), $this->getDefaultTtl(), function () {
+            $categoryService = new CategoryService();
+            $menus = $categoryService->getSecondLevelCategories();
+            return TreeMenuResource::collection($menus);
+        });
     }
 }

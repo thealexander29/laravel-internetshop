@@ -10,7 +10,6 @@ use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class BannerService extends BaseService implements BannerServiceInterface
@@ -108,9 +107,30 @@ class BannerService extends BaseService implements BannerServiceInterface
         return $this->getDataCacheKey($data, 'index');
     }
 
+    public function getProductCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":product:{$id}";
+    }
+
+    public function getCategoryCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":category:{$id}";
+    }
+
     protected function refreshIndex(): void
     {
         $this->unregisterDataCacheKey();
+    }
+
+    protected function refreshShow(Banner $banner): void
+    {
+        $this->refreshShowById($banner->id);
+    }
+
+    private function refreshShowById(int $id): void
+    {
+        Cache::forget($this->getProductCacheKey($id));
+        Cache::forget($this->getCategoryCacheKey($id));
     }
 
     protected function getIndexRelations(): array
@@ -195,6 +215,7 @@ class BannerService extends BaseService implements BannerServiceInterface
             return $banner;
         }
         $this->refreshIndex();
+        $this->refreshShowById($banner->id);
         $this->refreshRelations($relationsBefore);
         $banner = Banner::query()->find($banner->id);
         $relationsAfter = $this->getRelations($banner);
@@ -220,6 +241,7 @@ class BannerService extends BaseService implements BannerServiceInterface
     {
         $banner = $this->getBanner();
         $relationsBefore = $this->getRelations($banner);
+        $idBefore = $banner->id;
         try {
             DB::beginTransaction();
             $banner->delete();
@@ -230,6 +252,7 @@ class BannerService extends BaseService implements BannerServiceInterface
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($idBefore);
         $this->refreshRelations($relationsBefore);
         return true;
     }
@@ -254,7 +277,7 @@ class BannerService extends BaseService implements BannerServiceInterface
         $types = $data['types'] ?? [];
         list($sort, $order) = $this->getDefaultSort();
         return Banner::query()->orderBy($sort, $order)->where([
-            self::getIsActiveCondition(),
+            $this->getIsActiveCondition(),
         ])->whereIn('type', $types)->get();
     }
 }

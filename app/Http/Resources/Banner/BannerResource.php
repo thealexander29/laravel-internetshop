@@ -23,8 +23,8 @@ class BannerResource extends JsonResource
             'content'     => $this->content,
             'button_text' => $this->button_text,
             'button_url'  => $this->button_url,
-            'product'     => new ProductResource($this->product),
-            'category'    => new CategoryResource($this->category),
+            'product'     => new ProductResource($this->getProduct()),
+            'category'    => new CategoryResource($this->getCategory()),
             'type'        => $this->type,
             'active'      => $this->active,
         ];

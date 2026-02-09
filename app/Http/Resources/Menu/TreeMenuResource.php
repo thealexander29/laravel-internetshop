@@ -14,8 +14,8 @@ class TreeMenuResource extends MenuResource
     public function toArray(Request $request): array
     {
         return array_merge(parent::toArray($request), [
-            'parent'   => new MenuResource($this->parent),
-            'children' => ChildrenMenuResource::collection($this->activeChildren),
+            'parent'   => new MenuResource($this->getParent()),
+            'children' => ChildrenMenuResource::collection($this->getActiveChildren()),
         ]);
     }
 }

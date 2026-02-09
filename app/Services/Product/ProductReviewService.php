@@ -52,9 +52,14 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         return self::REDIS_KEY . ":index";
     }
 
-    public function getShowCacheKey(int $productId, int $userId): string
+    private function getShowCacheKey(int $productId, int $userId): string
     {
         return self::REDIS_KEY . ":show:{$productId}:{$userId}";
+    }
+
+    public function getProductCacheKey(int $productId, int $userId): string
+    {
+        return self::REDIS_KEY . ":product:{$productId}:{$userId}";
     }
 
     protected function refreshIndex(): void
@@ -70,6 +75,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
     private function refreshShowByParams(int $productId, int $userId): void
     {
         Cache::forget($this->getShowCacheKey($productId, $userId));
+        Cache::forget($this->getProductCacheKey($productId, $userId));
     }
 
     protected function getIndexRelations(): array
@@ -98,7 +104,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         $page = $this->getDefaultPage();
         $pageSize = $this->getDefaultPageSize();
         return ProductReview::query()->orderBy('id', 'desc')->where([
-            self::getIsActiveCondition(),
+            $this->getIsActiveCondition(),
         ])->paginate($pageSize, page: $page);
     }
 

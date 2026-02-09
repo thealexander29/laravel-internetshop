@@ -14,10 +14,12 @@ class CartService implements CartServiceInterface
     private array $cart = [];
     private bool $hasOrder;
     private OrderService $orderService;
+    private ProductService $productService;
 
     public function __construct(OrderService $orderService)
     {
         $this->orderService = $orderService;
+        $this->productService = new ProductService();
         $this->hasOrder = $orderService->getOrder() !== null;
         $this->init($orderService->getOrderDataService()->getCart());
     }
@@ -25,6 +27,11 @@ class CartService implements CartServiceInterface
     public function getOrderService(): OrderService
     {
         return $this->orderService;
+    }
+
+    public function getProductService(): ProductService
+    {
+        return $this->productService;
     }
 
     private function init(array $data): void
@@ -74,7 +81,7 @@ class CartService implements CartServiceInterface
     private function getProduct(int $productId): ?Product
     {
         return Product::query()->where([
-            ProductService::getIsActiveCondition(),
+            $this->getProductService()->getIsActiveCondition(),
         ])->find($productId);
     }
 

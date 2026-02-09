@@ -6,7 +6,9 @@ use App\Models\Page;
 
 interface PageServiceInterface
 {
-    public function getShowCacheKey(string $code): string;
+    public function getParentCacheKey(string $code): string;
+
+    public function getChildrenCacheKey(string $code): string;
 
     public function storePage(): Page|false;
 

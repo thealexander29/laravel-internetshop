@@ -8,6 +8,7 @@ use App\Models\Traits\WithFilterData;
 use App\Services\Banner\BannerService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class Banner extends Model
 {
@@ -24,18 +25,32 @@ class Banner extends Model
     protected $table = 'banners';
     protected $guarded = false;
     private ?BannerService $bannerService = null;
+    private ?BannerService $emptyBannerService = null;
 
-    public function initBannerService(): void
+    public function initService(): void
     {
         $this->bannerService = new BannerService($this);
     }
 
-    public function getBannerService(): BannerService
+    public function getService(): BannerService
     {
         if ($this->bannerService === null) {
-            $this->initBannerService();
+            $this->initService();
         }
         return $this->bannerService;
+    }
+
+    public function initEmptyService(): void
+    {
+        $this->emptyBannerService = new BannerService();
+    }
+
+    public function getEmptyService(): BannerService
+    {
+        if ($this->emptyBannerService === null) {
+            $this->initEmptyService();
+        }
+        return $this->emptyBannerService;
     }
 
     public static function getFilter(array $data): BannerFilter
@@ -60,13 +75,37 @@ class Banner extends Model
         return $this->belongsTo(Product::class);
     }
 
+    public function getProduct(): ?Model
+    {
+        $service = $this->getEmptyService();
+        return Cache::remember(
+            $service->getProductCacheKey($this->id),
+            $service->getDefaultTtl(),
+            function () {
+                return $this->product;
+            }
+        );
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
+    public function getCategory(): ?Model
+    {
+        $service = $this->getEmptyService();
+        return Cache::remember(
+            $service->getCategoryCacheKey($this->id),
+            $service->getDefaultTtl(),
+            function () {
+                return $this->category;
+            }
+        );
+    }
+
     public function getImageUrlAttribute(): string
     {
-        return $this->getBannerService()->getImageUrl($this->image);
+        return $this->getService()->getImageUrl($this->image);
     }
 }

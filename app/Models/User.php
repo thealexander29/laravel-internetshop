@@ -31,15 +31,15 @@ class User extends Authenticatable
     protected $guarded = false;
     private ?UserService $userService = null;
 
-    public function initUserService(): void
+    public function initService(): void
     {
         $this->userService = new UserService($this);
     }
 
-    public function getUserService(): UserService
+    public function getService(): UserService
     {
         if ($this->userService === null) {
-            $this->initUserService();
+            $this->initService();
         }
         return $this->userService;
     }
@@ -128,7 +128,7 @@ class User extends Authenticatable
 
     public function getSubscriptionsAttribute(): Collection
     {
-        return $this->getUserService()->getUserSubscriptions();
+        return $this->getService()->getUserSubscriptions();
     }
 
     public function getSubscriptionTitlesAttribute(): string

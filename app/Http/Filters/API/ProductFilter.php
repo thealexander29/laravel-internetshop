@@ -53,7 +53,7 @@ class ProductFilter extends AbstractFilter
         $allValues = [];
         foreach ($values as $value) {
             $category = Category::query()->find($value);
-            $allValues = array_merge($allValues, $category->allActiveIds);
+            $allValues = array_merge($allValues, $category->getAllActiveIds());
         }
         return array_unique($allValues);
     }
@@ -99,8 +99,9 @@ class ProductFilter extends AbstractFilter
 
     protected function before(Builder $builder): void
     {
+        $productService = new ProductService();
         $builder->where([
-            ProductService::getIsActiveCondition(),
+            $productService->getIsActiveCondition(),
         ]);
     }
 }

@@ -23,18 +23,32 @@ class Menu extends Model
     protected $table = 'menus';
     protected $guarded = false;
     private ?MenuService $menuService = null;
+    private ?MenuService $emptyMenuService = null;
 
-    public function initMenuService(): void
+    public function initService(): void
     {
         $this->menuService = new MenuService($this);
     }
 
-    public function getMenuService(): MenuService
+    public function getService(): MenuService
     {
         if ($this->menuService === null) {
-            $this->initMenuService();
+            $this->initService();
         }
         return $this->menuService;
+    }
+
+    public function initEmptyService(): void
+    {
+        $this->emptyMenuService = new MenuService();
+    }
+
+    public function getEmptyService(): MenuService
+    {
+        if ($this->emptyMenuService === null) {
+            $this->initEmptyService();
+        }
+        return $this->emptyMenuService;
     }
 
     public static function getFilter(array $data): MenuFilter

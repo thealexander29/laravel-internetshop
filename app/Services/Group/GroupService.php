@@ -7,10 +7,12 @@ use App\Services\BaseService;
 use App\Services\Product\ProductService;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class GroupService extends BaseService implements GroupServiceInterface
 {
+    const REDIS_KEY = 'groups';
     private ?Group $group = null;
 
     public function __construct(?Group $group = null)
@@ -28,6 +30,21 @@ class GroupService extends BaseService implements GroupServiceInterface
     private function setGroup(Group $group): void
     {
         $this->group = $group;
+    }
+
+    public function getProductsCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":products:{$id}";
+    }
+
+    protected function refreshShow(Group $group): void
+    {
+        $this->refreshShowById($group->id);
+    }
+
+    private function refreshShowById(int $id): void
+    {
+        Cache::forget($this->getProductsCacheKey($id));
     }
 
     protected function getIndexRelations(): array
@@ -71,6 +88,7 @@ class GroupService extends BaseService implements GroupServiceInterface
             DB::rollBack();
             return $group;
         }
+        $this->refreshShowById($group->id);
         $this->refreshRelations($relationsBefore);
         $group = Group::query()->find($group->id);
         $relationsAfter = $this->getRelations($group);
@@ -82,6 +100,7 @@ class GroupService extends BaseService implements GroupServiceInterface
     {
         $group = $this->getGroup();
         $relationsBefore = $this->getRelations($group);
+        $idBefore = $group->id;
         try {
             DB::beginTransaction();
             $group->delete();
@@ -90,6 +109,7 @@ class GroupService extends BaseService implements GroupServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshShowById($idBefore);
         $this->refreshRelations($relationsBefore);
         return true;
     }

@@ -18,7 +18,7 @@ class ProductReviewResource extends JsonResource
         return [
             'id'         => $this->id,
             'product_id' => $this->product_id,
-            'product'    => new IndexProductResource($this->product),
+            'product'    => new IndexProductResource($this->getProduct()),
             'user_name'  => $this->user_name,
             'rating'     => $this->rating,
             'title'      => $this->title,

@@ -19,7 +19,7 @@ class PageResource extends JsonResource
             'title'                => $this->title,
             'code'                 => $this->code,
             'background_image_url' => $this->backgroundImageUrl,
-            'parent'               => new PageResource($this->parent),
+            'parent'               => new PageResource($this->getParent()),
             'content'              => $this->content,
         ];
     }

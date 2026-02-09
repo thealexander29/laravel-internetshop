@@ -81,9 +81,19 @@ class PageService extends BaseService implements PageServiceInterface
         return $this->pageDataService;
     }
 
-    public function getShowCacheKey(string $code): string
+    private function getShowCacheKey(string $code): string
     {
         return self::REDIS_KEY . ":show:{$code}";
+    }
+
+    public function getParentCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":parent:{$code}";
+    }
+
+    public function getChildrenCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":children:{$code}";
     }
 
     protected function refreshShow(Page $page): void
@@ -94,6 +104,8 @@ class PageService extends BaseService implements PageServiceInterface
     private function refreshShowByCode(string $code): void
     {
         Cache::forget($this->getShowCacheKey($code));
+        Cache::forget($this->getParentCacheKey($code));
+        Cache::forget($this->getChildrenCacheKey($code));
     }
 
     protected function getIndexRelations(): array
@@ -107,7 +119,6 @@ class PageService extends BaseService implements PageServiceInterface
     {
         return [
             ['service' => $this, 'model'  => $model->parent],
-            ['service' => $this, 'models' => $model->children],
             ['service' => $this, 'models' => $model->activeChildren],
         ];
     }

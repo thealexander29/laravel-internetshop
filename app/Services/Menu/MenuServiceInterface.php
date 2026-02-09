@@ -3,17 +3,21 @@
 namespace App\Services\Menu;
 
 use App\Models\Menu;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 interface MenuServiceInterface
 {
+    public function getParentCacheKey(string $code): string;
+
+    public function getChildrenCacheKey(string $code): string;
+
     public function storeMenu(): Menu|false;
 
     public function updateMenu(): Menu;
 
     public function deleteMenu(): bool;
 
-    public function getMainMenus(array $data): Collection;
+    public function getMainMenus(array $data): AnonymousResourceCollection;
 
-    public function getCatalogMenus(): Collection;
+    public function getCatalogMenus(): AnonymousResourceCollection;
 }

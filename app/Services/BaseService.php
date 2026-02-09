@@ -8,23 +8,26 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
 
-class BaseService
+class BaseService implements BaseServiceInterface
 {
     const REDIS_KEY = 'base';
     const BASE_CONFIG_NAME = 'base';
+    const DEFAULT_STORAGE_DISK = 'public';
     const DEFAULT_PAGE = 1;
     const DEFAULT_PAGE_SIZE = 10;
     const DEFAULT_SORT = 'id-asc';
     const DEFAULT_TTL = 60 * 60 * 24;
+    const DEFAULT_ACTIVE_FIELD = 'active';
+    const DEFAULT_ACTIVE_VALUE = 1;
 
     protected array $baseConfig = [];
 
-    protected function initBaseConfig(): void
+    private function initBaseConfig(): void
     {
         $this->baseConfig = Config::get(self::BASE_CONFIG_NAME) ?? [];
     }
 
-    protected function getBaseConfig(): array
+    private function getBaseConfig(): array
     {
         if (empty($this->baseConfig)) {
             $this->initBaseConfig();
@@ -64,14 +67,19 @@ class BaseService
         return url($imagePath);
     }
 
+    protected function getStorageDisk(): string
+    {
+        return $this->getBaseConfig()['storage_disk'] ?? self::DEFAULT_STORAGE_DISK;
+    }
+
     protected function putImageToStorage(UploadedFile $image): string
     {
-        return Storage::disk('public')->put($this->getImagePath(), $image);
+        return Storage::disk($this->getStorageDisk())->put($this->getImagePath(), $image);
     }
 
     protected function deleteImageFromStorage(string $imagePath): void
     {
-        Storage::disk('public')->delete($imagePath);
+        Storage::disk($this->getStorageDisk())->delete($imagePath);
     }
 
     public function getCurrency(): string
@@ -92,9 +100,11 @@ class BaseService
         ], $this->getPrintPriceTemplate());
     }
 
-    public static function getIsActiveCondition(): array
+    public function getIsActiveCondition(): array
     {
-        return ['active', 1];
+        $activeField = $this->getBaseConfig()['active_field'] ?? self::DEFAULT_ACTIVE_FIELD;
+        $activeValue = $this->getBaseConfig()['active_value'] ?? self::DEFAULT_ACTIVE_VALUE;
+        return [$activeField, $activeValue];
     }
 
     public function getDefaultPage(): int
@@ -116,6 +126,16 @@ class BaseService
     public function getDefaultTtl(): int
     {
         return $this->getBaseConfig()['default_ttl'] ?? self::DEFAULT_TTL;
+    }
+
+    public function getParentCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":parent:{$code}";
+    }
+
+    public function getChildrenCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":children:{$code}";
     }
 
     protected function getRelations(Model $model): array

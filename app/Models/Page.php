@@ -15,18 +15,33 @@ class Page extends Model
 
     protected $table = 'pages';
     protected $guarded = false;
+    private ?PageService $menuService = null;
+    private ?PageService $emptyMenuService = null;
 
-    public function initPageService(): void
+    public function initService(): void
     {
         $this->pageService = new PageService($this);
     }
 
-    public function getPageService(): PageService
+    public function getService(): PageService
     {
         if ($this->pageService === null) {
-            $this->initPageService();
+            $this->initService();
         }
         return $this->pageService;
+    }
+
+    public function initEmptyService(): void
+    {
+        $this->emptyPageService = new PageService();
+    }
+
+    public function getEmptyService(): PageService
+    {
+        if ($this->emptyPageService === null) {
+            $this->initEmptyService();
+        }
+        return $this->emptyPageService;
     }
 
     public static function getFilter(array $data): PageFilter
@@ -36,6 +51,6 @@ class Page extends Model
 
     public function getBackgroundImageUrlAttribute(): string
     {
-        return $this->getPageService()->getBackgroundImageUrl($this->background_image);
+        return $this->getService()->getBackgroundImageUrl($this->background_image);
     }
 }
