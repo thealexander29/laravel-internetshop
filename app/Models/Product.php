@@ -65,7 +65,7 @@ class Product extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getCategoryCacheKey($this->sku),
+            $service->getCategoryCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->category;
@@ -82,7 +82,7 @@ class Product extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getTagsCacheKey($this->sku),
+            $service->getTagsCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->tags;
@@ -108,7 +108,7 @@ class Product extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getColorsCacheKey($this->sku),
+            $service->getColorsCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->colors;
@@ -139,7 +139,7 @@ class Product extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getGroupCacheKey($this->sku),
+            $service->getGroupCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->group;
@@ -156,7 +156,7 @@ class Product extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getImagesCacheKey($this->sku),
+            $service->getImagesCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->productImages;
@@ -184,7 +184,7 @@ class Product extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getReviewsCacheKey($this->sku),
+            $service->getReviewsCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->activeProductReviews;
@@ -242,7 +242,7 @@ class Product extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getBannersCacheKey($this->sku),
+            $service->getBannersCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->banners;

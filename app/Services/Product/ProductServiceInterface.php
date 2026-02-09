@@ -7,19 +7,19 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ProductServiceInterface
 {
-    public function getCategoryCacheKey(string $sku): string;
+    public function getCategoryCacheKey(int $id): string;
 
-    public function getTagsCacheKey(string $sku): string;
+    public function getTagsCacheKey(int $id): string;
 
-    public function getColorsCacheKey(string $sku): string;
+    public function getColorsCacheKey(int $id): string;
 
-    public function getGroupCacheKey(string $sku): string;
+    public function getGroupCacheKey(int $id): string;
 
-    public function getImagesCacheKey(string $sku): string;
+    public function getImagesCacheKey(int $id): string;
 
-    public function getReviewsCacheKey(string $sku): string;
+    public function getReviewsCacheKey(int $id): string;
 
-    public function getBannersCacheKey(string $sku): string;
+    public function getBannersCacheKey(int $id): string;
 
     public function getPrintSaleTemplate(): string;
 
@@ -40,6 +40,8 @@ interface ProductServiceInterface
     public function getSortData(): array;
 
     public function getProductTabs(array $data): array;
+
+    public function getProductById(int $id): ?Product;
 
     public function getProductBySku(string $sku): Product;
 }

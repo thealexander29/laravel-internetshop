@@ -156,44 +156,49 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $this->getDataCacheKey($data, 'tab');
     }
 
-    private function getShowCacheKey(string $sku): string
+    private function getShowByIdCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":show:{$sku}";
+        return self::REDIS_KEY . ":show_by_id:{$id}";
     }
 
-    public function getCategoryCacheKey(string $sku): string
+    private function getShowBySkuCacheKey(string $sku): string
     {
-        return self::REDIS_KEY . ":category:{$sku}";
+        return self::REDIS_KEY . ":show_by_sku:{$sku}";
     }
 
-    public function getTagsCacheKey(string $sku): string
+    public function getCategoryCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":tags:{$sku}";
+        return self::REDIS_KEY . ":category:{$id}";
     }
 
-    public function getColorsCacheKey(string $sku): string
+    public function getTagsCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":colors:{$sku}";
+        return self::REDIS_KEY . ":tags:{$id}";
     }
 
-    public function getGroupCacheKey(string $sku): string
+    public function getColorsCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":group:{$sku}";
+        return self::REDIS_KEY . ":colors:{$id}";
     }
 
-    public function getImagesCacheKey(string $sku): string
+    public function getGroupCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":images:{$sku}";
+        return self::REDIS_KEY . ":group:{$id}";
     }
 
-    public function getReviewsCacheKey(string $sku): string
+    public function getImagesCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":reviews:{$sku}";
+        return self::REDIS_KEY . ":images:{$id}";
     }
 
-    public function getBannersCacheKey(string $sku): string
+    public function getReviewsCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":banners:{$sku}";
+        return self::REDIS_KEY . ":reviews:{$id}";
+    }
+
+    public function getBannersCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":banners:{$id}";
     }
 
     protected function refreshIndex(): void
@@ -203,19 +208,25 @@ class ProductService extends BaseService implements ProductServiceInterface
 
     protected function refreshShow(Product $product): void
     {
+        $this->refreshShowById($product->id);
         $this->refreshShowBySku($product->sku);
+    }
+
+    private function refreshShowById(int $id): void
+    {
+        Cache::forget($this->getShowByIdCacheKey($id));
+        Cache::forget($this->getCategoryCacheKey($id));
+        Cache::forget($this->getTagsCacheKey($id));
+        Cache::forget($this->getColorsCacheKey($id));
+        Cache::forget($this->getGroupCacheKey($id));
+        Cache::forget($this->getImagesCacheKey($id));
+        Cache::forget($this->getReviewsCacheKey($id));
+        Cache::forget($this->getBannersCacheKey($id));
     }
 
     private function refreshShowBySku(string $sku): void
     {
-        Cache::forget($this->getShowCacheKey($sku));
-        Cache::forget($this->getCategoryCacheKey($sku));
-        Cache::forget($this->getTagsCacheKey($sku));
-        Cache::forget($this->getColorsCacheKey($sku));
-        Cache::forget($this->getGroupCacheKey($sku));
-        Cache::forget($this->getImagesCacheKey($sku));
-        Cache::forget($this->getReviewsCacheKey($sku));
-        Cache::forget($this->getBannersCacheKey($sku));
+        Cache::forget($this->getShowBySkuCacheKey($sku));
     }
 
     protected function getIndexRelations(): array
@@ -383,6 +394,7 @@ class ProductService extends BaseService implements ProductServiceInterface
             return $product;
         }
         $this->refreshIndex();
+        $this->refreshShowById($product->id);
         $this->refreshShowBySku($skuBefore);
         $this->refreshRelations($relationsBefore);
         $product = Product::query()->find($product->id);
@@ -445,6 +457,7 @@ class ProductService extends BaseService implements ProductServiceInterface
     {
         $product = $this->getProduct();
         $relationsBefore = $this->getRelations($product);
+        $idBefore = $product->id;
         $skuBefore = $product->sku;
         try {
             DB::beginTransaction();
@@ -456,6 +469,7 @@ class ProductService extends BaseService implements ProductServiceInterface
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($idBefore);
         $this->refreshShowBySku($skuBefore);
         $this->refreshRelations($relationsBefore);
         return true;
@@ -595,10 +609,28 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $this->getConfig()['tabs_limit'] ?? self::TABS_LIMIT;
     }
 
+    public function getProductById(int $id): ?Product
+    {
+        return Cache::remember(
+            $this->getShowByIdCacheKey($id),
+            $this->getDefaultTtl(),
+            function () use ($id) {
+                return $this->loadProductById($id);
+            }
+        );
+    }
+
+    private function loadProductById(int $id): ?Product
+    {
+        return Product::query()->where([
+            $this->getIsActiveCondition(),
+        ])->find($id);
+    }
+
     public function getProductBySku(string $sku): Product
     {
         return Cache::remember(
-            $this->getShowCacheKey($sku),
+            $this->getShowBySkuCacheKey($sku),
             $this->getDefaultTtl(),
             function () use ($sku) {
                 return $this->loadProductBySku($sku);

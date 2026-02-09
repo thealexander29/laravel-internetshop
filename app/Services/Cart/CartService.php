@@ -78,11 +78,9 @@ class CartService implements CartServiceInterface
         return $cartItems;
     }
 
-    private function getProduct(int $productId): ?Product
+    private function getProduct(int $id): ?Product
     {
-        return Product::query()->where([
-            $this->getProductService()->getIsActiveCondition(),
-        ])->find($productId);
+        return $this->getProductService()->getProductById($id);
     }
 
     private function getOrderProduct(int $productId): ?OrderProduct
