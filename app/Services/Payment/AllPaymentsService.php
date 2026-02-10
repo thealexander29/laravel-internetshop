@@ -45,9 +45,24 @@ class AllPaymentsService extends BaseService implements AllPaymentsServiceInterf
         return self::REDIS_KEY . ":index";
     }
 
+    private function getShowCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":show:{$id}";
+    }
+
     protected function refreshIndex(): void
     {
         Cache::forget($this->getIndexCacheKey());
+    }
+
+    protected function refreshShow(Payment $payment): void
+    {
+        $this->refreshShowById($payment->id);
+    }
+
+    private function refreshShowById(int $id): void
+    {
+        Cache::forget($this->getShowCacheKey($id));
     }
 
     public function storePayment(array $data): Payment|false
@@ -75,11 +90,13 @@ class AllPaymentsService extends BaseService implements AllPaymentsServiceInterf
             return $payment;
         }
         $this->refreshIndex();
+        $this->refreshShowById($payment->id);
         return $payment;
     }
 
     public function deletePayment(Payment $payment): bool
     {
+        $idBefore = $payment->id;
         try {
             DB::beginTransaction();
             $payment->delete();
@@ -89,6 +106,7 @@ class AllPaymentsService extends BaseService implements AllPaymentsServiceInterf
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($idBefore);
         return true;
     }
 
@@ -97,5 +115,21 @@ class AllPaymentsService extends BaseService implements AllPaymentsServiceInterf
         return Cache::remember($this->getIndexCacheKey(), $this->getDefaultTtl(), function () {
             return Payment::all();
         });
+    }
+
+    public function getPaymentById(int $id): ?Payment
+    {
+        return Cache::remember(
+            $this->getShowCacheKey($id),
+            $this->getDefaultTtl(),
+            function () use ($id) {
+                return $this->loadPaymentById($id);
+            }
+        );
+    }
+
+    private function loadPaymentById(int $id): ?Payment
+    {
+        return Payment::query()->find($id);
     }
 }

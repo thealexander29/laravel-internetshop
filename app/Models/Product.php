@@ -192,7 +192,7 @@ class Product extends Model
         );
     }
 
-    public function getAverageRatingAttribute(): float
+    public function getAverageRating(): float
     {
         $ratingSum = 0;
         $ratingCount = 0;

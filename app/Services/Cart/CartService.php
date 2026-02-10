@@ -3,7 +3,7 @@
 namespace App\Services\Cart;
 
 use App\Http\Resources\Order\OrderProductResource;
-use App\Http\Resources\Product\ProductResource;
+use App\Http\Resources\Product\ShowProductResource;
 use App\Models\OrderProduct;
 use App\Models\Product;
 use App\Services\Order\OrderService;
@@ -102,7 +102,7 @@ class CartService implements CartServiceInterface
         $discount = $model->discount ?? $subTotal - $total;
         $cartItem = $model->order_id !== null
             ? ['order_product' => new OrderProductResource($model)]
-            : ['product' => new ProductResource($model)];
+            : ['product' => new ShowProductResource($model)];
         return array_merge($cartItem, [
             'quantity'        => $quantity,
             'sub_total'       => $subTotal,

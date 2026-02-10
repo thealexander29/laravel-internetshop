@@ -20,7 +20,7 @@ trait WithTree
     {
         $service = method_exists($this, 'getService') ? $this->getService() : new BaseService();
         return Cache::remember(
-            $service->getParentCacheKey($this?->code ?? $this->id),
+            $service->getParentCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->parent;
@@ -46,7 +46,7 @@ trait WithTree
     {
         $service = method_exists($this, 'getService') ? $this->getService() : new BaseService();
         return Cache::remember(
-            $service->getChildrenCacheKey($this?->code ?? $this->id),
+            $service->getChildrenCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->activeChildren;

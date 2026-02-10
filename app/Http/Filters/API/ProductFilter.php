@@ -4,6 +4,7 @@ namespace App\Http\Filters\API;
 
 use App\Http\Filters\AbstractFilter;
 use App\Models\Category;
+use App\Services\Category\CategoryService;
 use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -51,8 +52,10 @@ class ProductFilter extends AbstractFilter
     protected function prepareCategoryValues(array $values): array
     {
         $allValues = [];
+        $categoryService = new CategoryService();
         foreach ($values as $value) {
-            $category = Category::query()->find($value);
+            $categoryId = (int)$value;
+            $category = $categoryService->getCategoryById($categoryId);
             $allValues = array_merge($allValues, $category->getAllActiveIds());
         }
         return array_unique($allValues);

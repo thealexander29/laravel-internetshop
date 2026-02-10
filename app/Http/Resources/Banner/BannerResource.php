@@ -3,7 +3,7 @@
 namespace App\Http\Resources\Banner;
 
 use App\Http\Resources\Category\CategoryResource;
-use App\Http\Resources\Product\ProductResource;
+use App\Http\Resources\Product\ShowProductResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -23,7 +23,7 @@ class BannerResource extends JsonResource
             'content'     => $this->content,
             'button_text' => $this->button_text,
             'button_url'  => $this->button_url,
-            'product'     => new ProductResource($this->getProduct()),
+            'product'     => new ShowProductResource($this->getProduct()),
             'category'    => new CategoryResource($this->getCategory()),
             'type'        => $this->type,
             'active'      => $this->active,

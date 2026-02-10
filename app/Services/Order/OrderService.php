@@ -115,7 +115,7 @@ class OrderService extends BaseService implements OrderServiceInterface
             return;
         }
         $allShippingsService = new AllShippingsService($this);
-        $shipping = Shipping::find($shippingId);
+        $shipping = $allShippingsService->getShippingById($shippingId);
         if (empty($shipping)) {
             return;
         }
@@ -132,7 +132,7 @@ class OrderService extends BaseService implements OrderServiceInterface
             return;
         }
         $allPayments = new AllPaymentsService($this);
-        $payment = Payment::find($paymentId);
+        $payment = $allPayments->getPaymentById($paymentId);
         if (empty($payment)) {
             return;
         }

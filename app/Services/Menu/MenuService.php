@@ -100,14 +100,14 @@ class MenuService extends BaseService implements MenuServiceInterface
         return self::REDIS_KEY . ":catalog";
     }
 
-    public function getParentCacheKey(string $code): string
+    public function getParentCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":parent:{$code}";
+        return self::REDIS_KEY . ":parent:{$id}";
     }
 
-    public function getChildrenCacheKey(string $code): string
+    public function getChildrenCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":children:{$code}";
+        return self::REDIS_KEY . ":children:{$id}";
     }
 
     protected function refreshIndex(): void
@@ -118,13 +118,13 @@ class MenuService extends BaseService implements MenuServiceInterface
 
     protected function refreshShow(Menu $menu): void
     {
-        $this->refreshShowByCode($menu->code);
+        $this->refreshShowById($menu->id);
     }
 
-    private function refreshShowByCode(string $code): void
+    private function refreshShowById(int $id): void
     {
-        Cache::forget($this->getParentCacheKey($code));
-        Cache::forget($this->getChildrenCacheKey($code));
+        Cache::forget($this->getParentCacheKey($id));
+        Cache::forget($this->getChildrenCacheKey($id));
     }
 
     protected function getIndexRelations(): array
@@ -178,7 +178,6 @@ class MenuService extends BaseService implements MenuServiceInterface
     {
         $menu = $this->getMenu();
         $relationsBefore = $this->getRelations($menu);
-        $codeBefore = $menu->code;
         try {
             DB::beginTransaction();
             $menu->update($this->getMenuFormData());
@@ -188,7 +187,7 @@ class MenuService extends BaseService implements MenuServiceInterface
             return $menu;
         }
         $this->refreshIndex();
-        $this->refreshShowByCode($codeBefore);
+        $this->refreshShowById($menu->id);
         $this->refreshRelations($relationsBefore);
         $menu = Menu::query()->find($menu->id);
         $relationsAfter = $this->getRelations($menu);
@@ -200,7 +199,7 @@ class MenuService extends BaseService implements MenuServiceInterface
     {
         $menu = $this->getMenu();
         $relationsBefore = $this->getRelations($menu);
-        $codeBefore = $menu->code;
+        $idBefore = $menu->id;
         try {
             DB::beginTransaction();
             $menu->delete();
@@ -210,7 +209,7 @@ class MenuService extends BaseService implements MenuServiceInterface
             return false;
         }
         $this->refreshIndex();
-        $this->refreshShowByCode($codeBefore);
+        $this->refreshShowById($idBefore);
         $this->refreshRelations($relationsBefore);
         return true;
     }

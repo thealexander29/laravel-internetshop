@@ -46,9 +46,24 @@ class AllShippingsService extends BaseService implements AllShippingsServiceInte
         return self::REDIS_KEY . ":index";
     }
 
+    private function getShowCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":show:{$id}";
+    }
+
     protected function refreshIndex(): void
     {
         Cache::forget($this->getIndexCacheKey());
+    }
+
+    protected function refreshShow(Shipping $shipping): void
+    {
+        $this->refreshShowById($shipping->id);
+    }
+
+    private function refreshShowById(int $id): void
+    {
+        Cache::forget($this->getShowCacheKey($id));
     }
 
     public function storeShipping(array $data): Shipping|false
@@ -76,11 +91,13 @@ class AllShippingsService extends BaseService implements AllShippingsServiceInte
             return $shipping;
         }
         $this->refreshIndex();
+        $this->refreshShowById($shipping->id);
         return $shipping;
     }
 
     public function deleteShipping(Shipping $shipping): bool
     {
+        $idBefore = $shipping->id;
         try {
             DB::beginTransaction();
             $shipping->delete();
@@ -90,6 +107,7 @@ class AllShippingsService extends BaseService implements AllShippingsServiceInte
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($idBefore);
         return true;
     }
 
@@ -98,5 +116,21 @@ class AllShippingsService extends BaseService implements AllShippingsServiceInte
         return Cache::remember($this->getIndexCacheKey(), $this->getDefaultTtl(), function () {
             return Shipping::all();
         });
+    }
+
+    public function getShippingById(int $id): ?Shipping
+    {
+        return Cache::remember(
+            $this->getShowCacheKey($id),
+            $this->getDefaultTtl(),
+            function () use ($id) {
+                return $this->loadShippingById($id);
+            }
+        );
+    }
+
+    private function loadShippingById(int $id): ?Shipping
+    {
+        return Shipping::query()->find($id);
     }
 }

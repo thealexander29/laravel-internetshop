@@ -2,7 +2,7 @@
 
 namespace App\Services\Wishlist;
 
-use App\Http\Resources\Product\ProductResource;
+use App\Http\Resources\Product\ShowProductResource;
 use App\Models\Product;
 use App\Services\Product\ProductService;
 
@@ -55,7 +55,7 @@ class WishlistService implements WishlistServiceInterface
 
     private function prepareWishlistItem(Product $product): array
     {
-        return ['product' => new ProductResource($product)];
+        return ['product' => new ShowProductResource($product)];
     }
 
     public function getWishlist(): array

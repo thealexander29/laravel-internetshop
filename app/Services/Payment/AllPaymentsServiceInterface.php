@@ -18,4 +18,6 @@ interface AllPaymentsServiceInterface
     public function deletePayment(Payment $payment): bool;
 
     public function getPayments(): Collection;
+
+    public function getPaymentById(int $id): ?Payment;
 }

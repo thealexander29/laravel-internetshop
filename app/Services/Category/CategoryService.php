@@ -94,29 +94,34 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         return self::REDIS_KEY . ":index";
     }
 
-    private function getShowCacheKey(string $code): string
+    private function getShowByIdCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":show:{$code}";
+        return self::REDIS_KEY . ":show_by_id:{$id}";
     }
 
-    public function getProductsCacheKey(string $code): string
+    private function getShowByCodeCacheKey(string $code): string
     {
-        return self::REDIS_KEY . ":products:{$code}";
+        return self::REDIS_KEY . ":show_by_code:{$code}";
     }
 
-    public function getBannersCacheKey(string $code): string
+    public function getProductsCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":banners:{$code}";
+        return self::REDIS_KEY . ":products:{$id}";
     }
 
-    public function getParentCacheKey(string $code): string
+    public function getBannersCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":parent:{$code}";
+        return self::REDIS_KEY . ":banners:{$id}";
     }
 
-    public function getChildrenCacheKey(string $code): string
+    public function getParentCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":children:{$code}";
+        return self::REDIS_KEY . ":parent:{$id}";
+    }
+
+    public function getChildrenCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":children:{$id}";
     }
 
     protected function refreshIndex(): void
@@ -126,16 +131,22 @@ class CategoryService extends BaseService implements CategoryServiceInterface
 
     protected function refreshShow(Category $category): void
     {
+        $this->refreshShowById($category->id);
         $this->refreshShowByCode($category->code);
+    }
+
+    private function refreshShowById(int $id): void
+    {
+        Cache::forget($this->getShowByIdCacheKey($id));
+        Cache::forget($this->getProductsCacheKey($id));
+        Cache::forget($this->getBannersCacheKey($id));
+        Cache::forget($this->getParentCacheKey($id));
+        Cache::forget($this->getChildrenCacheKey($id));
     }
 
     private function refreshShowByCode(string $code): void
     {
-        Cache::forget($this->getShowCacheKey($code));
-        Cache::forget($this->getProductsCacheKey($code));
-        Cache::forget($this->getBannersCacheKey($code));
-        Cache::forget($this->getParentCacheKey($code));
-        Cache::forget($this->getChildrenCacheKey($code));
+        Cache::forget($this->getShowByCodeCacheKey($code));
     }
 
     protected function getIndexRelations(): array
@@ -236,6 +247,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             return $category;
         }
         $this->refreshIndex();
+        $this->refreshShowById($category->id);
         $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
         $category = Category::query()->find($category->id);
@@ -265,6 +277,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     {
         $category = $this->getCategory();
         $relationsBefore = $this->getRelations($category);
+        $idBefore = $category->id;
         $codeBefore = $category->code;
         try {
             DB::beginTransaction();
@@ -276,6 +289,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($idBefore);
         $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
         return true;
@@ -325,10 +339,28 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         ])->get();
     }
 
+    public function getCategoryById(int $id): ?Category
+    {
+        return Cache::remember(
+            $this->getShowByIdCacheKey($id),
+            $this->getDefaultTtl(),
+            function () use ($id) {
+                return $this->loadCategoryById($id);
+            }
+        );
+    }
+
+    private function loadCategoryById(int $id): ?Category
+    {
+        return Category::query()->where([
+            $this->getIsActiveCondition(),
+        ])->find($id);
+    }
+
     public function getCategoryByCode(string $code): Category
     {
         return Cache::remember(
-            $this->getShowCacheKey($code),
+            $this->getShowByCodeCacheKey($code),
             $this->getDefaultTtl(),
             function () use ($code) {
                 return $this->loadCategoryByCode($code);

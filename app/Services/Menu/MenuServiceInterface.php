@@ -7,9 +7,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 interface MenuServiceInterface
 {
-    public function getParentCacheKey(string $code): string;
+    public function getParentCacheKey(int $id): string;
 
-    public function getChildrenCacheKey(string $code): string;
+    public function getChildrenCacheKey(int $id): string;
 
     public function storeMenu(): Menu|false;
 

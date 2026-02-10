@@ -81,31 +81,42 @@ class PageService extends BaseService implements PageServiceInterface
         return $this->pageDataService;
     }
 
-    private function getShowCacheKey(string $code): string
+    private function getShowByIdCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":show:{$code}";
+        return self::REDIS_KEY . ":show_by_id:{$id}";
     }
 
-    public function getParentCacheKey(string $code): string
+    private function getShowByCodeCacheKey(string $code): string
     {
-        return self::REDIS_KEY . ":parent:{$code}";
+        return self::REDIS_KEY . ":show_by_code:{$code}";
     }
 
-    public function getChildrenCacheKey(string $code): string
+    public function getParentCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":children:{$code}";
+        return self::REDIS_KEY . ":parent:{$id}";
+    }
+
+    public function getChildrenCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":children:{$id}";
     }
 
     protected function refreshShow(Page $page): void
     {
+        $this->refreshShowById($page->id);
         $this->refreshShowByCode($page->code);
+    }
+
+    private function refreshShowById(int $id): void
+    {
+        Cache::forget($this->getShowByIdCacheKey($id));
+        Cache::forget($this->getParentCacheKey($id));
+        Cache::forget($this->getChildrenCacheKey($id));
     }
 
     private function refreshShowByCode(string $code): void
     {
-        Cache::forget($this->getShowCacheKey($code));
-        Cache::forget($this->getParentCacheKey($code));
-        Cache::forget($this->getChildrenCacheKey($code));
+        Cache::forget($this->getShowByCodeCacheKey($code));
     }
 
     protected function getIndexRelations(): array
@@ -183,6 +194,7 @@ class PageService extends BaseService implements PageServiceInterface
             DB::rollBack();
             return $page;
         }
+        $this->refreshShowById($page->id);
         $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
         $page = Page::query()->find($page->id);
@@ -209,6 +221,7 @@ class PageService extends BaseService implements PageServiceInterface
     {
         $page = $this->getPage();
         $relationsBefore = $this->getRelations($page);
+        $idBefore = $page->id;
         $codeBefore = $page->code;
         try {
             DB::beginTransaction();
@@ -219,6 +232,7 @@ class PageService extends BaseService implements PageServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshShowById($idBefore);
         $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
         return true;
@@ -232,9 +246,25 @@ class PageService extends BaseService implements PageServiceInterface
         }
     }
 
+    public function getPageById(int $id): ?Page
+    {
+        return Cache::remember(
+            $this->getShowByIdCacheKey($id),
+            $this->getDefaultTtl(),
+            function () use ($id) {
+                return $this->loadPageById($id);
+            }
+        );
+    }
+
+    private function loadPageById(int $id): ?Page
+    {
+        return Page::query()->find($id);
+    }
+
     public function getPageByCode(string $code): ?Page
     {
-        return Cache::remember($this->getShowCacheKey($code), $this->getDefaultTtl(), function () use ($code) {
+        return Cache::remember($this->getShowByCodeCacheKey($code), $this->getDefaultTtl(), function () use ($code) {
             return $this->loadPageByCode($code);
         });
     }

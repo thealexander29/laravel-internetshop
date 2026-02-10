@@ -4,17 +4,17 @@ namespace App\Models;
 
 use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class OrderProduct extends Model
 {
     protected $table = 'order_products';
     protected $guarded = false;
     private ?ProductService $productService = null;
+    private ?ProductService $emptyProductService = null;
 
     public function initProductService(): void
     {
-        $this->productService = new ProductService($this->product);
+        $this->productService = new ProductService($this->getProduct());
     }
 
     public function getProductService(): ProductService
@@ -25,9 +25,22 @@ class OrderProduct extends Model
         return $this->productService;
     }
 
-    public function product(): BelongsTo
+    public function initEmptyProductService(): void
     {
-        return $this->belongsTo(Product::class);
+        $this->emptyProductService = new ProductService();
+    }
+
+    public function getEmptyProductService(): ProductService
+    {
+        if ($this->emptyProductService === null) {
+            $this->initEmptyProductService();
+        }
+        return $this->emptyProductService;
+    }
+
+    public function getProduct(): ?Model
+    {
+        return $this->product_id ? $this->getEmptyProductService()->getProductById($this->product_id) : null;
     }
 
     public function getImageUrlAttribute(): string

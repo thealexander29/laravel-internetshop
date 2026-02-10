@@ -7,7 +7,6 @@ use App\Models\Traits\WithActive;
 use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
 use App\Services\Category\CategoryService;
-use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -71,7 +70,7 @@ class Category extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getProductsCacheKey($this->code),
+            $service->getProductsCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->activeProducts;
@@ -115,7 +114,7 @@ class Category extends Model
     {
         $service = $this->getEmptyService();
         return Cache::remember(
-            $service->getBannersCacheKey($this->code),
+            $service->getBannersCacheKey($this->id),
             $service->getDefaultTtl(),
             function () {
                 return $this->banners;

@@ -32,7 +32,7 @@ interface BaseServiceInterface
 
     public function getDefaultTtl(): int;
 
-    public function getParentCacheKey(string $code): string;
+    public function getParentCacheKey(int $id): string;
 
-    public function getChildrenCacheKey(string $code): string;
+    public function getChildrenCacheKey(int $id): string;
 }

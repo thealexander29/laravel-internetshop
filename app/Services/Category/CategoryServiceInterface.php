@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface CategoryServiceInterface
 {
-    public function getProductsCacheKey(string $code): string;
+    public function getProductsCacheKey(int $id): string;
 
-    public function getBannersCacheKey(string $code): string;
+    public function getBannersCacheKey(int $id): string;
 
-    public function getParentCacheKey(string $code): string;
+    public function getParentCacheKey(int $id): string;
 
-    public function getChildrenCacheKey(string $code): string;
+    public function getChildrenCacheKey(int $id): string;
 
     public function storeCategory(): Category|false;
 
@@ -24,6 +24,8 @@ interface CategoryServiceInterface
     public function getMainCategories(): Collection;
 
     public function getSecondLevelCategories(): Collection;
+
+    public function getCategoryById(int $id): ?Category;
 
     public function getCategoryByCode(string $code): Category;
 }

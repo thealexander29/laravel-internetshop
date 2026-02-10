@@ -18,4 +18,6 @@ interface AllShippingsServiceInterface
     public function deleteShipping(Shipping $shipping): bool;
 
     public function getShippings(): Collection;
+
+    public function getShippingById(int $id): ?Shipping;
 }

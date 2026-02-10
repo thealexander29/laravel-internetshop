@@ -527,8 +527,8 @@ class ProductService extends BaseService implements ProductServiceInterface
         if ($categoryId > 0) {
             return $this->getFilterCategoryData($categoryId);
         }
-        $maxPrice = Product::query()->orderBy('price', 'DESC')->first()->price;
-        $minPrice = Product::query()->orderBy('price', 'ASC')->first()->price;
+        $maxPrice = Product::query()->orderBy('price', 'DESC')->first()?->price;
+        $minPrice = Product::query()->orderBy('price', 'ASC')->first()?->price;
         return [
             'categories' => Category::all(),
             'colors'     => Color::all(),
@@ -542,11 +542,15 @@ class ProductService extends BaseService implements ProductServiceInterface
 
     private function getFilterCategoryData(int $categoryId): array
     {
-        $category = Category::query()->find($categoryId);
+        $categoryService = new CategoryService();
+        $category = $categoryService->getCategoryById($categoryId);
+        if (empty($category)) {
+            return [];
+        }
         $products = $category->getAllActiveProducts();
         $prices = $this->getProductAttributeValues($products, 'price');
-        $colors = $this->getProductEntityValues($products, 'colors');
-        $tags = $this->getProductEntityValues($products, 'tags');
+        $colors = $this->getProductEntityValues($products, 'getColors');
+        $tags = $this->getProductEntityValues($products, 'getTags');
         return [
             'categories' => CategoryResource::collection($category->getActiveChildren()),
             'colors'     => ColorResource::collection($colors),
@@ -567,11 +571,12 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $values;
     }
 
-    private function getProductEntityValues(Collection $products, string $entityName): Collection
+    private function getProductEntityValues(Collection $products, string $functionName): Collection
     {
         $collection = Collection::empty();
         foreach ($products as $product) {
-            $collection = $collection->merge($product->$entityName);
+            $entities = call_user_func([$product, $functionName]);
+            $collection = $collection->merge($entities);
         }
         return $collection;
     }
