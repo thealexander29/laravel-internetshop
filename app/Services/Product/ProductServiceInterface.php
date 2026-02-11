@@ -41,6 +41,10 @@ interface ProductServiceInterface
 
     public function getProductTabs(array $data): array;
 
+    public function getShowUrlTemplate(): string;
+
+    public function getShowUrl(?string $sku = null): ?string;
+
     public function getProductById(int $id): ?Product;
 
     public function getProductBySku(string $sku): Product;

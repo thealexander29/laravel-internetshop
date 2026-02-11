@@ -2,11 +2,13 @@
 
 namespace App\Services\Order;
 
+use App\Mail\Order\UpdateStatusMail;
 use App\Models\Order;
 use App\Services\Payment\AbstractPaymentService;
 use App\Services\Shipping\AbstractShippingService;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class OrderStatusService implements OrderStatusServiceInterface
 {
@@ -223,6 +225,18 @@ class OrderStatusService implements OrderStatusServiceInterface
         return empty($statusInfo['need_click']) === false;
     }
 
+    private function sendUpdateStatusMail(): void
+    {
+        $order = $this->getOrder();
+        if (empty($order)) {
+            return;
+        }
+        $email = $order->contact?->email;
+        if ($email) {
+            Mail::to($email)->send(new UpdateStatusMail($order));
+        }
+    }
+
     public function reset(): bool
     {
         DB::beginTransaction();
@@ -233,6 +247,7 @@ class OrderStatusService implements OrderStatusServiceInterface
         };
         if ($changedStatus) {
             DB::commit();
+            $this->sendUpdateStatusMail();
         } else {
             DB::rollBack();
         }
@@ -252,6 +267,7 @@ class OrderStatusService implements OrderStatusServiceInterface
         }
         if ($changedStatus) {
             DB::commit();
+            $this->sendUpdateStatusMail();
         } else {
             DB::rollBack();
         }
@@ -270,6 +286,7 @@ class OrderStatusService implements OrderStatusServiceInterface
         };
         if ($changedStatus) {
             DB::commit();
+            $this->sendUpdateStatusMail();
         } else {
             DB::rollBack();
         }
@@ -290,6 +307,10 @@ class OrderStatusService implements OrderStatusServiceInterface
             return false;
         }
         $nextStatusCode = $this->getNextStatusCode() ?? null;
-        return $nextStatusCode !== null && $this->setOrderStatus($nextStatusCode);
+        $changedStatus = $nextStatusCode !== null && $this->setOrderStatus($nextStatusCode);
+        if ($changedStatus) {
+            $this->sendUpdateStatusMail();
+        }
+        return $changedStatus;
     }
 }

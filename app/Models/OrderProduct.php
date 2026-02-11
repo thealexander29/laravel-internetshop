@@ -47,4 +47,9 @@ class OrderProduct extends Model
     {
         return $this->getProductService()->getImageUrl($this->preview_image);
     }
+
+    public function getShowUrlAttribute(): ?string
+    {
+        return $this->getProductService()->getShowUrl();
+    }
 }

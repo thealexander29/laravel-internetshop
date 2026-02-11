@@ -614,6 +614,20 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $this->getConfig()['tabs_limit'] ?? self::TABS_LIMIT;
     }
 
+    public function getShowUrlTemplate(): string
+    {
+        return config('app.url') . $this->getConfig()['show_url_template'] ?? '';
+    }
+
+    public function getShowUrl(?string $sku = null): ?string
+    {
+        if ($sku === null) {
+            $product = $this->getProduct();
+            $sku = $product?->sku;
+        }
+        return $sku ? str_replace('{sku}', $sku, $this->getShowUrlTemplate()) : null;
+    }
+
     public function getProductById(int $id): ?Product
     {
         return Cache::remember(

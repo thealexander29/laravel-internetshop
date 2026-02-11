@@ -20,34 +20,34 @@ class BaseService implements BaseServiceInterface
     const DEFAULT_ACTIVE_FIELD = 'active';
     const DEFAULT_ACTIVE_VALUE = 1;
 
-    protected array $baseConfig = [];
+    private array $config = [];
 
-    private function initBaseConfig(): void
+    private function initConfig(): void
     {
-        $this->baseConfig = Config::get(self::BASE_CONFIG_NAME) ?? [];
+        $this->config = Config::get(self::BASE_CONFIG_NAME) ?? [];
     }
 
-    private function getBaseConfig(): array
+    private function getConfig(): array
     {
-        if (empty($this->baseConfig)) {
-            $this->initBaseConfig();
+        if (empty($this->config)) {
+            $this->initConfig();
         }
-        return $this->baseConfig;
+        return $this->config;
     }
 
     public function getStoragePath(): string
     {
-        return $this->getBaseConfig()['storage_path'] ?? '';
+        return $this->getConfig()['storage_path'] ?? '';
     }
 
     public function getImagePath(): string
     {
-        return $this->getBaseConfig()['image_path'] ?? '';
+        return $this->getConfig()['image_path'] ?? '';
     }
 
     public function getDefaultImage(): string
     {
-        return $this->getBaseConfig()['default_image'] ?? '';
+        return $this->getConfig()['default_image'] ?? '';
     }
 
     public function getImageUrl(?string $image = null): string
@@ -58,7 +58,7 @@ class BaseService implements BaseServiceInterface
 
     public function getDefaultBackgroundImage(): string
     {
-        return $this->getBaseConfig()['default_background_image'] ?? '';
+        return $this->getConfig()['default_background_image'] ?? '';
     }
 
     public function getBackgroundImageUrl(?string $image = null): string
@@ -69,7 +69,7 @@ class BaseService implements BaseServiceInterface
 
     protected function getStorageDisk(): string
     {
-        return $this->getBaseConfig()['storage_disk'] ?? self::DEFAULT_STORAGE_DISK;
+        return $this->getConfig()['storage_disk'] ?? self::DEFAULT_STORAGE_DISK;
     }
 
     protected function putImageToStorage(UploadedFile $image): string
@@ -84,12 +84,17 @@ class BaseService implements BaseServiceInterface
 
     public function getCurrency(): string
     {
-        return $this->getBaseConfig()['currency'] ?? '';
+        return $this->getConfig()['currency'] ?? '';
     }
 
     public function getPrintPriceTemplate(): string
     {
-        return $this->getBaseConfig()['print_price_template'] ?? '';
+        return $this->getConfig()['print_price_template'] ?? '';
+    }
+
+    public function getPersonalUrl(): string
+    {
+        return config('app.url') . $this->getConfig()['personal_url'] ?? '';
     }
 
     public function getPrintPrice(float $price): string
@@ -102,30 +107,30 @@ class BaseService implements BaseServiceInterface
 
     public function getIsActiveCondition(): array
     {
-        $activeField = $this->getBaseConfig()['active_field'] ?? self::DEFAULT_ACTIVE_FIELD;
-        $activeValue = $this->getBaseConfig()['active_value'] ?? self::DEFAULT_ACTIVE_VALUE;
+        $activeField = $this->getConfig()['active_field'] ?? self::DEFAULT_ACTIVE_FIELD;
+        $activeValue = $this->getConfig()['active_value'] ?? self::DEFAULT_ACTIVE_VALUE;
         return [$activeField, $activeValue];
     }
 
     public function getDefaultPage(): int
     {
-        return $this->getBaseConfig()['default_page'] ?? self::DEFAULT_PAGE;
+        return $this->getConfig()['default_page'] ?? self::DEFAULT_PAGE;
     }
 
     public function getDefaultPageSize(): int
     {
-        return $this->getBaseConfig()['default_page_size'] ?? self::DEFAULT_PAGE_SIZE;
+        return $this->getConfig()['default_page_size'] ?? self::DEFAULT_PAGE_SIZE;
     }
 
     public function getDefaultSort(): array
     {
-        $defaultSort = $this->getBaseConfig()['default_sort'] ?? self::DEFAULT_SORT;
+        $defaultSort = $this->getConfig()['default_sort'] ?? self::DEFAULT_SORT;
         return explode('-', $defaultSort);
     }
 
     public function getDefaultTtl(): int
     {
-        return $this->getBaseConfig()['default_ttl'] ?? self::DEFAULT_TTL;
+        return $this->getConfig()['default_ttl'] ?? self::DEFAULT_TTL;
     }
 
     public function getParentCacheKey(int $id): string

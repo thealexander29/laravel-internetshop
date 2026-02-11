@@ -7,14 +7,14 @@
               type="button"
               data-bs-toggle="collapse"
               :data-bs-target="`#collapse${order.id}`"
-              aria-expanded="false"
+              :aria-expanded="activeOrderId === order.id"
               :aria-controls="`collapse${order.id}`"
       >
         <OrderShowTitleComponent :order="order"></OrderShowTitleComponent>
       </button>
     </h2>
     <div :id="`collapse${order.id}`"
-         class="accordion-collapse collapse"
+         :class="`accordion-collapse collapse ${activeOrderId === order.id ? 'show' : ''}`"
          :aria-labelledby="`heading${order.id}`"
          data-bs-parent="#orders-list"
     >
@@ -54,7 +54,8 @@ export default {
   },
   props: [
     'order',
-    'response'
+    'response',
+    'activeOrderId'
   ],
   data() {
     return {

@@ -9,6 +9,7 @@
           <template v-for="order in orders">
             <OrderShowComponent :order="order"
                                 :response="responses[order.id] ?? null"
+                                :activeOrderId="activeOrderId"
                                 @pay-order="(orderId) => payOrder(orderId)"
                                 @click-order="(orderId) => clickOrder(orderId)"
                                 @cancel-order="(orderId) => cancelOrder(orderId)"
@@ -49,6 +50,7 @@ export default {
       ordersLoaded: false,
       orders: null,
       responses: [],
+      activeOrderId: null,
     }
   },
   mounted() {
@@ -56,6 +58,7 @@ export default {
   },
   methods: {
     getOrders() {
+      this.ordersLoaded = false;
       axios.get('/api/orders')
       .then( res => {
         console.log(res);
@@ -91,6 +94,7 @@ export default {
         this.responses[orderId] = err.response.data;
       })
       .finally(v => {
+        this.activeOrderId = orderId;
         this.getOrders();
       });
     },

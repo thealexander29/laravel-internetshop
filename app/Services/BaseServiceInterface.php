@@ -20,6 +20,8 @@ interface BaseServiceInterface
 
     public function getPrintPriceTemplate(): string;
 
+    public function getPersonalUrl(): string;
+
     public function getPrintPrice(float $price): string;
 
     public function getIsActiveCondition(): array;

@@ -13,4 +13,5 @@ return [
         'count-desc' => 'По количеству на складе',
     ],
     'tabs_limit'             => 10,
+    'show_url_template'      => '/product/{sku}',
 ];

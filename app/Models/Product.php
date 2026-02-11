@@ -233,6 +233,11 @@ class Product extends Model
         return $this->getService()->getPrintSale();
     }
 
+    public function getShowUrlAttribute(): ?string
+    {
+        return $this->getService()->getShowUrl();
+    }
+
     public function banners(): HasMany
     {
         return $this->hasMany(Banner::class);

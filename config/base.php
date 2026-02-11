@@ -9,6 +9,7 @@ return [
     'default_sort'             => 'sort-asc',
     'currency'                 => '$',
     'print_price_template'     => '{currency}{price}',
+    'personal_url'             => '/personal',
     'default_page'             => 1,
     'default_page_size'        => 12,
     'default_ttl'              => 60 * 60 * 24,

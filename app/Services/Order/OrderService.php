@@ -2,11 +2,10 @@
 
 namespace App\Services\Order;
 
+use App\Mail\Order\StoreMail;
 use App\Models\Order;
 use App\Models\OrderContact;
 use App\Models\OrderProduct;
-use App\Models\Payment;
-use App\Models\Shipping;
 use App\Services\BaseService;
 use App\Services\Cart\CartService;
 use App\Services\Payment\AbstractPaymentService;
@@ -16,6 +15,7 @@ use App\Services\Shipping\AllShippingsService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class OrderService extends BaseService implements OrderServiceInterface
 {
@@ -298,6 +298,7 @@ class OrderService extends BaseService implements OrderServiceInterface
             $this->addError('cart', 'Создание заказа недоступно по техническим причинам');
             return false;
         }
+        Mail::to($orderDataService->getContactEmail())->send(new StoreMail($order));
         return $order;
     }
 
