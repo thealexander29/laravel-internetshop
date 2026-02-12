@@ -14,6 +14,7 @@
             ['route' => 'menu.index', 'title' => 'Меню'],
             ['route' => 'page.index', 'title' => 'Страницы сайта'],
             ['route' => 'subscription.index', 'title' => 'Подписки'],
+            ['route' => 'mail.index', 'title' => 'Рассылки'],
         ];
     @endphp
     @can('viewAny', \App\Models\User::class)

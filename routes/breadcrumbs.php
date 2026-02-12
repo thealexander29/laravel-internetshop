@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Group;
+use App\Models\Mail;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Payment;
@@ -13,7 +14,6 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\Shipping;
-use App\Models\Subscription;
 use App\Models\Tag;
 use App\Models\User;
 use Diglactic\Breadcrumbs\Breadcrumbs;
@@ -109,6 +109,27 @@ Breadcrumbs::for('group', function (BreadcrumbTrail $trail, Group $group) {
 Breadcrumbs::for('edit_group', function (BreadcrumbTrail $trail, Group $group) {
     $trail->parent('group', $group);
     $trail->push('Редактировать', route('group.edit', $group));
+});
+
+// Main > Mails
+Breadcrumbs::for('mails', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Рассылки', route('mail.index'));
+});
+// Main > Mails > Create
+Breadcrumbs::for('create_mail', function (BreadcrumbTrail $trail) {
+    $trail->parent('mails');
+    $trail->push('Добавить', route('mail.create'));
+});
+// Main > Mails > [Mail]
+Breadcrumbs::for('mail', function (BreadcrumbTrail $trail, Mail $mail) {
+    $trail->parent('mails');
+    $trail->push($mail->title, route('mail.show', $mail));
+});
+// Main > Mails > [Mail] > Edit
+Breadcrumbs::for('edit_mail', function (BreadcrumbTrail $trail, Mail $mail) {
+    $trail->parent('mail', $mail);
+    $trail->push('Редактировать', route('mail.edit', $mail));
 });
 
 // Main > Menus

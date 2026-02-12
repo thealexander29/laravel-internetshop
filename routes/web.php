@@ -57,6 +57,15 @@ Route::group([
         Route::patch('/{group}', \App\Http\Controllers\Group\UpdateController::class)->name('group.update');
         Route::delete('/{group}', \App\Http\Controllers\Group\DeleteController::class)->name('group.delete');
     });
+    Route::group(['prefix' => 'mails'], function () {
+        Route::get('/', \App\Http\Controllers\Mail\IndexController::class)->name('mail.index');
+        Route::get('/create', \App\Http\Controllers\Mail\CreateController::class)->name('mail.create');
+        Route::post('/', \App\Http\Controllers\Mail\StoreController::class)->name('mail.store');
+        Route::get('/{mail}/edit', \App\Http\Controllers\Mail\EditController::class)->name('mail.edit');
+        Route::get('/{mail}', \App\Http\Controllers\Mail\ShowController::class)->name('mail.show');
+        Route::patch('/{mail}', \App\Http\Controllers\Mail\UpdateController::class)->name('mail.update');
+        Route::delete('/{mail}', \App\Http\Controllers\Mail\DeleteController::class)->name('mail.delete');
+    });
     Route::group(['prefix' => 'menus'], function () {
         Route::get('/', \App\Http\Controllers\Menu\IndexController::class)->name('menu.index');
         Route::get('/create', \App\Http\Controllers\Menu\CreateController::class)->name('menu.create');
