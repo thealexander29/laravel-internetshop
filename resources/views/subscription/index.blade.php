@@ -11,7 +11,7 @@
 @section('filter')
     @include('input.text', ['name' => 'id', 'placeholder' => 'ID', 'value' => $data['id'] ?? ''])
     @include('input.text', ['name' => 'email', 'placeholder' => 'Email', 'value' => $data['email'] ?? ''])
-    @include('input.select_multiple', ['name' => 'types', 'placeholder' => 'Выберите полы', 'values' => \App\Models\Subscription::getTypes(), 'valuesKeys' => $data['types'] ?? []])
+    @include('input.select_multiple', ['name' => 'types', 'placeholder' => 'Выберите типы подписки', 'values' => \App\Models\Subscription::getTypes(), 'valuesKeys' => $data['types'] ?? []])
     @include('input.date_interval', ['name' => 'created_at', 'placeholder' => 'Дата создания', 'values' => $data['created_at'] ?? []])
     @include('input.date_interval', ['name' => 'updated_at', 'placeholder' => 'Дата изменения', 'values' => $data['updated_at'] ?? []])
 @endsection
