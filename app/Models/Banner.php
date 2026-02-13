@@ -75,7 +75,7 @@ class Banner extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function getProduct(): ?Model
+    public function getProduct(): ?Product
     {
         $service = $this->getEmptyService();
         return Cache::remember(
@@ -92,7 +92,7 @@ class Banner extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function getCategory(): ?Model
+    public function getCategory(): ?Category
     {
         $service = $this->getEmptyService();
         return Cache::remember(

@@ -9,7 +9,7 @@ class SubscriptionFilter extends EntityFilter
     const FILTER_CALLBACK_NAMES = [
         'id',
         'email',
-        'types',
+        'subscription_types',
         'created_at',
         'updated_at',
     ];
@@ -28,8 +28,8 @@ class SubscriptionFilter extends EntityFilter
         $this->stringLike($builder, $value, 'email');
     }
 
-    protected function types(Builder $builder, array $values): void
+    protected function subscription_types(Builder $builder, array $values): void
     {
-        $this->enum($builder, $values, 'type');
+        $this->entity($builder, $values, 'subscription_type_id');
     }
 }

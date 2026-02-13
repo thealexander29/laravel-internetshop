@@ -22,11 +22,11 @@ class FilterRequest extends EntityFilterRequest
     public function rules(): array
     {
         return array_merge(parent::rules(), [
-            'id'         => 'nullable|integer',
-            'email'      => 'nullable|string',
-            'types'      => 'nullable|array',
-            'created_at' => 'nullable|array',
-            'updated_at' => 'nullable|array',
+            'id'                 => 'nullable|integer',
+            'email'              => 'nullable|string',
+            'subscription_types' => 'nullable|array',
+            'created_at'         => 'nullable|array',
+            'updated_at'         => 'nullable|array',
         ]);
     }
 }

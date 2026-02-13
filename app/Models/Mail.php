@@ -4,8 +4,8 @@ namespace App\Models;
 
 use App\Http\Filters\MailFilter;
 use App\Models\Traits\WithFilterData;
-use App\Services\Subscription\SubscriptionService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Mail extends Model
 {
@@ -19,14 +19,8 @@ class Mail extends Model
         return app()->make(MailFilter::class, ['queryParams' => array_filter($data)]);
     }
 
-    public static function getTypes(): array
+    public function subscriptionType(): BelongsTo
     {
-        $service = new SubscriptionService();
-        return $service->getSubscriptionTypes();
-    }
-
-    public function getTypeTitleAttribute(): ?string
-    {
-        return self::getTypes()[$this->type] ?? null;
+        return $this->belongsTo(SubscriptionType::class);
     }
 }

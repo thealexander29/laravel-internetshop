@@ -14,6 +14,7 @@
             ['route' => 'menu.index', 'title' => 'Меню'],
             ['route' => 'page.index', 'title' => 'Страницы сайта'],
             ['route' => 'subscription.index', 'title' => 'Подписки'],
+            ['route' => 'subscription_type.index', 'title' => 'Типы подписок'],
             ['route' => 'mail.index', 'title' => 'Рассылки'],
         ];
     @endphp

@@ -14,6 +14,7 @@ use App\Models\Page;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\Shipping;
+use App\Models\SubscriptionType;
 use App\Models\Tag;
 use App\Models\User;
 use Diglactic\Breadcrumbs\Breadcrumbs;
@@ -278,6 +279,27 @@ Breadcrumbs::for('edit_shipping', function (BreadcrumbTrail $trail, Shipping $sh
 Breadcrumbs::for('subscriptions', function (BreadcrumbTrail $trail) {
     $trail->parent('main');
     $trail->push('Подписки', route('subscription.index'));
+});
+
+// Main > SubscriptionTypes
+Breadcrumbs::for('subscription_types', function (BreadcrumbTrail $trail) {
+    $trail->parent('main');
+    $trail->push('Типы подписок', route('subscription_type.index'));
+});
+// Main > SubscriptionTypes > Create
+Breadcrumbs::for('create_subscription_type', function (BreadcrumbTrail $trail) {
+    $trail->parent('subscription_types');
+    $trail->push('Добавить', route('subscription_type.create'));
+});
+// Main > SubscriptionTypes > [SubscriptionType]
+Breadcrumbs::for('subscription_type', function (BreadcrumbTrail $trail, SubscriptionType $subscriptionType) {
+    $trail->parent('subscription_types');
+    $trail->push($subscriptionType->title, route('subscription_type.show', $subscriptionType));
+});
+// Main > SubscriptionTypes > [SubscriptionType] > Edit
+Breadcrumbs::for('edit_subscription_type', function (BreadcrumbTrail $trail, SubscriptionType $subscriptionType) {
+    $trail->parent('subscription_type', $subscriptionType);
+    $trail->push('Редактировать', route('subscription_type.edit', $subscriptionType));
 });
 
 // Main > Tags

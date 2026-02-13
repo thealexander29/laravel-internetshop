@@ -4,6 +4,7 @@ namespace App\Services\Subscription;
 
 use App\Models\Subscription;
 use App\Services\BaseService;
+use App\Services\SubscriptionType\SubscriptionTypeService;
 use Exception;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
@@ -11,32 +12,17 @@ use Illuminate\Support\Facades\DB;
 
 class SubscriptionService extends BaseService implements SubscriptionServiceInterface
 {
-    private const CONFIG_NAME = 'subscription';
     private array $config = [];
     private ?Subscription $subscription = null;
 
     public function __construct(?Subscription $subscription = null, ?string $code = null)
     {
-        $this->initConfig();
         if ($subscription === null && $code !== null) {
             $subscription = $this->getSubscriptionByCode($code);
         }
         if ($subscription) {
             $this->setSubscription($subscription);
         }
-    }
-
-    private function initConfig(): void
-    {
-        $this->config = Config::get(self::CONFIG_NAME) ?? [];
-    }
-
-    private function getConfig(): array
-    {
-        if (empty($this->config)) {
-            $this->initConfig();
-        }
-        return $this->config;
     }
 
     private function getSubscriptionByCode(string $code): ?Subscription
@@ -54,12 +40,27 @@ class SubscriptionService extends BaseService implements SubscriptionServiceInte
         $this->subscription = $subscription;
     }
 
+    /**
+     * @throws Exception
+     */
+    private function prepareDataForStoreSubscription(array $data): array
+    {
+        $typeCode = $data['type'] ?? null;
+        if (empty($typeCode)) {
+            throw new Exception('Не указан тип подписки');
+        }
+        unset($data['type']);
+        return array_merge($data, [
+            'subscription_type_id' => $this->getSubscriptionTypeIdByTypeCode($typeCode),
+        ]);
+    }
+
     public function storeSubscription(array $data): Subscription|false
     {
         try {
             DB::beginTransaction();
+            $data = $this->prepareDataForStoreSubscription($data);
             $subscription = Subscription::query()->firstOrCreate($data, array_merge($data, [
-                'type' => $data['type'],
                 'code' => $this->makeCode($data),
             ]));
             DB::commit();
@@ -70,9 +71,15 @@ class SubscriptionService extends BaseService implements SubscriptionServiceInte
         return $subscription;
     }
 
+    private function getSubscriptionTypeIdByTypeCode(string $typeCode): ?int
+    {
+        $subscriptionTypeService = new SubscriptionTypeService();
+        return $subscriptionTypeService->getSubscriptionTypeByCode($typeCode)?->id;
+    }
+
     private function makeCode(array $data): string
     {
-        return Crypt::encryptString($data['email'] . '|' . $data['type']);
+        return Crypt::encryptString($data['email'] . '|' . $data['subscription_type_id']);
     }
 
     public function deleteSubscription(): bool
@@ -87,10 +94,5 @@ class SubscriptionService extends BaseService implements SubscriptionServiceInte
             return false;
         }
         return $result;
-    }
-
-    public function getSubscriptionTypes(): array
-    {
-        return $this->getConfig()['types'] ?? [];
     }
 }

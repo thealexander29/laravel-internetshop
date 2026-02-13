@@ -144,6 +144,15 @@ Route::group([
         Route::patch('/{tag}', \App\Http\Controllers\Tag\UpdateController::class)->name('tag.update');
         Route::delete('/{tag}', \App\Http\Controllers\Tag\DeleteController::class)->name('tag.delete');
     });
+    Route::group(['prefix' => 'subscription_types'], function () {
+        Route::get('/', \App\Http\Controllers\SubscriptionType\IndexController::class)->name('subscription_type.index');
+        Route::get('/create', \App\Http\Controllers\SubscriptionType\CreateController::class)->name('subscription_type.create');
+        Route::post('/', \App\Http\Controllers\SubscriptionType\StoreController::class)->name('subscription_type.store');
+        Route::get('/{subscriptionType}/edit', \App\Http\Controllers\SubscriptionType\EditController::class)->name('subscription_type.edit');
+        Route::get('/{subscriptionType}', \App\Http\Controllers\SubscriptionType\ShowController::class)->name('subscription_type.show');
+        Route::patch('/{subscriptionType}', \App\Http\Controllers\SubscriptionType\UpdateController::class)->name('subscription_type.update');
+        Route::delete('/{subscriptionType}', \App\Http\Controllers\SubscriptionType\DeleteController::class)->name('subscription_type.delete');
+    });
     Route::group(['prefix' => 'users'], function () {
         Route::get('/', \App\Http\Controllers\User\IndexController::class)->name('user.index');
         Route::get('/create', \App\Http\Controllers\User\CreateController::class)->name('user.create');

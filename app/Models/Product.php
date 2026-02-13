@@ -61,7 +61,7 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function getCategory(): ?Model
+    public function getCategory(): ?Category
     {
         $service = $this->getEmptyService();
         return Cache::remember(
@@ -135,7 +135,7 @@ class Product extends Model
         return $this->belongsTo(Group::class);
     }
 
-    public function getGroup(): ?Model
+    public function getGroup(): ?Group
     {
         $service = $this->getEmptyService();
         return Cache::remember(

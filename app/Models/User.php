@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Http\Filters\UserFilter;
 use App\Models\Traits\WithFilterData;
+use App\Services\SubscriptionType\SubscriptionTypeService;
 use App\Services\User\UserService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -126,15 +127,20 @@ class User extends Authenticatable
         ]);
     }
 
-    public function getSubscriptionsAttribute(): Collection
+    public function getSubscriptions(): Collection
     {
         return $this->getService()->getUserSubscriptions();
+    }
+
+    public function getSubscriptionTypes(): Collection
+    {
+        return $this->getService()->getSubscriptionTypes();
     }
 
     public function getSubscriptionTitlesAttribute(): string
     {
         $subscriptionTitles = [];
-        foreach ($this->subscriptions as $subscription) {
+        foreach ($this->getSubscriptions() as $subscription) {
             $subscriptionTitles[] = $subscription->title;
         }
         return implode(', ', $subscriptionTitles);

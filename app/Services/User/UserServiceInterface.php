@@ -14,4 +14,6 @@ interface UserServiceInterface
     public function deleteUser(): bool;
 
     public function getUserSubscriptions(): Collection;
+
+    public function getSubscriptionTypes(): Collection;
 }

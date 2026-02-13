@@ -9,7 +9,7 @@ class MailFilter extends EntityFilter
     const FILTER_CALLBACK_NAMES = [
         'id',
         'title',
-        'types',
+        'subscription_types',
         'send_at',
         'sent_at',
         'created_at',
@@ -25,9 +25,9 @@ class MailFilter extends EntityFilter
         return $callbacks;
     }
 
-    protected function types(Builder $builder, array $values): void
+    protected function subscription_types(Builder $builder, array $values): void
     {
-        $this->enum($builder, $values, 'type');
+        $this->entity($builder, $values, 'subscription_type_id');
     }
 
     protected function send_at(Builder $builder, array $values): void

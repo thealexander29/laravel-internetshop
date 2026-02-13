@@ -38,7 +38,7 @@ class OrderProduct extends Model
         return $this->emptyProductService;
     }
 
-    public function getProduct(): ?Model
+    public function getProduct(): ?Product
     {
         return $this->product_id ? $this->getEmptyProductService()->getProductById($this->product_id) : null;
     }

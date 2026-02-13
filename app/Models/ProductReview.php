@@ -56,7 +56,7 @@ class ProductReview extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function getProduct(): ?Model
+    public function getProduct(): ?Product
     {
         $service = $this->getEmptyService();
         return Cache::remember(

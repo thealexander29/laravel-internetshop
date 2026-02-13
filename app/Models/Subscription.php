@@ -5,7 +5,10 @@ namespace App\Models;
 use App\Http\Filters\SubscriptionFilter;
 use App\Models\Traits\WithFilterData;
 use App\Services\Subscription\SubscriptionService;
+use App\Services\SubscriptionType\SubscriptionTypeService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class Subscription extends Model
 {
@@ -33,14 +36,24 @@ class Subscription extends Model
         return app()->make(SubscriptionFilter::class, ['queryParams' => array_filter($data)]);
     }
 
-    public static function getTypes(): array
+    public function subscriptionType(): BelongsTo
     {
-        $service = new SubscriptionService();
-        return $service->getSubscriptionTypes();
+        return $this->belongsTo(SubscriptionType::class);
+    }
+
+    public function getSubscriptionType(): ?SubscriptionType
+    {
+        $subscriptionTypeService = new SubscriptionTypeService();
+        return $subscriptionTypeService->getSubscriptionTypeBySubscription($this);
+    }
+
+    public function getTypeAttribute(): ?string
+    {
+        return $this->getSubscriptionType()?->code;
     }
 
     public function getTitleAttribute(): ?string
     {
-        return self::getTypes()[$this->type] ?? null;
+        return $this->getSubscriptionType()?->title;
     }
 }

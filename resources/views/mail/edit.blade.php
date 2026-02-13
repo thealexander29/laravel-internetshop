@@ -12,7 +12,7 @@
     @include('input.hidden', ['name' => 'mail_id', 'value' => $mail->id])
     @include('input.text', ['name' => 'title', 'placeholder' => 'Заголовок', 'entity' => $mail])
     @include('input.textarea', ['name' => 'content', 'placeholder' => 'Контент', 'entity' => $mail])
-    @include('input.select', ['name' => 'type', 'placeholder' => 'Тип рассылки', 'values' => \App\Models\Mail::getTypes(), 'entity' => $mail])
+    @include('input.entity', ['name' => 'subscription_type_id', 'placeholder' => 'Выберите тип подписки', 'values' => $subscriptionTypes, 'entity' => $mail])
     @include('input.datetime', ['name' => 'send_at', 'placeholder' => 'Дата желаемой отправки', 'entity' => $mail])
 @endsection
 

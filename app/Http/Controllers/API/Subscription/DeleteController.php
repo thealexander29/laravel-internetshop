@@ -13,14 +13,16 @@ class DeleteController extends BaseController
         $subscriptionService = new SubscriptionService(code: $code);
         if (empty($subscriptionService->getSubscription())) {
             return $this->sendErrorResponse(
-                status: self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
-                message: 'Неверный код'
+                self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
+                'Неверный код',
+                'code'
             );
         }
         if ($subscriptionService->deleteSubscription() === false) {
             return $this->sendErrorResponse(
-                status: self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
-                message: 'Не удалось выполнить отписку'
+                self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
+                'Не удалось выполнить отписку',
+                'code'
             );
         }
         return $this->sendSuccessResponse();

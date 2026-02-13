@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Services\SubscriptionType;
+
+use App\Models\Subscription;
+use App\Models\SubscriptionType;
+use App\Services\BaseService;
+use Exception;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+
+class SubscriptionTypeService extends BaseService implements SubscriptionTypeServiceInterface
+{
+    const REDIS_KEY = 'subscription_types';
+    private ?SubscriptionType $subscriptionType = null;
+
+    public function __construct(?SubscriptionType $subscriptionType = null)
+    {
+        if ($subscriptionType) {
+            $this->setSubscriptionType($subscriptionType);
+        }
+    }
+
+    private function getSubscriptionType(): ?SubscriptionType
+    {
+        return $this->subscriptionType;
+    }
+
+    private function setSubscriptionType(SubscriptionType $subscriptionType): void
+    {
+        $this->subscriptionType = $subscriptionType;
+    }
+
+    private function getIndexCacheKey(): string
+    {
+        return self::REDIS_KEY . ":index";
+    }
+
+    private function getShowCacheKey(int $id): string
+    {
+        return self::REDIS_KEY . ":show:{$id}";
+    }
+
+    protected function refreshIndex(): void
+    {
+        Cache::forget($this->getIndexCacheKey());
+    }
+
+    protected function refreshShow(SubscriptionType $subscriptionType): void
+    {
+        $this->refreshShowByCode($subscriptionType->id);
+    }
+
+    private function refreshShowByCode(int $id): void
+    {
+        Cache::forget($this->getShowCacheKey($id));
+    }
+
+    public function storeSubscriptionType(array $data): SubscriptionType|false
+    {
+        try {
+            DB::beginTransaction();
+            $subscriptionType = SubscriptionType::query()->create($data);
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        $this->refreshIndex();
+        return $subscriptionType;
+    }
+
+    public function updateSubscriptionType(SubscriptionType $subscriptionType, array $data): SubscriptionType
+    {
+        try {
+            DB::beginTransaction();
+            $subscriptionType->update($data);
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return $subscriptionType;
+        }
+        $this->refreshIndex();
+        $this->refreshShowByCode($subscriptionType->id);
+        return $subscriptionType;
+    }
+
+    public function deleteSubscriptionType(SubscriptionType $subscriptionType): bool
+    {
+        $idBefore = $subscriptionType->id;
+        try {
+            DB::beginTransaction();
+            $subscriptionType->delete();
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            return false;
+        }
+        $this->refreshIndex();
+        $this->refreshShowByCode($idBefore);
+        return true;
+    }
+
+    public function getSubscriptionTypes(): Collection
+    {
+        return Cache::remember($this->getIndexCacheKey(), $this->getDefaultTtl(), function () {
+            return SubscriptionType::all();
+        });
+    }
+
+    public function getSubscriptionTypeById(int $id): ?SubscriptionType
+    {
+        return Cache::remember(
+            $this->getShowCacheKey($id),
+            $this->getDefaultTtl(),
+            function () use ($id) {
+                return $this->loadSubscriptionTypeById($id);
+            }
+        );
+    }
+
+    public function getSubscriptionTypeByCode(string $code): ?SubscriptionType
+    {
+        return SubscriptionType::query()->where([
+            'code' => $code,
+        ])->first();
+    }
+
+    private function loadSubscriptionTypeById(int $id): ?SubscriptionType
+    {
+        return SubscriptionType::query()->find($id);
+    }
+
+    public function getSubscriptionTypeBySubscription(Subscription $subscription): ?SubscriptionType
+    {
+        if (empty($subscription->subscription_type_id)) {
+            return null;
+        }
+        return $this->getSubscriptionTypeById($subscription->subscription_type_id);
+    }
+}

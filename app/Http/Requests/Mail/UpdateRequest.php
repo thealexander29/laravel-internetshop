@@ -22,10 +22,10 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'   => 'required|string',
-            'content' => 'required|string',
-            'type'    => 'required|string',
-            'send_at' => 'nullable|date',
+            'title'                => 'required|string',
+            'content'              => 'required|string',
+            'subscription_type_id' => 'nullable|integer',
+            'send_at'              => 'nullable|date',
         ];
     }
 }
