@@ -2,13 +2,12 @@
 
 namespace App\Services\User;
 
-use App\Mail\User\RegisterMail;
+use App\Jobs\User\RegisterJob;
 use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 
 class AuthService extends UserService implements AuthServiceInterface
 {
@@ -90,7 +89,7 @@ class AuthService extends UserService implements AuthServiceInterface
     {
         $user = User::query()->create($this->getUserFormStoreData());
         $this->setUser($user);
-        Mail::to($user->email)->send(new RegisterMail($user));
+        dispatch(new RegisterJob($user));
         return $user;
     }
 

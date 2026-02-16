@@ -2,7 +2,7 @@
 
 namespace App\Services\Order;
 
-use App\Mail\Order\StoreMail;
+use App\Jobs\Order\StoreJob;
 use App\Models\Order;
 use App\Models\OrderContact;
 use App\Models\OrderProduct;
@@ -298,7 +298,7 @@ class OrderService extends BaseService implements OrderServiceInterface
             $this->addError('cart', 'Создание заказа недоступно по техническим причинам');
             return false;
         }
-        Mail::to($orderDataService->getContactEmail())->send(new StoreMail($order));
+        dispatch(new StoreJob($order, $orderDataService->getContactEmail()));
         return $order;
     }
 
