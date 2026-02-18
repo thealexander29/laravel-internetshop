@@ -20,5 +20,8 @@
 @endsection
 
 @section('content')
-    @include('entity.show', ['entityName' => 'mail', 'entity' => $mail])
+    @include('entity.show', ['entityName' => 'mail', 'entity' => $mail, 'buttons' => [
+        ['name' => 'edit', 'entityName' => 'mail', 'entity' => $mail, 'condition' => $mail->canEdit],
+        ['name' => 'delete', 'entityName' => 'mail', 'entity' => $mail],
+    ]])
 @endsection

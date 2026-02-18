@@ -22,6 +22,8 @@ interface BaseServiceInterface
 
     public function getPersonalUrl(): string;
 
+    public function getUnsubscribeUrlTemplate(): string;
+
     public function getPrintPrice(float $price): string;
 
     public function getIsActiveCondition(): array;

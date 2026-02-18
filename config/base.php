@@ -10,6 +10,7 @@ return [
     'currency'                 => '$',
     'print_price_template'     => '{currency}{price}',
     'personal_url'             => '/personal',
+    'unsubscribe_url_template' => '/unsubscribe?code={code}',
     'default_page'             => 1,
     'default_page_size'        => 12,
     'default_ttl'              => 60 * 60 * 24,

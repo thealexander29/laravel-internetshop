@@ -8,7 +8,6 @@ use App\Services\Subscription\SubscriptionService;
 use App\Services\SubscriptionType\SubscriptionTypeService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Cache;
 
 class Subscription extends Model
 {

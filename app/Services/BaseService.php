@@ -97,6 +97,11 @@ class BaseService implements BaseServiceInterface
         return config('app.url') . $this->getConfig()['personal_url'] ?? '';
     }
 
+    public function getUnsubscribeUrlTemplate(): string
+    {
+        return config('app.url') . $this->getConfig()['unsubscribe_url_template'] ?? '';
+    }
+
     public function getPrintPrice(float $price): string
     {
         return str_replace(['{price}', '{currency}'], [

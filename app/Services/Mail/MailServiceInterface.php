@@ -11,4 +11,8 @@ interface MailServiceInterface
     public function updateMail(array $data): Mail;
 
     public function deleteMail(): bool;
+
+    public function sendMails(): bool;
+
+    public function canEdit(): bool;
 }

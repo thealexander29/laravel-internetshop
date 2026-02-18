@@ -341,7 +341,7 @@ class OrderService extends BaseService implements OrderServiceInterface
     public function updateOrder(): Order
     {
         $order = $this->getOrder();
-        if ($this->isValidData() === false) {
+        if ($this->canEdit() === false || $this->isValidData() === false) {
             return $order;
         }
         try {

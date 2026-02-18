@@ -2,9 +2,13 @@
 
 namespace App\Services\Mail;
 
+use App\Mail\Mail\SendMail;
 use App\Models\Mail;
+use App\Models\Subscription;
+use App\Models\SubscriptionType;
 use App\Services\BaseService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class MailService extends BaseService implements MailServiceInterface
@@ -44,6 +48,9 @@ class MailService extends BaseService implements MailServiceInterface
     public function updateMail(array $data): Mail
     {
         $mail = $this->getMail();
+        if ($this->canEdit() === false) {
+            return $mail;
+        }
         try {
             DB::beginTransaction();
             $mail->update($data);
@@ -67,5 +74,53 @@ class MailService extends BaseService implements MailServiceInterface
             return false;
         }
         return true;
+    }
+
+    public function sendMails(): bool
+    {
+        $mails = $this->getUnsentMails();
+        foreach ($mails as $mail) {
+            $subscriptionType = $mail->subscriptionType;
+            $subscriptions = $subscriptionType?->subscriptions;
+            if (empty($subscriptions)) {
+                continue;
+            }
+            foreach ($subscriptions as $subscription) {
+                $this->sendMail($mail, $subscription, $subscriptionType);
+                sleep(1);
+            }
+            $this->setSentMail($mail);
+        }
+        return true;
+    }
+
+    private function getUnsentMails(): Collection
+    {
+        return Mail::query()
+            ->whereNull('sent_at')
+            ->whereDate('send_at', '<=', date('Y-m-d H:i:s'))
+            ->get();
+    }
+
+    private function sendMail(Mail $mail, Subscription $subscription, SubscriptionType $subscriptionType): bool
+    {
+        $email = $subscription->email;
+        if (empty($email)) {
+            return false;
+        }
+        $sendMail = new SendMail($mail, $subscription, $subscriptionType);
+        \Illuminate\Support\Facades\Mail::to($email)->send($sendMail);
+        return true;
+    }
+
+    private function setSentMail(Mail $mail): bool
+    {
+        return $mail->update(['sent_at' => date('Y-m-d H:i:s')]);
+    }
+
+    public function canEdit(): bool
+    {
+        $mail = $this->getMail();
+        return $mail !== null && $mail->sent_at === null;
     }
 }
