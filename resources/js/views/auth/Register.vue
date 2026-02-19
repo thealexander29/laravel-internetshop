@@ -29,7 +29,7 @@ import AuthRegisterComponent from "@/components/Auth/Register.vue";
 import LayoutBreadcrumbPageComponent from "@/components/Layout/Breadcrumb/Page.vue";
 
 export default {
-  name: 'RegisterView',
+  name: 'AuthRegisterView',
   components: {
     AuthRegisterComponent,
     LayoutBreadcrumbPageComponent

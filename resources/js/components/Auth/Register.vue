@@ -92,7 +92,7 @@ export default {
       .then( res => {
         console.log(res);
         App.methods.setToken(res.data.token);
-        router.push({'name': 'personal.index'});
+        router.push({'name': 'auth.verification.notice'});
       })
       .catch(err => {
         console.log(err.response);

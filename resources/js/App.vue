@@ -148,5 +148,8 @@ export default {
 </script>
 
 <style>
-
+.default-page {
+  padding: 100px;
+  text-align: center;
+}
 </style>

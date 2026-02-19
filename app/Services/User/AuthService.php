@@ -5,6 +5,7 @@ namespace App\Services\User;
 use App\Jobs\User\RegisterJob;
 use App\Models\User;
 use Exception;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -85,11 +86,22 @@ class AuthService extends UserService implements AuthServiceInterface
         return Hash::check($data['old_password'], $user->password);
     }
 
+    /**
+     * @throws \Throwable
+     */
     public function registerUser(): User
     {
-        $user = User::query()->create($this->getUserFormStoreData());
-        $this->setUser($user);
-        dispatch(new RegisterJob($user));
+        try {
+            DB::beginTransaction();
+            $user = User::query()->create($this->getUserFormStoreData());
+            $this->setUser($user);
+            event(new Registered($user));
+            dispatch(new RegisterJob($user));
+            DB::commit();
+        } catch (Exception $exception) {
+            DB::rollBack();
+            throw $exception;
+        }
         return $user;
     }
 

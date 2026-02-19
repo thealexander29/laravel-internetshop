@@ -3,26 +3,42 @@
 use Illuminate\Support\Facades\Route;
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
-    Route::group(['prefix' => 'auth'], function () {
-        Route::post('/logout', \App\Http\Controllers\API\Auth\LogoutController::class);
+    Route::group(['prefix' => 'email'], function () {
+        Route::get(
+            '/verify',
+            \App\Http\Controllers\API\Auth\Verification\NoticeController::class
+        )->name('verification.notice');
+        Route::get(
+            '/verify/{id}/{hash}',
+            \App\Http\Controllers\API\Auth\Verification\VerifyController::class
+        )->middleware(['signed'])->name('verification.verify');
+        Route::get(
+            '/verification-notification',
+            \App\Http\Controllers\API\Auth\Verification\SendController::class
+        )->middleware(['throttle:6,1'])->name('verification.send');
     });
-    Route::group(['prefix' => 'orders'], function () {
-        Route::get('/', \App\Http\Controllers\API\Order\IndexController::class);
-        Route::post('/', \App\Http\Controllers\API\Order\StoreController::class);
-        Route::patch('/{order}/click', [\App\Http\Controllers\API\Order\UpdateStatusController::class, 'click']);
-        Route::patch('/{order}/cancel', [\App\Http\Controllers\API\Order\UpdateStatusController::class, 'cancel']);
-        Route::patch('/{order}/pay', [\App\Http\Controllers\API\Order\UpdatePaymentStatusController::class, 'pay']);
-    });
-    Route::group(['prefix' => 'personal'], function () {
-        Route::get('/', \App\Http\Controllers\API\User\ShowController::class);
-        Route::patch('/', \App\Http\Controllers\API\User\UpdateController::class);
-        Route::patch('/password', \App\Http\Controllers\API\User\UpdatePasswordController::class);
-    });
-    Route::group(['prefix' => 'product_reviews'], function () {
-        Route::post('/', \App\Http\Controllers\API\ProductReview\StoreController::class);
-    });
-    Route::group(['prefix' => 'products'], function () {
-        Route::get('/{product}/review', \App\Http\Controllers\API\ProductReview\ShowController::class);
+    Route::group(['middleware' => 'verified'], function () {
+        Route::group(['prefix' => 'auth'], function () {
+            Route::post('/logout', \App\Http\Controllers\API\Auth\LogoutController::class);
+        });
+        Route::group(['prefix' => 'orders'], function () {
+            Route::get('/', \App\Http\Controllers\API\Order\IndexController::class);
+            Route::post('/', \App\Http\Controllers\API\Order\StoreController::class);
+            Route::patch('/{order}/click', [\App\Http\Controllers\API\Order\UpdateStatusController::class, 'click']);
+            Route::patch('/{order}/cancel', [\App\Http\Controllers\API\Order\UpdateStatusController::class, 'cancel']);
+            Route::patch('/{order}/pay', [\App\Http\Controllers\API\Order\UpdatePaymentStatusController::class, 'pay']);
+        });
+        Route::group(['prefix' => 'personal'], function () {
+            Route::get('/', \App\Http\Controllers\API\User\ShowController::class);
+            Route::patch('/', \App\Http\Controllers\API\User\UpdateController::class);
+            Route::patch('/password', \App\Http\Controllers\API\User\UpdatePasswordController::class);
+        });
+        Route::group(['prefix' => 'product_reviews'], function () {
+            Route::post('/', \App\Http\Controllers\API\ProductReview\StoreController::class);
+        });
+        Route::group(['prefix' => 'products'], function () {
+            Route::get('/{product}/review', \App\Http\Controllers\API\ProductReview\ShowController::class);
+        });
     });
 });
 

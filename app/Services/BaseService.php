@@ -35,6 +35,16 @@ class BaseService implements BaseServiceInterface
         return $this->config;
     }
 
+    public function getSiteUrl(): string
+    {
+        return config('app.url');
+    }
+
+    public function getAdminUrl(): string
+    {
+        return config('app.url');
+    }
+
     public function getStoragePath(): string
     {
         return $this->getConfig()['storage_path'] ?? '';
@@ -94,12 +104,27 @@ class BaseService implements BaseServiceInterface
 
     public function getPersonalUrl(): string
     {
-        return config('app.url') . $this->getConfig()['personal_url'] ?? '';
+        return $this->getSiteUrl() . $this->getConfig()['personal_url'] ?? '';
     }
 
     public function getUnsubscribeUrlTemplate(): string
     {
-        return config('app.url') . $this->getConfig()['unsubscribe_url_template'] ?? '';
+        return $this->getSiteUrl() . $this->getConfig()['unsubscribe_url_template'] ?? '';
+    }
+
+    public function getVerifyApiPath(): string
+    {
+        return $this->getAdminUrl() . $this->getConfig()['verify_api_path'] ?? '';
+    }
+
+    public function getVerifySitePath(): string
+    {
+        return $this->getSiteUrl() . $this->getConfig()['verify_site_path'] ?? '';
+    }
+
+    public function prepareSiteVerifyUrl(string $url): string
+    {
+        return str_replace($this->getVerifyApiPath(), $this->getVerifySitePath(), $url);
     }
 
     public function getPrintPrice(float $price): string

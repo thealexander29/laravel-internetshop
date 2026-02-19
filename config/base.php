@@ -11,6 +11,8 @@ return [
     'print_price_template'     => '{currency}{price}',
     'personal_url'             => '/personal',
     'unsubscribe_url_template' => '/unsubscribe?code={code}',
+    'verify_api_path'          => '/api/email/verify',
+    'verify_site_path'         => '/verification',
     'default_page'             => 1,
     'default_page_size'        => 12,
     'default_ttl'              => 60 * 60 * 24,

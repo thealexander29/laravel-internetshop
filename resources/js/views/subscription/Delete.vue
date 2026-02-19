@@ -1,7 +1,9 @@
 <template>
-  <section class="unsubscribe-page">
+  <section class="default-page">
     <template v-if="success">
-      <span class="text-success">Вы успешно отписаны</span>
+      <span class="text-success">
+        <strong>Вы успешно отписаны</strong>
+      </span>
     </template>
     <ErrorIndexComponent :errors="errors.code"></ErrorIndexComponent>
   </section>
@@ -11,7 +13,7 @@
 import ErrorIndexComponent from "@/components/Error/Index.vue";
 
 export default {
-  name: 'SubscriptionDelete',
+  name: 'SubscriptionDeleteView',
   components: {
     ErrorIndexComponent,
   },
@@ -59,7 +61,5 @@ export default {
 </script>
 
 <style scoped>
-.unsubscribe-page {
-  padding: 20px;
-}
+
 </style>

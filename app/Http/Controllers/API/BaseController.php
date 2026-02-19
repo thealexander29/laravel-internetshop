@@ -11,17 +11,21 @@ class BaseController extends Controller
     const HTTP_STATUS_CREATED = 201;
     const HTTP_STATUS_NO_CONTENT = 204;
     const HTTP_STATUS_UNAUTHORIZED = 401;
+    const HTTP_STATUS_FORBIDDEN = 403;
+    const HTTP_STATUS_NOT_FOUND = 404;
     const HTTP_STATUS_UNPROCESSABLE_ENTITY = 422;
     const HTTP_STATUS_INTERNAL_SERVER_ERROR = 500;
     const STATUS_SUCCESS_PHRASE = 'success';
     const STATUS_ERROR_PHRASE = 'error';
     const MESSAGE_PHRASES = [
         self::HTTP_STATUS_OK                    => 'OK',
-        self::HTTP_STATUS_CREATED               => 'OK',
-        self::HTTP_STATUS_NO_CONTENT            => 'OK',
-        self::HTTP_STATUS_UNAUTHORIZED          => 'Пользователь не авторизован',
-        self::HTTP_STATUS_UNPROCESSABLE_ENTITY  => 'Не удалось выполнить операцию',
-        self::HTTP_STATUS_INTERNAL_SERVER_ERROR => 'Не удалось выполнить операцию',
+        self::HTTP_STATUS_CREATED               => 'Created',
+        self::HTTP_STATUS_NO_CONTENT            => 'No Content',
+        self::HTTP_STATUS_UNAUTHORIZED          => 'Unauthorized',
+        self::HTTP_STATUS_FORBIDDEN             => 'Forbidden',
+        self::HTTP_STATUS_NOT_FOUND             => 'Not Found',
+        self::HTTP_STATUS_UNPROCESSABLE_ENTITY  => 'Unprocessable Entity',
+        self::HTTP_STATUS_INTERNAL_SERVER_ERROR => 'Internal Server Error',
     ];
 
     protected function sendSuccessResponse(

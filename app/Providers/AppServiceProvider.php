@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\BaseService;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,5 +24,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::defaultView('partials.pagination.admin');
+        VerifyEmail::toMailUsing(function (object $notifiable, string $url) {
+            $baseService = new BaseService();
+            return (new MailMessage)
+                ->subject('Подтвердите Email адрес')
+                ->line('Нажмите на кнопку, чтобы подтвердить email адрес.')
+                ->action('Подтвердить Email адрес', $baseService->prepareSiteVerifyUrl($url));
+        });
     }
 }

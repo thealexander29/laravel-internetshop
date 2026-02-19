@@ -17,6 +17,9 @@ axios.interceptors.response.use({}, err => {
         App.methods.removeToken();
         router.push({name: 'auth.login'});
     }
+    if (err.response.status === 403) {
+        router.push({name: 'auth.verification.notice'});
+    }
     if (err.response.status === 404) {
         router.push({name: 'error.404'});
     }

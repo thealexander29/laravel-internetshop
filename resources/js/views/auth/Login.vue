@@ -29,7 +29,7 @@ import AuthLoginComponent from "@/components/Auth/Login.vue";
 import LayoutBreadcrumbPageComponent from "@/components/Layout/Breadcrumb/Page.vue";
 
 export default {
-  name: 'LoginView',
+  name: 'AuthLoginView',
   components: {
     AuthLoginComponent,
     LayoutBreadcrumbPageComponent

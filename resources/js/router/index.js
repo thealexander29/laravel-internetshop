@@ -68,6 +68,16 @@ const router = createRouter({
             component: () => import('../views/auth/Register.vue'),
         },
         {
+            path: '/verification/:id/:hash',
+            name: 'auth.verification.verify',
+            component: () => import('../views/auth/Verification/Verify.vue'),
+        },
+        {
+            path: '/verification',
+            name: 'auth.verification.notice',
+            component: () => import('../views/auth/Verification/Notice.vue'),
+        },
+        {
             path: '/unsubscribe',
             name: 'subscription.delete',
             component: () => import('../views/subscription/Delete.vue'),
@@ -86,7 +96,9 @@ const router = createRouter({
 
 const authRoutes = [
     'personal.index',
-    'cart.index'
+    'cart.index',
+    'auth.verification.verify',
+    'auth.verification.notice'
 ];
 const noAuthRoutes = [
     'auth.login',
