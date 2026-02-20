@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Services\BaseService;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Pagination\Paginator;
@@ -30,6 +32,10 @@ class AppServiceProvider extends ServiceProvider
                 ->subject('Подтвердите Email адрес')
                 ->line('Нажмите на кнопку, чтобы подтвердить email адрес.')
                 ->action('Подтвердить Email адрес', $baseService->prepareSiteVerifyUrl($url));
+        });
+        ResetPassword::createUrlUsing(function (User $user, string $token) {
+            $baseService = new BaseService();
+            return "{$baseService->getResetPasswordSiteUrl()}/{$token}?email={$user->email}";
         });
     }
 }

@@ -41,10 +41,27 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         });
     });
 });
-
-Route::group(['prefix' => 'auth'], function () {
-    Route::post('/login', \App\Http\Controllers\API\Auth\LoginController::class);
-    Route::post('/register', \App\Http\Controllers\API\Auth\RegisterController::class);
+Route::group(['middleware' => 'guest'], function () {
+    Route::group(['prefix' => 'auth'], function () {
+        Route::post('/login', \App\Http\Controllers\API\Auth\LoginController::class);
+        Route::post('/register', \App\Http\Controllers\API\Auth\RegisterController::class);
+        Route::get(
+            '/forgot-password',
+            \App\Http\Controllers\API\Auth\Password\RequestController::class
+        )->name('password.request');
+        Route::post(
+            '/forgot-password',
+            \App\Http\Controllers\API\Auth\Password\EmailController::class
+        )->name('password.email');
+        Route::get(
+            '/reset-password/{token}',
+            \App\Http\Controllers\API\Auth\Password\ResetController::class
+        )->name('password.reset');
+        Route::post(
+            '/reset-password',
+            \App\Http\Controllers\API\Auth\Password\UpdateController::class
+        )->name('password.update');
+    });
 });
 Route::group(['prefix' => 'banners'], function () {
     Route::post('/', \App\Http\Controllers\API\Banner\IndexController::class);

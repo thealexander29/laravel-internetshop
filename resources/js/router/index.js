@@ -68,6 +68,11 @@ const router = createRouter({
             component: () => import('../views/auth/Register.vue'),
         },
         {
+            path: '/reset-password/:token',
+            name: 'auth.password.reset',
+            component: () => import('../views/auth/Password/Reset.vue'),
+        },
+        {
             path: '/verification/:id/:hash',
             name: 'auth.verification.verify',
             component: () => import('../views/auth/Verification/Verify.vue'),
@@ -102,7 +107,8 @@ const authRoutes = [
 ];
 const noAuthRoutes = [
     'auth.login',
-    'auth.register'
+    'auth.register',
+    'auth.password.reset'
 ];
 
 router.beforeEach((to, from, next) => {

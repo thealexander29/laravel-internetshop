@@ -1,7 +1,7 @@
 <template>
   <template v-if="pageLoaded">
     <div class="verify">
-      <template v-if="verify">
+      <template v-if="success">
         <div>
           <span class="text-success">
             <strong>Вы успешно подтвердили электронный адрес.</strong>
@@ -28,7 +28,7 @@ export default {
   data() {
     return {
       pageLoaded: false,
-      verify: false,
+      success: false,
       error: null,
     }
   },
@@ -47,7 +47,7 @@ export default {
       axios.get(this.getVerifyUrl())
       .then( res => {
         console.log(res);
-        this.verify = true;
+        this.success = true;
         this.pageLoaded = true;
       })
       .catch(err => {

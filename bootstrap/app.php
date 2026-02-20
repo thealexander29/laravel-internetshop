@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('admin', AdminPanelMiddleware::class);
         $middleware->appendToGroup('api',StartSession::class);
         $middleware->statefulApi();
+        $middleware->trustHosts(at: fn () => config('app.trusted_hosts'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

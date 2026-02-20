@@ -13,12 +13,12 @@ class SendController extends BaseController
     {
         try {
             $request->user()->sendEmailVerificationNotification();
-            return $this->sendSuccessResponse(message: 'Письмо для верификации успешно отправлено');
+            return $this->sendSuccessResponse(message: 'Письмо для верификации успешно отправлено.');
         } catch (\Exception $exception) {
             Log::error('Ошибка при отправке письма для верификации: ' . $exception->getMessage());
             return $this->sendErrorResponse(
                 self::HTTP_STATUS_INTERNAL_SERVER_ERROR,
-                'Не удалось отправить письмо для верификации'
+                'Не удалось отправить письмо для верификации.'
             );
         }
     }

@@ -18,7 +18,7 @@ interface AuthServiceInterface
 
     public function createToken(): ?string;
 
-    public function getTokenType(): string;
-
     public function deleteTokens(): void;
+
+    public function resetPassword(array $data): bool;
 }

@@ -5,10 +5,13 @@ namespace App\Services\User;
 use App\Jobs\User\RegisterJob;
 use App\Models\User;
 use Exception;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class AuthService extends UserService implements AuthServiceInterface
 {
@@ -110,7 +113,7 @@ class AuthService extends UserService implements AuthServiceInterface
         $token = $this->createToken();
         return [
             'token'      => $token,
-            'token_type' => $this->getTokenType(),
+            'token_type' => $this->getAuthTokenType(),
         ];
     }
 
@@ -120,14 +123,24 @@ class AuthService extends UserService implements AuthServiceInterface
         return $user?->createToken('authToken')->plainTextToken;
     }
 
-    public function getTokenType(): string
-    {
-        return self::TOKEN_TYPE;
-    }
-
     public function deleteTokens(): void
     {
         $user = $this->getUser();
         $user->tokens()->delete();
+    }
+
+    public function resetPassword(array $data): bool
+    {
+        $status = Password::reset(
+            $data,
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password)
+                ])->setRememberToken(Str::random($this->getAuthTokenLength()));
+                $user->save();
+                event(new PasswordReset($user));
+            }
+        );
+        return $status === Password::PasswordReset;
     }
 }

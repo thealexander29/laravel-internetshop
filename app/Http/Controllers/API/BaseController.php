@@ -13,6 +13,7 @@ class BaseController extends Controller
     const HTTP_STATUS_UNAUTHORIZED = 401;
     const HTTP_STATUS_FORBIDDEN = 403;
     const HTTP_STATUS_NOT_FOUND = 404;
+    const HTTP_STATUS_METHOD_NOT_ALLOWED = 405;
     const HTTP_STATUS_UNPROCESSABLE_ENTITY = 422;
     const HTTP_STATUS_INTERNAL_SERVER_ERROR = 500;
     const STATUS_SUCCESS_PHRASE = 'success';
@@ -24,6 +25,7 @@ class BaseController extends Controller
         self::HTTP_STATUS_UNAUTHORIZED          => 'Unauthorized',
         self::HTTP_STATUS_FORBIDDEN             => 'Forbidden',
         self::HTTP_STATUS_NOT_FOUND             => 'Not Found',
+        self::HTTP_STATUS_METHOD_NOT_ALLOWED    => 'Method Not Allowed',
         self::HTTP_STATUS_UNPROCESSABLE_ENTITY  => 'Unprocessable Entity',
         self::HTTP_STATUS_INTERNAL_SERVER_ERROR => 'Internal Server Error',
     ];

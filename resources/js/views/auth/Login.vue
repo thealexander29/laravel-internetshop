@@ -14,6 +14,7 @@
                 <p>Нет аккаунта? <router-link :to="{name: 'auth.register'}">Зарегистрироваться</router-link></p>
               </div>
               <AuthLoginComponent></AuthLoginComponent>
+              <AuthPasswordForgotComponent></AuthPasswordForgotComponent>
             </div>
           </div>
         </div>
@@ -26,12 +27,14 @@
 <script>
 import Image from "@/../img/login-bg.png";
 import AuthLoginComponent from "@/components/Auth/Login.vue";
+import AuthPasswordForgotComponent from "@/components/Auth/Password/Forgot.vue";
 import LayoutBreadcrumbPageComponent from "@/components/Layout/Breadcrumb/Page.vue";
 
 export default {
   name: 'AuthLoginView',
   components: {
     AuthLoginComponent,
+    AuthPasswordForgotComponent,
     LayoutBreadcrumbPageComponent
   },
   data() {

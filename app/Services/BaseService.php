@@ -112,19 +112,34 @@ class BaseService implements BaseServiceInterface
         return $this->getSiteUrl() . $this->getConfig()['unsubscribe_url_template'] ?? '';
     }
 
-    public function getVerifyApiPath(): string
+    public function getVerifyApiUrl(): string
     {
         return $this->getAdminUrl() . $this->getConfig()['verify_api_path'] ?? '';
     }
 
-    public function getVerifySitePath(): string
+    public function getVerifySiteUrl(): string
     {
         return $this->getSiteUrl() . $this->getConfig()['verify_site_path'] ?? '';
     }
 
     public function prepareSiteVerifyUrl(string $url): string
     {
-        return str_replace($this->getVerifyApiPath(), $this->getVerifySitePath(), $url);
+        return str_replace($this->getVerifyApiUrl(), $this->getVerifySiteUrl(), $url);
+    }
+
+    public function getResetPasswordApiUrl(): string
+    {
+        return $this->getAdminUrl() . $this->getConfig()['reset_password_api_path'] ?? '';
+    }
+
+    public function getResetPasswordSiteUrl(): string
+    {
+        return $this->getSiteUrl() . $this->getConfig()['reset_password_site_path'] ?? '';
+    }
+
+    public function prepareSiteResetPasswordUrl(string $url): string
+    {
+        return str_replace($this->getResetPasswordApiUrl(), $this->getResetPasswordSiteUrl(), $url);
     }
 
     public function getPrintPrice(float $price): string
@@ -258,5 +273,15 @@ class BaseService implements BaseServiceInterface
             Cache::forget($key);
         }
         Cache::forget($keysCacheKey);
+    }
+
+    public function getAuthTokenType(): string
+    {
+        return $this->getConfig()['auth_token_type'] ?? '';
+    }
+
+    public function getAuthTokenLength(): string
+    {
+        return $this->getConfig()['auth_token_length'] ?? '';
     }
 }

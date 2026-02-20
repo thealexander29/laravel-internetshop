@@ -14,17 +14,17 @@ class VerifyController extends BaseController
     {
         try {
             $request->fulfill();
-            return $this->sendSuccessResponse(message: 'Верификация успешно пройдена');
+            return $this->sendSuccessResponse(message: 'Верификация успешно пройдена.');
         } catch (InvalidSignatureException $exception) {
             return $this->sendErrorResponse(
                 self::HTTP_STATUS_FORBIDDEN,
-                'Неверные параметры верификации'
+                'Неверные параметры верификации.'
             );
         } catch (\Exception $exception) {
             Log::error('Ошибка при верификации: ' . $exception->getMessage());
             return $this->sendErrorResponse(
                 self::HTTP_STATUS_INTERNAL_SERVER_ERROR,
-                'Не удалось выполнить верификацию'
+                'Не удалось выполнить верификацию.'
             );
         }
     }

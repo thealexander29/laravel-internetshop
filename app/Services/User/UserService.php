@@ -4,12 +4,13 @@ namespace App\Services\User;
 
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\BaseService;
 use App\Services\SubscriptionType\SubscriptionTypeService;
 use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-class UserService implements UserServiceInterface
+class UserService extends BaseService implements UserServiceInterface
 {
     private ?User $user = null;
     private UserDataService $userDataService;
