@@ -62,6 +62,9 @@ class SubscriptionService extends BaseService implements SubscriptionServiceInte
             $subscription = Subscription::query()->firstOrCreate($data, array_merge($data, [
                 'code' => $this->makeCode($data),
             ]));
+            if (empty($subscription)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -86,12 +89,14 @@ class SubscriptionService extends BaseService implements SubscriptionServiceInte
         $subscription = $this->getSubscription();
         try {
             DB::beginTransaction();
-            $result = $subscription->delete();
+            if ($subscription->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
             return false;
         }
-        return $result;
+        return true;
     }
 }

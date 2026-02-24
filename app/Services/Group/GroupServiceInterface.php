@@ -10,7 +10,7 @@ interface GroupServiceInterface
 
     public function storeGroup(array $data): Group|false;
 
-    public function updateGroup(array $data): Group;
+    public function updateGroup(array $data): bool;
 
     public function deleteGroup(): bool;
 }

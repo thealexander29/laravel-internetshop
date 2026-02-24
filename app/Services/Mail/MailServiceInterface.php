@@ -8,7 +8,7 @@ interface MailServiceInterface
 {
     public function storeMail(array $data): Mail|false;
 
-    public function updateMail(array $data): Mail;
+    public function updateMail(array $data): bool;
 
     public function deleteMail(): bool;
 

@@ -15,7 +15,7 @@ class UpdateController extends Controller
     {
         $data = $request->validated();
         $categoryService = new CategoryService($category, new CategoryDataService($data));
-        $category = $categoryService->updateCategory();
+        $categoryService->updateCategory();
         return redirect()->route('category.show', compact('category'));
     }
 }

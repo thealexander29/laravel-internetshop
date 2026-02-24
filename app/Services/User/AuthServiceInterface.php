@@ -6,9 +6,9 @@ use App\Models\User;
 
 interface AuthServiceInterface
 {
-    public function updateUser(): User;
+    public function updateUser(): User|false;
 
-    public function updateUserPassword(): User;
+    public function updateUserPassword(): User|false;
 
     public function isValidPassword(array $data): bool;
 

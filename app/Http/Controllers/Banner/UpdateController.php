@@ -15,7 +15,7 @@ class UpdateController extends Controller
     {
         $data = $request->validated();
         $bannerService = new BannerService($banner, new BannerDataService($data));
-        $banner = $bannerService->updateBanner();
+        $bannerService->updateBanner();
         return redirect()->route('banner.show', compact('banner'));
     }
 }

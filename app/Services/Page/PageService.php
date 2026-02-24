@@ -152,9 +152,10 @@ class PageService extends BaseService implements PageServiceInterface
             DB::beginTransaction();
             $this->prepareBackgroundImage();
             $page = Page::query()->create($this->getPageFormData());
-            if ($page) {
-                $this->setPage($page);
+            if (empty($page)) {
+                throw new Exception('Не удалось выполнить store');
             }
+            $this->setPage($page);
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -179,7 +180,7 @@ class PageService extends BaseService implements PageServiceInterface
         $pageDataService->setBackgroundImageUrl($backgroundImageUrl);
     }
 
-    public function updatePage(): Page
+    public function updatePage(): bool
     {
         $page = $this->getPage();
         $relationsBefore = $this->getRelations($page);
@@ -188,11 +189,13 @@ class PageService extends BaseService implements PageServiceInterface
             DB::beginTransaction();
             $this->prepareBackgroundImage();
             $this->syncPage();
-            $page->update($this->getPageFormData());
+            if ($page->update($this->getPageFormData()) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $page;
+            return false;
         }
         $this->refreshShowById($page->id);
         $this->refreshShowByCode($codeBefore);
@@ -200,7 +203,7 @@ class PageService extends BaseService implements PageServiceInterface
         $page = Page::query()->find($page->id);
         $relationsAfter = $this->getRelations($page);
         $this->refreshRelations($relationsAfter);
-        return $page;
+        return true;
     }
 
     private function syncPage(): void
@@ -225,7 +228,9 @@ class PageService extends BaseService implements PageServiceInterface
         $codeBefore = $page->code;
         try {
             DB::beginTransaction();
-            $page->delete();
+            if ($page->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             $this->deletePageImage();
             DB::commit();
         } catch (Exception $exception) {

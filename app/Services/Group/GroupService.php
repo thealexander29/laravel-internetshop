@@ -66,6 +66,9 @@ class GroupService extends BaseService implements GroupServiceInterface
         try {
             DB::beginTransaction();
             $group = Group::query()->create($data);
+            if (empty($group)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -76,24 +79,26 @@ class GroupService extends BaseService implements GroupServiceInterface
         return $group;
     }
 
-    public function updateGroup(array $data): Group
+    public function updateGroup(array $data): bool
     {
         $group = $this->getGroup();
         $relationsBefore = $this->getRelations($group);
         try {
             DB::beginTransaction();
-            $group->update($data);
+            if ($group->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $group;
+            return false;
         }
         $this->refreshShowById($group->id);
         $this->refreshRelations($relationsBefore);
         $group = Group::query()->find($group->id);
         $relationsAfter = $this->getRelations($group);
         $this->refreshRelations($relationsAfter);
-        return $group;
+        return true;
     }
 
     public function deleteGroup(): bool
@@ -103,7 +108,9 @@ class GroupService extends BaseService implements GroupServiceInterface
         $idBefore = $group->id;
         try {
             DB::beginTransaction();
-            $group->delete();
+            if ($group->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

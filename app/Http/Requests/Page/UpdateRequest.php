@@ -24,7 +24,7 @@ class UpdateRequest extends FormRequest
         return [
             'title'            => 'required|string',
             'code'             => 'required|string',
-            'background_image' => 'nullable',
+            'background_image' => 'nullable|file',
             'parent_id'        => 'nullable|integer',
             'content'          => 'nullable|string',
         ];

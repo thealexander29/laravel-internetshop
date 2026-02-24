@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use function Symfony\Component\Translation\t;
 
 class AuthService extends UserService implements AuthServiceInterface
 {
@@ -55,32 +56,36 @@ class AuthService extends UserService implements AuthServiceInterface
         ];
     }
 
-    public function updateUser(): User
+    public function updateUser(): User|false
     {
         $user = $this->getUser();
         try {
             DB::beginTransaction();
-            $user->update($this->getUserFormUpdateData());
+            if ($user->update($this->getUserFormUpdateData()) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $user;
+            return false;
         }
-        return $user;
+        return User::query()->find($user->id);
     }
 
-    public function updateUserPassword(): User
+    public function updateUserPassword(): User|false
     {
         $user = $this->getUser();
         try {
             DB::beginTransaction();
-            $user->update($this->getUserFormUpdatePasswordData());
+            if ($user->update($this->getUserFormUpdatePasswordData()) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $user;
+            return false;
         }
-        return $user;
+        return User::query()->find($user->id);
     }
 
     public function isValidPassword(array $data): bool
@@ -97,6 +102,9 @@ class AuthService extends UserService implements AuthServiceInterface
         try {
             DB::beginTransaction();
             $user = User::query()->create($this->getUserFormStoreData());
+            if (empty($user)) {
+                throw new Exception('Не удалось выполнить register');
+            }
             $this->setUser($user);
             event(new Registered($user));
             dispatch(new RegisterJob($user));

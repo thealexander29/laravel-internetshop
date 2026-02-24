@@ -16,7 +16,7 @@ class UpdateController extends Controller
         $this->authorize('update', $user);
         $data = $request->validated();
         $userService = new UserService($user, new UserDataService($data));
-        $user = $userService->updateUser();
+        $userService->updateUser();
         return redirect()->route('user.show', compact('user'));
     }
 }

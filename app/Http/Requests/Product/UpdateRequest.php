@@ -31,7 +31,7 @@ class UpdateRequest extends FormRequest
                 'string',
                 Rule::unique('products')->ignore($this->product_id),
             ],
-            'preview_image'        => 'nullable',
+            'preview_image'        => 'nullable|file',
             'preview_image_clear'  => 'nullable|integer',
             'price'                => 'nullable|integer',
             'old_price'            => 'nullable|integer',

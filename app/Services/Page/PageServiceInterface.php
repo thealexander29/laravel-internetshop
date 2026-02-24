@@ -12,7 +12,7 @@ interface PageServiceInterface
 
     public function storePage(): Page|false;
 
-    public function updatePage(): Page;
+    public function updatePage(): bool;
 
     public function deletePage(): bool;
 

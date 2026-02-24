@@ -14,7 +14,8 @@ class UpdateController extends Controller
     {
         $data = $request->validated();
         $mailService = new MailService($mail);
-        $mailService->updateMail($data);
-        return redirect()->route('mail.show', compact('mail'));
+        return $mailService->updateMail($data)
+            ? redirect()->route('mail.show', compact('mail'))
+            : back()->withErrors($mailService->getErrors());
     }
 }

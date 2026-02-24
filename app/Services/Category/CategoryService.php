@@ -188,9 +188,10 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             $this->preparePreviewImage();
             $this->prepareBackgroundImage();
             $category = Category::query()->create($this->getCategoryFormData());
-            if ($category) {
-                $this->setCategory($category);
+            if (empty($category)) {
+                throw new Exception('Не удалось выполнить store');
             }
+            $this->setCategory($category);
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -230,7 +231,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         $categoryDataService->setBackgroundImageUrl($backgroundImageUrl);
     }
 
-    public function updateCategory(): Category
+    public function updateCategory(): bool
     {
         $category = $this->getCategory();
         $relationsBefore = $this->getRelations($category);
@@ -240,11 +241,13 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             $this->preparePreviewImage();
             $this->prepareBackgroundImage();
             $this->syncCategory();
-            $category->update($this->getCategoryFormData());
+            if ($category->update($this->getCategoryFormData()) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $category;
+            return false;
         }
         $this->refreshIndex();
         $this->refreshShowById($category->id);
@@ -253,7 +256,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         $category = Category::query()->find($category->id);
         $relationsAfter = $this->getRelations($category);
         $this->refreshRelations($relationsAfter);
-        return $category;
+        return true;
     }
 
     private function syncCategory(): void
@@ -281,7 +284,9 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         $codeBefore = $category->code;
         try {
             DB::beginTransaction();
-            $category->delete();
+            if ($category->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             $this->deleteCategoryImage();
             DB::commit();
         } catch (Exception $exception) {

@@ -49,6 +49,9 @@ class TagService extends BaseService implements TagServiceInterface
         try {
             DB::beginTransaction();
             $tag = Tag::query()->create($data);
+            if (empty($tag)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -59,23 +62,25 @@ class TagService extends BaseService implements TagServiceInterface
         return $tag;
     }
 
-    public function updateTag(array $data): Tag
+    public function updateTag(array $data): bool
     {
         $tag = $this->getTag();
         $relationsBefore = $this->getRelations($tag);
         try {
             DB::beginTransaction();
-            $tag->update($data);
+            if ($tag->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $tag;
+            return false;
         }
         $this->refreshRelations($relationsBefore);
         $tag = Tag::query()->find($tag->id);
         $relationsAfter = $this->getRelations($tag);
         $this->refreshRelations($relationsAfter);
-        return $tag;
+        return true;
     }
 
     public function deleteTag(): bool
@@ -84,7 +89,9 @@ class TagService extends BaseService implements TagServiceInterface
         $relationsBefore = $this->getRelations($tag);
         try {
             DB::beginTransaction();
-            $tag->delete();
+            if ($tag->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

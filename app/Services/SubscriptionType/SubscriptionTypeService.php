@@ -62,6 +62,9 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         try {
             DB::beginTransaction();
             $subscriptionType = SubscriptionType::query()->create($data);
+            if (empty($subscriptionType)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -71,19 +74,21 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         return $subscriptionType;
     }
 
-    public function updateSubscriptionType(SubscriptionType $subscriptionType, array $data): SubscriptionType
+    public function updateSubscriptionType(SubscriptionType $subscriptionType, array $data): bool
     {
         try {
             DB::beginTransaction();
-            $subscriptionType->update($data);
+            if ($subscriptionType->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $subscriptionType;
+            return false;
         }
         $this->refreshIndex();
         $this->refreshShowByCode($subscriptionType->id);
-        return $subscriptionType;
+        return true;
     }
 
     public function deleteSubscriptionType(SubscriptionType $subscriptionType): bool
@@ -91,7 +96,9 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         $idBefore = $subscriptionType->id;
         try {
             DB::beginTransaction();
-            $subscriptionType->delete();
+            if ($subscriptionType->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

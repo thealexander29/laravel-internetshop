@@ -15,7 +15,7 @@ class UpdateController extends Controller
     {
         $data = $request->validated();
         $pageService = new PageService($page, new PageDataService($data));
-        $page = $pageService->updatePage();
+        $pageService->updatePage();
         return redirect()->route('page.show', compact('page'));
     }
 }

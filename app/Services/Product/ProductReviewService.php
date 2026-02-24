@@ -113,6 +113,9 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         try {
             DB::beginTransaction();
             $productReview = ProductReview::query()->create($data);
+            if (empty($productReview)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -124,7 +127,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         return $productReview;
     }
 
-    public function updateProductReview(array $data): ProductReview
+    public function updateProductReview(array $data): ProductReview|false
     {
         if (empty($data['active'])) {
             $data['active'] = 0;
@@ -135,11 +138,13 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         $userIdBefore = $productReview->user_id;
         try {
             DB::beginTransaction();
-            $productReview->update($data);
+            if ($productReview->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $productReview;
+            return false;
         }
         $this->refreshIndex();
         $this->refreshShowByParams($productIdBefore, $userIdBefore);
@@ -158,7 +163,9 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         $userIdBefore = $productReview->user_id;
         try {
             DB::beginTransaction();
-            $productReview->delete();
+            if ($productReview->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -198,7 +205,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         ]);
     }
 
-    private function updateUserReview(array $data): ProductReview
+    private function updateUserReview(array $data): ProductReview|false
     {
         return $this->updateProductReview([
             'user_name' => $data['user_name'],

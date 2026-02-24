@@ -9,7 +9,7 @@ interface UserServiceInterface
 {
     public function storeUser(): User|false;
 
-    public function updateUser(): User;
+    public function updateUser(): User|false;
 
     public function deleteUser(): bool;
 

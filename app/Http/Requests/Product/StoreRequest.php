@@ -26,7 +26,7 @@ class StoreRequest extends FormRequest
             'description'    => 'required|string',
             'content'        => 'required|string',
             'sku'            => 'required|string|unique:products,sku',
-            'preview_image'  => 'nullable',
+            'preview_image'  => 'nullable|file',
             'price'          => 'nullable|integer',
             'old_price'      => 'nullable|integer',
             'count'          => 'nullable|integer',

@@ -29,7 +29,7 @@ interface ProductServiceInterface
 
     public function storeProduct(): Product|false;
 
-    public function updateProduct(): Product;
+    public function updateProduct(): bool;
 
     public function deleteProduct(): bool;
 

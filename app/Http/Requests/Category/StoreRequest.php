@@ -24,8 +24,8 @@ class StoreRequest extends FormRequest
         return [
             'title'            => 'required|string',
             'code'             => 'required|string|unique:categories,code',
-            'preview_image'    => 'nullable',
-            'background_image' => 'nullable',
+            'preview_image'    => 'nullable|file',
+            'background_image' => 'nullable|file',
             'active'           => 'nullable|integer',
             'sort'             => 'nullable|integer',
             'parent_id'        => 'nullable|integer',

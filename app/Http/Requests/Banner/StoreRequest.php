@@ -23,7 +23,7 @@ class StoreRequest extends FormRequest
     {
         return [
             'title'       => 'required|string',
-            'image'       => 'required',
+            'image'       => 'required|file',
             'content'     => 'nullable|string',
             'button_text' => 'nullable|string',
             'button_url'  => 'nullable|string',

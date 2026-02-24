@@ -7,12 +7,15 @@ use App\Models\Mail;
 use App\Models\Subscription;
 use App\Models\SubscriptionType;
 use App\Services\BaseService;
+use App\Services\Traits\WithErrors;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class MailService extends BaseService implements MailServiceInterface
 {
+    use WithErrors;
+
     private ?Mail $mail = null;
 
     public function __construct(?Mail $mail = null)
@@ -37,6 +40,9 @@ class MailService extends BaseService implements MailServiceInterface
         try {
             DB::beginTransaction();
             $mail = Mail::query()->create($data);
+            if (empty($mail)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -45,21 +51,32 @@ class MailService extends BaseService implements MailServiceInterface
         return $mail;
     }
 
-    public function updateMail(array $data): Mail
+    public function updateMail(array $data): bool
     {
         $mail = $this->getMail();
-        if ($this->canEdit() === false) {
-            return $mail;
+        if ($this->isValidData() === false) {
+            return false;
         }
         try {
             DB::beginTransaction();
-            $mail->update($data);
+            if ($mail->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $mail;
+            return false;
         }
-        return $mail;
+        return true;
+    }
+
+    public function isValidData(): bool
+    {
+        if ($this->canEdit() === false) {
+            $this->addError('send_at', 'Рассылка уже отправлена');
+            return false;
+        }
+        return true;
     }
 
     public function deleteMail(): bool
@@ -67,7 +84,9 @@ class MailService extends BaseService implements MailServiceInterface
         $mail = $this->getMail();
         try {
             DB::beginTransaction();
-            $mail->delete();
+            if ($mail->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

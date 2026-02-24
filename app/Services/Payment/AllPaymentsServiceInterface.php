@@ -13,7 +13,7 @@ interface AllPaymentsServiceInterface
 
     public function storePayment(array $data): Payment|false;
 
-    public function updatePayment(Payment $payment, array $data): Payment;
+    public function updatePayment(Payment $payment, array $data): bool;
 
     public function deletePayment(Payment $payment): bool;
 

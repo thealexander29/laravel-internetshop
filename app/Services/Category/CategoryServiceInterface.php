@@ -17,7 +17,7 @@ interface CategoryServiceInterface
 
     public function storeCategory(): Category|false;
 
-    public function updateCategory(): Category;
+    public function updateCategory(): bool;
 
     public function deleteCategory(): bool;
 

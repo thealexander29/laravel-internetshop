@@ -15,7 +15,7 @@ class UpdateController extends Controller
     {
         $data = $request->validated();
         $menuService = new MenuService($menu, new MenuDataService($data));
-        $menu = $menuService->updateMenu();
+        $menuService->updateMenu();
         return redirect()->route('menu.show', compact('menu'));
     }
 }

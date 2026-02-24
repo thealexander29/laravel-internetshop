@@ -304,12 +304,13 @@ class ProductService extends BaseService implements ProductServiceInterface
             DB::beginTransaction();
             $this->preparePreviewImage();
             $product = Product::query()->create($this->getProductFormData());
-            if ($product) {
-                $this->setProduct($product);
-                $this->storeProductTags();
-                $this->storeProductColors();
-                $this->storeProductImages();
+            if (empty($product)) {
+                throw new Exception('Не удалось выполнить store');
             }
+            $this->setProduct($product);
+            $this->storeProductTags();
+            $this->storeProductColors();
+            $this->storeProductImages();
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -335,50 +336,41 @@ class ProductService extends BaseService implements ProductServiceInterface
         $productDataService->setPreviewImageUrl($previewImageUrl);
     }
 
-    private function storeProductTags(): array
+    private function storeProductTags(): void
     {
-        $productTags = [];
         $productDataService = $this->getProductDataService();
         foreach ($productDataService->getTagIds() as $tagId) {
-            $productTag = ProductTag::query()->firstOrCreate([
+            ProductTag::query()->firstOrCreate([
                 'product_id' => $this->getProduct()->id,
                 'tag_id'     => $tagId,
             ]);
-            $productTags[$productTag->id] = $productTag;
         }
-        return $productTags;
     }
 
-    private function storeProductColors(): array
+    private function storeProductColors(): void
     {
-        $productColors = [];
         $productDataService = $this->getProductDataService();
         foreach ($productDataService->getColorIds() as $colorId) {
-            $productColor = ColorProduct::query()->firstOrCreate([
+            ColorProduct::query()->firstOrCreate([
                 'product_id' => $this->getProduct()->id,
                 'color_id'   => $colorId,
             ]);
-            $productColors[$productColor->id] = $productColor;
         }
-        return $productColors;
     }
 
-    private function storeProductImages(): array
+    private function storeProductImages(): void
     {
-        $productImages = [];
         $productDataService = $this->getProductDataService();
         foreach ($productDataService->getProductImages() as $productImage) {
             $filePath = $this->putImageToStorage($productImage);
-            $newProductImage = ProductImage::query()->firstOrCreate([
+            ProductImage::query()->firstOrCreate([
                 'file_path'  => $filePath,
                 'product_id' => $this->getProduct()->id,
             ]);
-            $productImages[$newProductImage->id] = $newProductImage;
         }
-        return $productImages;
     }
 
-    public function updateProduct(): Product
+    public function updateProduct(): bool
     {
         $product = $this->getProduct();
         $relationsBefore = $this->getRelations($product);
@@ -387,11 +379,13 @@ class ProductService extends BaseService implements ProductServiceInterface
             DB::beginTransaction();
             $this->preparePreviewImage();
             $this->syncProduct();
-            $product->update($this->getProductFormData());
+            if ($product->update($this->getProductFormData()) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $product;
+            return false;
         }
         $this->refreshIndex();
         $this->refreshShowById($product->id);
@@ -400,7 +394,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         $product = Product::query()->find($product->id);
         $relationsAfter = $this->getRelations($product);
         $this->refreshRelations($relationsAfter);
-        return $product;
+        return true;
     }
 
     private function syncProduct(): void
@@ -462,6 +456,9 @@ class ProductService extends BaseService implements ProductServiceInterface
         try {
             DB::beginTransaction();
             $product->delete();
+            if ($product->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             $this->deleteProductImages();
             DB::commit();
         } catch (Exception $exception) {

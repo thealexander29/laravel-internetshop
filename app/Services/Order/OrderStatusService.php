@@ -244,7 +244,7 @@ class OrderStatusService implements OrderStatusServiceInterface
         $paymentStatusService = $this->getPaymentStatusService();
         if ($changedStatus && $paymentStatusService->isPaid()) {
             $changedStatus = $paymentStatusService->refund();
-        };
+        }
         if ($changedStatus) {
             DB::commit();
             $this->sendUpdateStatusMail();
@@ -283,7 +283,7 @@ class OrderStatusService implements OrderStatusServiceInterface
         $paymentStatusService = $this->getPaymentStatusService();
         if ($changedStatus && $paymentStatusService->isPaid()) {
             $changedStatus = $paymentStatusService->refund();
-        };
+        }
         if ($changedStatus) {
             DB::commit();
             $this->sendUpdateStatusMail();

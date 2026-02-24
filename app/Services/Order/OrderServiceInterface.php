@@ -30,17 +30,11 @@ interface OrderServiceInterface
 
     public function isValidData(): bool;
 
-    public function addError(string $key, string $message): void;
-
-    public function getError(): string;
-
-    public function getErrors(): array;
-
     public function storeOrderForAuthUser(): Order|false;
 
     public function storeOrder(): Order|false;
 
-    public function updateOrder(): Order|false;
+    public function updateOrder(): bool;
 
     public function getSubTotal(): float;
 

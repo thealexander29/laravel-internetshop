@@ -13,7 +13,7 @@ interface AllShippingsServiceInterface
 
     public function storeShipping(array $data): Shipping|false;
 
-    public function updateShipping(Shipping $shipping, array $data): Shipping;
+    public function updateShipping(Shipping $shipping, array $data): bool;
 
     public function deleteShipping(Shipping $shipping): bool;
 

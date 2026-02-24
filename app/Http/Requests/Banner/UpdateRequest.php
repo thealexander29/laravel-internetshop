@@ -23,13 +23,13 @@ class UpdateRequest extends FormRequest
     {
         return [
             'title'       => 'required|string',
-            'image'       => 'nullable',
+            'image'       => 'nullable|file',
             'content'     => 'nullable|string',
             'button_text' => 'nullable|string',
             'button_url'  => 'nullable|string',
-            'product_id'  => 'nullable',
-            'category_id' => 'nullable',
-            'type'        => 'nullable',
+            'product_id'  => 'nullable|integer',
+            'category_id' => 'nullable|integer',
+            'type'        => 'nullable|string',
             'active'      => 'nullable|integer',
             'sort'        => 'nullable|integer',
         ];

@@ -13,7 +13,7 @@ interface BannerServiceInterface
 
     public function storeBanner(): Banner|false;
 
-    public function updateBanner(): Banner;
+    public function updateBanner(): bool;
 
     public function deleteBanner(): bool;
 

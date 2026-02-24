@@ -108,9 +108,10 @@ class UserService extends BaseService implements UserServiceInterface
         try {
             DB::beginTransaction();
             $user = User::query()->create($this->getUserFormData());
-            if ($user) {
-                $this->setUser($user);
+            if (empty($user)) {
+                throw new Exception('Не удалось выполнить store');
             }
+            $this->setUser($user);
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -119,18 +120,20 @@ class UserService extends BaseService implements UserServiceInterface
         return $user;
     }
 
-    public function updateUser(): User
+    public function updateUser(): User|false
     {
         $user = $this->getUser();
         try {
             DB::beginTransaction();
-            $user->update($this->getUserFormData());
+            if ($user->update($this->getUserFormData()) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $user;
+            return false;
         }
-        return $user;
+        return User::query()->find($user->id);
     }
 
     public function deleteUser(): bool
@@ -138,7 +141,9 @@ class UserService extends BaseService implements UserServiceInterface
         $user = $this->getUser();
         try {
             DB::beginTransaction();
-            $user->delete();
+            if ($user->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

@@ -10,7 +10,7 @@ interface SubscriptionTypeServiceInterface
 {
     public function storeSubscriptionType(array $data): SubscriptionType|false;
 
-    public function updateSubscriptionType(SubscriptionType $subscriptionType, array $data): SubscriptionType;
+    public function updateSubscriptionType(SubscriptionType $subscriptionType, array $data): bool;
 
     public function deleteSubscriptionType(SubscriptionType $subscriptionType): bool;
 

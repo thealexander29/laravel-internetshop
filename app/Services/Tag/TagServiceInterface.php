@@ -8,7 +8,7 @@ interface TagServiceInterface
 {
     public function storeTag(array $data): Tag|false;
 
-    public function updateTag(array $data): Tag;
+    public function updateTag(array $data): bool;
 
     public function deleteTag(): bool;
 }

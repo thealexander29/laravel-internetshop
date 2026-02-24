@@ -172,9 +172,10 @@ class BannerService extends BaseService implements BannerServiceInterface
             DB::beginTransaction();
             $this->prepareImage();
             $banner = Banner::query()->create($this->getBannerFormData());
-            if ($banner) {
-                $this->setBanner($banner);
+            if (empty($banner)) {
+                throw new Exception('Не удалось выполнить store');
             }
+            $this->setBanner($banner);
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -200,7 +201,7 @@ class BannerService extends BaseService implements BannerServiceInterface
         $bannerDataService->setImageUrl($imageUrl);
     }
 
-    public function updateBanner(): Banner
+    public function updateBanner(): bool
     {
         $banner = $this->getBanner();
         $relationsBefore = $this->getRelations($banner);
@@ -208,11 +209,13 @@ class BannerService extends BaseService implements BannerServiceInterface
             DB::beginTransaction();
             $this->prepareImage();
             $this->syncBanner();
-            $banner->update($this->getBannerFormData());
+            if ($banner->update($this->getBannerFormData()) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $banner;
+            return false;
         }
         $this->refreshIndex();
         $this->refreshShowById($banner->id);
@@ -220,7 +223,7 @@ class BannerService extends BaseService implements BannerServiceInterface
         $banner = Banner::query()->find($banner->id);
         $relationsAfter = $this->getRelations($banner);
         $this->refreshRelations($relationsAfter);
-        return $banner;
+        return true;
     }
 
     private function syncBanner(): void
@@ -244,7 +247,9 @@ class BannerService extends BaseService implements BannerServiceInterface
         $idBefore = $banner->id;
         try {
             DB::beginTransaction();
-            $banner->delete();
+            if ($banner->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             $this->deleteBannerImage();
             DB::commit();
         } catch (Exception $exception) {

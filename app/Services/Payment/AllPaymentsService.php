@@ -70,6 +70,9 @@ class AllPaymentsService extends BaseService implements AllPaymentsServiceInterf
         try {
             DB::beginTransaction();
             $payment = Payment::query()->create($data);
+            if (empty($payment)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -79,19 +82,21 @@ class AllPaymentsService extends BaseService implements AllPaymentsServiceInterf
         return $payment;
     }
 
-    public function updatePayment(Payment $payment, array $data): Payment
+    public function updatePayment(Payment $payment, array $data): bool
     {
         try {
             DB::beginTransaction();
-            $payment->update($data);
+            if ($payment->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $payment;
+            return false;
         }
         $this->refreshIndex();
         $this->refreshShowById($payment->id);
-        return $payment;
+        return true;
     }
 
     public function deletePayment(Payment $payment): bool
@@ -99,7 +104,9 @@ class AllPaymentsService extends BaseService implements AllPaymentsServiceInterf
         $idBefore = $payment->id;
         try {
             DB::beginTransaction();
-            $payment->delete();
+            if ($payment->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

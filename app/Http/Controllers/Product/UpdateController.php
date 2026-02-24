@@ -15,7 +15,7 @@ class UpdateController extends Controller
     {
         $data = $request->validated();
         $productService = new ProductService($product, new ProductDataService($data));
-        $product = $productService->updateProduct();
+        $productService->updateProduct();
         return redirect()->route('product.show', compact('product'));
     }
 }

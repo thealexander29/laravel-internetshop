@@ -49,6 +49,9 @@ class ColorService extends BaseService implements ColorServiceInterface
         try {
             DB::beginTransaction();
             $color = Color::query()->create($data);
+            if (empty($color)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -59,23 +62,25 @@ class ColorService extends BaseService implements ColorServiceInterface
         return $color;
     }
 
-    public function updateColor(array $data): Color
+    public function updateColor(array $data): bool
     {
         $color = $this->getColor();
         $relationsBefore = $this->getRelations($color);
         try {
             DB::beginTransaction();
-            $color->update($data);
+            if ($color->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $color;
+            return false;
         }
         $this->refreshRelations($relationsBefore);
         $color = Color::query()->find($color->id);
         $relationsAfter = $this->getRelations($color);
         $this->refreshRelations($relationsAfter);
-        return $color;
+        return true;
     }
 
     public function deleteColor(): bool
@@ -84,7 +89,9 @@ class ColorService extends BaseService implements ColorServiceInterface
         $relationsBefore = $this->getRelations($color);
         try {
             DB::beginTransaction();
-            $color->delete();
+            if ($color->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

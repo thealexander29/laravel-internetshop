@@ -12,13 +12,15 @@ use App\Services\Payment\AbstractPaymentService;
 use App\Services\Payment\AllPaymentsService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\AllShippingsService;
+use App\Services\Traits\WithErrors;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 
 class OrderService extends BaseService implements OrderServiceInterface
 {
+    use WithErrors;
+
     private ?Order $order = null;
     private OrderDataService $orderDataService;
     private CartService $cartService;
@@ -26,7 +28,6 @@ class OrderService extends BaseService implements OrderServiceInterface
     private ?AbstractPaymentService $paymentService = null;
     private OrderStatusService $orderStatusService;
     private PaymentStatusService $paymentStatusService;
-    private array $errors = [];
 
     public function __construct(?Order $order = null, ?OrderDataService $orderDataService = null)
     {
@@ -246,24 +247,6 @@ class OrderService extends BaseService implements OrderServiceInterface
         return true;
     }
 
-    public function addError(string $key, string $message): void
-    {
-        $this->errors[$key][] = $message;
-    }
-
-    public function getError(): string
-    {
-        foreach ($this->getErrors() as $errorGroup) {
-            return reset($errorGroup) ?? '';
-        }
-        return '';
-    }
-
-    public function getErrors(): array
-    {
-        return $this->errors;
-    }
-
     public function storeOrderForAuthUser(): Order|false
     {
         $this->getOrderDataService()->setUserId(auth()->user()->id);
@@ -287,11 +270,12 @@ class OrderService extends BaseService implements OrderServiceInterface
                 'delivery'    => $this->getDelivery(),
                 'total'       => $this->getTotal(),
             ]);
-            if ($order) {
-                $this->setOrder($order);
-                $this->storeOrderProducts();
-                $this->storeOrderContacts();
+            if (empty($order)) {
+                throw new Exception('Не удалось выполнить store');
             }
+            $this->setOrder($order);
+            $this->storeOrderProducts();
+            $this->storeOrderContacts();
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -302,12 +286,11 @@ class OrderService extends BaseService implements OrderServiceInterface
         return $order;
     }
 
-    private function storeOrderProducts(): array
+    private function storeOrderProducts(): void
     {
-        $orderProducts = [];
         foreach ($this->getCartService()->getCart() as $item) {
             $product = $item['product'];
-            $orderProduct = OrderProduct::query()->create([
+            OrderProduct::query()->create([
                 'order_id'      => $this->getOrder()->id,
                 'product_id'    => $product['id'],
                 'title'         => $product['title'],
@@ -320,15 +303,13 @@ class OrderService extends BaseService implements OrderServiceInterface
                 'discount'      => $item['discount'],
                 'total'         => $item['total'],
             ]);
-            $orderProducts[$orderProduct->id] = $orderProduct;
         }
-        return $orderProducts;
     }
 
-    private function storeOrderContacts(): OrderContact
+    private function storeOrderContacts(): void
     {
         $orderDataService = $this->getOrderDataService();
-        return OrderContact::query()->create([
+        OrderContact::query()->create([
             'order_id'   => $this->getOrder()->id,
             'name'       => $orderDataService->getContactName(),
             'surname'    => $orderDataService->getContactSurname(),
@@ -338,39 +319,41 @@ class OrderService extends BaseService implements OrderServiceInterface
         ]);
     }
 
-    public function updateOrder(): Order
+    public function updateOrder(): bool
     {
         $order = $this->getOrder();
         if ($this->canEdit() === false || $this->isValidData() === false) {
-            return $order;
+            return false;
         }
         try {
             DB::beginTransaction();
             $orderDataService = $this->getOrderDataService();
-            $order->update([
+            if ($order->update([
                 'shipping_id' => $orderDataService->getShippingId(),
                 'payment_id'  => $orderDataService->getPaymentId(),
-            ]);
+            ]) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             $this->updateOrderContacts();
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $order;
+            return false;
         }
-        return $order;
+        return true;
     }
 
-    private function updateOrderContacts(): OrderContact
+    private function updateOrderContacts(): void
     {
         $order = $this->getOrder();
         if (empty($order->contact)) {
-            return $this->storeOrderContacts();
+            $this->storeOrderContacts();
+            return;
         }
         $orderDataService = $this->getOrderDataService();
         $order->contact->update([
             'address' => $orderDataService->getContactAddress(),
         ]);
-        return $order->contact;
     }
 
     public function getSubTotal(): float

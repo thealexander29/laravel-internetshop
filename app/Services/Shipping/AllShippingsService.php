@@ -71,6 +71,9 @@ class AllShippingsService extends BaseService implements AllShippingsServiceInte
         try {
             DB::beginTransaction();
             $shipping = Shipping::query()->create($data);
+            if (empty($shipping)) {
+                throw new Exception('Не удалось выполнить store');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -80,19 +83,21 @@ class AllShippingsService extends BaseService implements AllShippingsServiceInte
         return $shipping;
     }
 
-    public function updateShipping(Shipping $shipping, array $data): Shipping
+    public function updateShipping(Shipping $shipping, array $data): bool
     {
         try {
             DB::beginTransaction();
-            $shipping->update($data);
+            if ($shipping->update($data) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
-            return $shipping;
+            return false;
         }
         $this->refreshIndex();
         $this->refreshShowById($shipping->id);
-        return $shipping;
+        return true;
     }
 
     public function deleteShipping(Shipping $shipping): bool
@@ -100,7 +105,9 @@ class AllShippingsService extends BaseService implements AllShippingsServiceInte
         $idBefore = $shipping->id;
         try {
             DB::beginTransaction();
-            $shipping->delete();
+            if ($shipping->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

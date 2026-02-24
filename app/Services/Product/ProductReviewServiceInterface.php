@@ -13,7 +13,7 @@ interface ProductReviewServiceInterface
 
     public function storeProductReview(array $data): ProductReview|false;
 
-    public function updateProductReview(array $data): ProductReview;
+    public function updateProductReview(array $data): ProductReview|false;
 
     public function deleteProductReview(): bool;
 

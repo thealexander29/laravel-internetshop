@@ -16,7 +16,8 @@ class UpdateController extends Controller
         $this->authorize('update', $order);
         $data = $request->validated();
         $orderService = new OrderService($order, new OrderDataService($data));
-        $order = $orderService->updateOrder();
-        return redirect()->route('order.show', compact('order'));
+        return $orderService->updateOrder()
+            ? redirect()->route('order.show', compact('order'))
+            : back()->withErrors($orderService->getErrors());
     }
 }
