@@ -26,25 +26,53 @@ trait WithFilterData
     {
         $data = $request->validated();
         return array_merge($data, [
-            'page'     => $data['page'] ?? self::getDefaultPage(),
-            'per_page' => $data['per_page'] ?? self::getDefaultPageSize(),
-            'sort'     => $data['sort'] ?? self::getDefaultSort(),
-            'order'    => $data['order'] ?? self::getDefaultOrder(),
+            'page'     => self::getPage($data),
+            'per_page' => self::getPageSize($data),
+            'sort'     => self::getSort($data),
+            'order'    => self::getOrder($data),
         ]);
     }
 
     public static function getByData(array $data, bool $withFilter = false): LengthAwarePaginator
     {
-        $page = $data['page'] ?? self::getDefaultPage();
-        $perPage = $data['per_page'] ?? self::getDefaultPageSize();
-        $sort = $data['sort'] ?? self::getDefaultSort();
-        $order = $data['order'] ?? self::getDefaultOrder();
-        $query = self::query()->orderBy($sort, $order);
-        if ($withFilter && method_exists(self::class, 'getFilter')) {
-            $filter = self::getFilter($data);
-            $query->filter($filter);
+        $page = self::getPage($data);
+        $perPage = self::getPageSize($data);
+        $sort = self::getSort($data);
+        $order = self::getOrder($data);
+        try {
+            $query = self::query()->orderBy($sort, $order);
+            if ($withFilter && method_exists(self::class, 'getFilter')) {
+                $filter = self::getFilter($data);
+                $query->filter($filter);
+            }
+            return $query->paginate($perPage, page: $page);
+        } catch (\Exception $exception) {
+            return new LengthAwarePaginator(collect(), 0, self::getDefaultPageSize());
         }
-        return $query->paginate($perPage, page: $page);
+    }
+
+    private static function getPage(array $data): int
+    {
+        return isset($data['page']) && $data['page'] > 0 ? (int)($data['page']) : self::getDefaultPage();
+    }
+
+    private static function getPageSize(array $data): int
+    {
+        return isset($data['per_page']) && $data['per_page'] > 0
+            ? (int)($data['per_page'])
+            : self::getDefaultPageSize();
+    }
+
+    private static function getSort(array $data): string
+    {
+        return $data['sort'] ?? self::getDefaultSort();
+    }
+
+    private static function getOrder(array $data): string
+    {
+        return isset($data['order']) && in_array(strtolower($data['order']), ['asc', 'desc'])
+            ? $data['order']
+            : self::getDefaultOrder();
     }
 
     private static function getDefaultPage(): int
