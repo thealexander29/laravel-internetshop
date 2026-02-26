@@ -2,8 +2,15 @@
 
 namespace App\Services;
 
+use Illuminate\Http\UploadedFile;
+
 interface BaseServiceInterface
 {
+
+    public function getSiteUrl(): string;
+
+    public function getAdminUrl(): string;
+
     public function getStoragePath(): string;
 
     public function getImagePath(): string;
@@ -16,6 +23,10 @@ interface BaseServiceInterface
 
     public function getBackgroundImageUrl(?string $image = null): string;
 
+    public function getStorageDisk(): string;
+
+    public function getImageFromStorage(UploadedFile $image): string;
+
     public function getCurrency(): string;
 
     public function getPrintPriceTemplate(): string;
@@ -23,6 +34,18 @@ interface BaseServiceInterface
     public function getPersonalUrl(): string;
 
     public function getUnsubscribeUrlTemplate(): string;
+
+    public function getVerifyApiUrl(): string;
+
+    public function getVerifySiteUrl(): string;
+
+    public function prepareSiteVerifyUrl(string $url): string;
+
+    public function getResetPasswordApiUrl(): string;
+
+    public function getResetPasswordSiteUrl(): string;
+
+    public function prepareSiteResetPasswordUrl(string $url): string;
 
     public function getPrintPrice(float $price): string;
 
@@ -39,4 +62,8 @@ interface BaseServiceInterface
     public function getParentCacheKey(int $id): string;
 
     public function getChildrenCacheKey(int $id): string;
+
+    public function getAuthTokenType(): string;
+
+    public function getAuthTokenLength(): string;
 }

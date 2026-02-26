@@ -95,7 +95,7 @@ class GroupService extends BaseService implements GroupServiceInterface
         }
         $this->refreshShowById($group->id);
         $this->refreshRelations($relationsBefore);
-        $group = Group::query()->find($group->id);
+        $group = $group->fresh();
         $relationsAfter = $this->getRelations($group);
         $this->refreshRelations($relationsAfter);
         return true;

@@ -77,7 +77,7 @@ class TagService extends BaseService implements TagServiceInterface
             return false;
         }
         $this->refreshRelations($relationsBefore);
-        $tag = Tag::query()->find($tag->id);
+        $tag = $tag->fresh();
         $relationsAfter = $this->getRelations($tag);
         $this->refreshRelations($relationsAfter);
         return true;

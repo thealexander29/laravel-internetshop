@@ -133,7 +133,7 @@ class UserService extends BaseService implements UserServiceInterface
             DB::rollBack();
             return false;
         }
-        return User::query()->find($user->id);
+        return $user->fresh();
     }
 
     public function deleteUser(): bool

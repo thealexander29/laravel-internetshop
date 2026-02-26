@@ -77,7 +77,7 @@ class ColorService extends BaseService implements ColorServiceInterface
             return false;
         }
         $this->refreshRelations($relationsBefore);
-        $color = Color::query()->find($color->id);
+        $color = $color->fresh();
         $relationsAfter = $this->getRelations($color);
         $this->refreshRelations($relationsAfter);
         return true;

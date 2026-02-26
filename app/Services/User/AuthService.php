@@ -69,7 +69,7 @@ class AuthService extends UserService implements AuthServiceInterface
             DB::rollBack();
             return false;
         }
-        return User::query()->find($user->id);
+        return $user->fresh();
     }
 
     public function updateUserPassword(): User|false
@@ -85,7 +85,7 @@ class AuthService extends UserService implements AuthServiceInterface
             DB::rollBack();
             return false;
         }
-        return User::query()->find($user->id);
+        return $user->fresh();
     }
 
     public function isValidPassword(array $data): bool

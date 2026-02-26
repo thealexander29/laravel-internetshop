@@ -3,7 +3,7 @@
 return [
     'storage_disk'             => 'public',
     'storage_path'             => 'storage/',
-    'image_path'               => '/images',
+    'image_path'               => 'images',
     'default_image'            => 'assets/images/no_image.jpg',
     'default_background_image' => 'assets/images/no_background_image.png',
     'default_sort'             => 'sort-asc',

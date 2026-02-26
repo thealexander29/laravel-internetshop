@@ -391,7 +391,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         $this->refreshShowById($product->id);
         $this->refreshShowBySku($skuBefore);
         $this->refreshRelations($relationsBefore);
-        $product = Product::query()->find($product->id);
+        $product = $product->fresh();
         $relationsAfter = $this->getRelations($product);
         $this->refreshRelations($relationsAfter);
         return true;

@@ -77,14 +77,19 @@ class BaseService implements BaseServiceInterface
         return url($imagePath);
     }
 
-    protected function getStorageDisk(): string
+    public function getStorageDisk(): string
     {
         return $this->getConfig()['storage_disk'] ?? self::DEFAULT_STORAGE_DISK;
     }
 
+    public function getImageFromStorage(UploadedFile $image): string
+    {
+        return "{$this->getImagePath()}/{$image->hashName()}";
+    }
+
     protected function putImageToStorage(UploadedFile $image): string
     {
-        return Storage::disk($this->getStorageDisk())->put($this->getImagePath(), $image);
+        return Storage::disk($this->getStorageDisk())->put("/{$this->getImagePath()}", $image);
     }
 
     protected function deleteImageFromStorage(string $imagePath): void

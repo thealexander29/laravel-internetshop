@@ -220,7 +220,7 @@ class BannerService extends BaseService implements BannerServiceInterface
         $this->refreshIndex();
         $this->refreshShowById($banner->id);
         $this->refreshRelations($relationsBefore);
-        $banner = Banner::query()->find($banner->id);
+        $banner = $banner->fresh();
         $relationsAfter = $this->getRelations($banner);
         $this->refreshRelations($relationsAfter);
         return true;

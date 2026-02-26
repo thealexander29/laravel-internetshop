@@ -200,7 +200,7 @@ class PageService extends BaseService implements PageServiceInterface
         $this->refreshShowById($page->id);
         $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
-        $page = Page::query()->find($page->id);
+        $page = $page->fresh();
         $relationsAfter = $this->getRelations($page);
         $this->refreshRelations($relationsAfter);
         return true;

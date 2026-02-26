@@ -189,7 +189,7 @@ class MenuService extends BaseService implements MenuServiceInterface
         $this->refreshIndex();
         $this->refreshShowById($menu->id);
         $this->refreshRelations($relationsBefore);
-        $menu = Menu::query()->find($menu->id);
+        $menu = $menu->fresh();
         $relationsAfter = $this->getRelations($menu);
         $this->refreshRelations($relationsAfter);
         return $menu;

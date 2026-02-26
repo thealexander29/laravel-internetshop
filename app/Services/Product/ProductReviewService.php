@@ -149,7 +149,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         $this->refreshIndex();
         $this->refreshShowByParams($productIdBefore, $userIdBefore);
         $this->refreshRelations($relationsBefore);
-        $productReview = ProductReview::query()->find($productReview->id);
+        $productReview = $productReview->fresh();
         $relationsAfter = $this->getRelations($productReview);
         $this->refreshRelations($relationsAfter);
         return $productReview;

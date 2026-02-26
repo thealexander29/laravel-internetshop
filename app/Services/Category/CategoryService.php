@@ -253,7 +253,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         $this->refreshShowById($category->id);
         $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
-        $category = Category::query()->find($category->id);
+        $category = $category->fresh();
         $relationsAfter = $this->getRelations($category);
         $this->refreshRelations($relationsAfter);
         return true;
