@@ -11,6 +11,12 @@ class Tag extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'tag';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'tags';
     protected $guarded = false;
 

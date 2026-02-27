@@ -11,6 +11,13 @@ class Shipping extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'shipping';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'code',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'shippings';
     protected $guarded = false;
 

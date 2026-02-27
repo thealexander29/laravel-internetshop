@@ -11,6 +11,13 @@ class Color extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'color';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'rgb_value',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'colors';
     protected $guarded = false;
 

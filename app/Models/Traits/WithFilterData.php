@@ -52,16 +52,32 @@ trait WithFilterData
         }
     }
 
+    public static function isValidData(array $data): bool
+    {
+        return self::isValidPage($data['page'])
+            && self::isValidPageSize($data['per_page'])
+            && self::isValidSort($data['sort'])
+            && self::isValidOrder($data['order']);
+    }
+
     private static function getPage(array $data): int
     {
-        return isset($data['page']) && $data['page'] > 0 ? (int)($data['page']) : self::getDefaultPage();
+        return (int)($data['page'] ?? self::getDefaultPage());
+    }
+
+    private static function isValidPage(int $page): bool
+    {
+        return $page > 0;
     }
 
     private static function getPageSize(array $data): int
     {
-        return isset($data['per_page']) && $data['per_page'] > 0
-            ? (int)($data['per_page'])
-            : self::getDefaultPageSize();
+        return (int)($data['per_page'] ?? self::getDefaultPageSize());
+    }
+
+    private static function isValidPageSize(int $pageSize): bool
+    {
+        return $pageSize > 0;
     }
 
     private static function getSort(array $data): string
@@ -69,11 +85,19 @@ trait WithFilterData
         return $data['sort'] ?? self::getDefaultSort();
     }
 
+    private static function isValidSort(string $sort): bool
+    {
+        return in_array(strtolower($sort), self::AVAILABLE_SORTS, true);
+    }
+
     private static function getOrder(array $data): string
     {
-        return isset($data['order']) && in_array(strtolower($data['order']), ['asc', 'desc'])
-            ? $data['order']
-            : self::getDefaultOrder();
+        return $data['order'] ?? self::getDefaultOrder();
+    }
+
+    private static function isValidOrder(string $order): bool
+    {
+        return in_array(strtolower($order), ['asc', 'desc'], true);
     }
 
     private static function getDefaultPage(): int

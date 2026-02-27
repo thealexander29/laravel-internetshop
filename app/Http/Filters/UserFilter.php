@@ -12,13 +12,11 @@ class UserFilter extends EntityFilter
         'surname',
         'patronymic',
         'email',
-        'ages',
-        'genders',
-        'address',
         'roles',
         'balances',
         'created_at',
         'updated_at',
+        'email_verified_at',
     ];
 
     protected function getCallbacks(): array
@@ -50,21 +48,6 @@ class UserFilter extends EntityFilter
         $this->stringLike($builder, $value, 'email');
     }
 
-    protected function ages(Builder $builder, array $values): void
-    {
-        $this->interval($builder, $values, 'age');
-    }
-
-    protected function genders(Builder $builder, array $values): void
-    {
-        $this->enum($builder, $values, 'gender');
-    }
-
-    protected function address(Builder $builder, string $value): void
-    {
-        $this->stringLike($builder, $value, 'address');
-    }
-
     protected function roles(Builder $builder, array $values): void
     {
         $this->enum($builder, $values, 'role');
@@ -73,5 +56,10 @@ class UserFilter extends EntityFilter
     protected function balances(Builder $builder, array $values): void
     {
         $this->interval($builder, $values, 'balance');
+    }
+
+    protected function email_verified_at(Builder $builder, array $values): void
+    {
+        $this->dateInterval($builder, $values, 'email_verified_at');
     }
 }

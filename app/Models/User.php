@@ -21,6 +21,18 @@ class User extends Authenticatable implements MustVerifyEmail
     use WithFilterData;
 
     const ENTITY_NAME = 'user';
+    const AVAILABLE_SORTS = [
+        'id',
+        'name',
+        'surname',
+        'patronymic',
+        'email',
+        'role',
+        'balance',
+        'created_at',
+        'updated_at',
+        'email_verified_at',
+    ];
     const GENDER_MALE = 1;
     const GENDER_FEMALE = 2;
     const ROLE_USER = 'user';

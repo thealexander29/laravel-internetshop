@@ -16,6 +16,17 @@ class Menu extends Model
     use WithTree;
 
     const ENTITY_NAME = 'menu';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'url',
+        'type',
+        'active',
+        'sort',
+        'parent_id',
+        'created_at',
+        'updated_at',
+    ];
     const TYPE_CATALOG = 'catalog';
     const TYPE_HEADER = 'header';
     const TYPE_FOOTER_USEFUL = 'footer_useful';

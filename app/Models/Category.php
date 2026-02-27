@@ -19,6 +19,16 @@ class Category extends Model
     use WithTree;
 
     const ENTITY_NAME = 'category';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'code',
+        'parent_id',
+        'active',
+        'sort',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'categories';
     protected $guarded = false;
     private ?CategoryService $categoryService = null;

@@ -16,6 +16,17 @@ class Banner extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'banner';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'product_id',
+        'category_id',
+        'type',
+        'active',
+        'sort',
+        'created_at',
+        'updated_at',
+    ];
     const TYPE_MAIN = 'main';
     const TYPE_TILE = 'tile';
     const TYPE_SECTION = 'section';

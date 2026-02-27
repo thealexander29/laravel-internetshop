@@ -13,6 +13,15 @@ class Mail extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'mail';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'subscription_type_id',
+        'send_at',
+        'sent_at',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'mails';
     protected $guarded = false;
     private ?MailService $mailService = null;

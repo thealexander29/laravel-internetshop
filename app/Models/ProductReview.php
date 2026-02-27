@@ -16,6 +16,16 @@ class ProductReview extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'product_review';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'product_id',
+        'user_name',
+        'rating',
+        'active',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'product_reviews';
     protected $guarded = false;
     private ?ProductReviewService $productReviewService = null;

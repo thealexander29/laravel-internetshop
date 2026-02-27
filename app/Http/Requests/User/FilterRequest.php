@@ -22,18 +22,16 @@ class FilterRequest extends EntityFilterRequest
     public function rules(): array
     {
         return array_merge(parent::rules(), [
-            'id'         => 'nullable|integer',
-            'name'       => 'nullable|string',
-            'surname'    => 'nullable|string',
-            'patronymic' => 'nullable|string',
-            'email'      => 'nullable|string',
-            'ages'       => 'nullable|array',
-            'genders'    => 'nullable|array',
-            'address'    => 'nullable|string',
-            'roles'      => 'nullable|array',
-            'balances'   => 'nullable|array',
-            'created_at' => 'nullable|array',
-            'updated_at' => 'nullable|array',
+            'id'                => 'nullable|integer',
+            'name'              => 'nullable|string',
+            'surname'           => 'nullable|string',
+            'patronymic'        => 'nullable|string',
+            'email'             => 'nullable|string',
+            'roles'             => 'nullable|array',
+            'balances'          => 'nullable|array',
+            'created_at'        => 'nullable|array',
+            'updated_at'        => 'nullable|array',
+            'email_verified_at' => 'nullable|array',
         ]);
     }
 }

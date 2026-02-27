@@ -14,6 +14,13 @@ class Subscription extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'subscription';
+    const AVAILABLE_SORTS = [
+        'id',
+        'email',
+        'subscription_type_id',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'subscriptions';
     protected $guarded = false;
     private ?SubscriptionService $subscriptionService = null;

@@ -21,6 +21,16 @@ class Order extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'order';
+    const AVAILABLE_SORTS = [
+        'id',
+        'shipping_id',
+        'payment_id',
+        'status',
+        'payment_status',
+        'total',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'orders';
     protected $guarded = false;
     private ?OrderService $orderService = null;

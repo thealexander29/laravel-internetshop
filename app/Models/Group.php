@@ -14,6 +14,12 @@ class Group extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'group';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'groups';
     protected $guarded = false;
     private ?GroupService $groupService = null;

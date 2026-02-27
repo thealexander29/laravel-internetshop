@@ -21,6 +21,19 @@ class Product extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'product';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'sku',
+        'price',
+        'old_price',
+        'count',
+        'category_id',
+        'active',
+        'sort',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'products';
     protected $guarded = false;
     private ?ProductService $productService = null;

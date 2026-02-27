@@ -11,6 +11,13 @@ class Payment extends Model
     use WithFilterData;
 
     const ENTITY_NAME = 'payment';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'code',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'payments';
     protected $guarded = false;
 

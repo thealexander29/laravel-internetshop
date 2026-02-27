@@ -14,6 +14,14 @@ class Page extends Model
     use WithTree;
 
     const ENTITY_NAME = 'page';
+    const AVAILABLE_SORTS = [
+        'id',
+        'title',
+        'code',
+        'parent_id',
+        'created_at',
+        'updated_at',
+    ];
     protected $table = 'pages';
     protected $guarded = false;
     private ?PageService $menuService = null;
