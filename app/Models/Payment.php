@@ -10,6 +10,7 @@ class Payment extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'payment';
     protected $table = 'payments';
     protected $guarded = false;
 

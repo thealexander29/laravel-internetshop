@@ -10,6 +10,7 @@ class Color extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'color';
     protected $table = 'colors';
     protected $guarded = false;
 

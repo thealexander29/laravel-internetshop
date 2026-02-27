@@ -10,6 +10,7 @@ class Shipping extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'shipping';
     protected $table = 'shippings';
     protected $guarded = false;
 

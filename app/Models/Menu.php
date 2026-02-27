@@ -15,6 +15,7 @@ class Menu extends Model
     use WithFilterData;
     use WithTree;
 
+    const ENTITY_NAME = 'menu';
     const TYPE_CATALOG = 'catalog';
     const TYPE_HEADER = 'header';
     const TYPE_FOOTER_USEFUL = 'footer_useful';

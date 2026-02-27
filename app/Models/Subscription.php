@@ -13,6 +13,7 @@ class Subscription extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'subscription';
     protected $table = 'subscriptions';
     protected $guarded = false;
     private ?SubscriptionService $subscriptionService = null;

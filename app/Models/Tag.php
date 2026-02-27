@@ -10,6 +10,7 @@ class Tag extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'tag';
     protected $table = 'tags';
     protected $guarded = false;
 

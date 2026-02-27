@@ -20,6 +20,7 @@ class Product extends Model
     use WithBoolean;
     use WithFilterData;
 
+    const ENTITY_NAME = 'product';
     protected $table = 'products';
     protected $guarded = false;
     private ?ProductService $productService = null;

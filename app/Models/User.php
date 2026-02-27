@@ -20,6 +20,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use Notifiable;
     use WithFilterData;
 
+    const ENTITY_NAME = 'user';
     const GENDER_MALE = 1;
     const GENDER_FEMALE = 2;
     const ROLE_USER = 'user';

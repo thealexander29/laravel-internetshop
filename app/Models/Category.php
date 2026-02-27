@@ -18,6 +18,7 @@ class Category extends Model
     use WithFilterData;
     use WithTree;
 
+    const ENTITY_NAME = 'category';
     protected $table = 'categories';
     protected $guarded = false;
     private ?CategoryService $categoryService = null;

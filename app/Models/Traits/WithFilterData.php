@@ -47,6 +47,7 @@ trait WithFilterData
             }
             return $query->paginate($perPage, page: $page);
         } catch (\Exception $exception) {
+            redirect()->route(self::ENTITY_NAME . '.index')->send();
             return new LengthAwarePaginator(collect(), 0, self::getDefaultPageSize());
         }
     }

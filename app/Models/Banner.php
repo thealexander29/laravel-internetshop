@@ -15,6 +15,7 @@ class Banner extends Model
     use WithActive;
     use WithFilterData;
 
+    const ENTITY_NAME = 'banner';
     const TYPE_MAIN = 'main';
     const TYPE_TILE = 'tile';
     const TYPE_SECTION = 'section';

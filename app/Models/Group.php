@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Models\Traits\WithFilterData;
 use App\Services\Group\GroupService;
-use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +13,7 @@ class Group extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'group';
     protected $table = 'groups';
     protected $guarded = false;
     private ?GroupService $groupService = null;

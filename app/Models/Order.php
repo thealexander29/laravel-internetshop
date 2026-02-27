@@ -20,6 +20,7 @@ class Order extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'order';
     protected $table = 'orders';
     protected $guarded = false;
     private ?OrderService $orderService = null;

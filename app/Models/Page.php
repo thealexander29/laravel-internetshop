@@ -13,6 +13,7 @@ class Page extends Model
     use WithFilterData;
     use WithTree;
 
+    const ENTITY_NAME = 'page';
     protected $table = 'pages';
     protected $guarded = false;
     private ?PageService $menuService = null;

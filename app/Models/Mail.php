@@ -12,6 +12,7 @@ class Mail extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'mail';
     protected $table = 'mails';
     protected $guarded = false;
     private ?MailService $mailService = null;

@@ -10,6 +10,7 @@ class SubscriptionType extends Model
 {
     use WithFilterData;
 
+    const ENTITY_NAME = 'subscription_type';
     protected $table = 'subscription_types';
     protected $guarded = false;
 

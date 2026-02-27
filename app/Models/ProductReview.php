@@ -15,6 +15,7 @@ class ProductReview extends Model
     use WithActive;
     use WithFilterData;
 
+    const ENTITY_NAME = 'product_review';
     protected $table = 'product_reviews';
     protected $guarded = false;
     private ?ProductReviewService $productReviewService = null;
