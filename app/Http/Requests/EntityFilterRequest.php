@@ -6,6 +6,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class EntityFilterRequest extends FormRequest
 {
+    protected $redirect = '/admin';
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -22,10 +24,10 @@ class EntityFilterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'page'     => 'nullable|integer',
-            'per_page' => 'nullable|integer',
-            'sort'     => 'nullable|string',
-            'order'    => 'nullable|string',
+            'page'     => 'nullable',
+            'per_page' => 'nullable',
+            'sort'     => 'nullable',
+            'order'    => 'nullable',
         ];
     }
 }
