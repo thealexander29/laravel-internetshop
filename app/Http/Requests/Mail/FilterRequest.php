@@ -6,6 +6,8 @@ use App\Http\Requests\EntityFilterRequest;
 
 class FilterRequest extends EntityFilterRequest
 {
+    protected $redirect = '/admin/mails';
+
     /**
      * Determine if the user is authorized to make this request.
      */

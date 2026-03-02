@@ -6,6 +6,8 @@ use App\Http\Requests\EntityFilterRequest;
 
 class FilterRequest extends EntityFilterRequest
 {
+    protected $redirect = '/admin/product_reviews';
+
     /**
      * Determine if the user is authorized to make this request.
      */
