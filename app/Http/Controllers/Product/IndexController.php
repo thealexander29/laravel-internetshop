@@ -9,13 +9,17 @@ use App\Models\Color;
 use App\Models\Group;
 use App\Models\Product;
 use App\Models\Tag;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class IndexController extends Controller
 {
-    public function __invoke(FilterRequest $request): View
+    public function __invoke(FilterRequest $request): View|RedirectResponse
     {
         $data = Product::getData($request);
+        if (Product::isValidData($data) === false) {
+            return redirect()->route('product.index');
+        }
         $products = Product::getByData($data, true);
         $categories = Category::all();
         $tags = Tag::all();
