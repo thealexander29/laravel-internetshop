@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\SubscriptionType;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\EntityFilterRequest;
+use App\Http\Requests\SubscriptionType\FilterRequest;
 use App\Models\SubscriptionType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class IndexController extends Controller
 {
-    public function __invoke(EntityFilterRequest $request): View|RedirectResponse
+    public function __invoke(FilterRequest $request): View|RedirectResponse
     {
         $data = SubscriptionType::getData($request);
         if (SubscriptionType::isValidData($data) === false) {

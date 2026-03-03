@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Shipping;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\EntityFilterRequest;
+use App\Http\Requests\Shipping\FilterRequest;
 use App\Models\Shipping;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class IndexController extends Controller
 {
-    public function __invoke(EntityFilterRequest $request): View|RedirectResponse
+    public function __invoke(FilterRequest $request): View|RedirectResponse
     {
         $data = Shipping::getData($request);
         if (Shipping::isValidData($data) === false) {
