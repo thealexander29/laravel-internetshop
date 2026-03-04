@@ -134,8 +134,8 @@ class IndexTest extends TestCase
         $response->assertViewIs('tag.index');
         $response->assertSeeText('Теги');
         $tags = Tag::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
-        $response->assertSeeText($tags->pluck('id')->toArray());
-        $response->assertSeeText($tags->pluck('title')->toArray());
+        $response->assertSeeTextInOrder($tags->pluck('id')->toArray());
+        $response->assertSeeTextInOrder($tags->pluck('title')->toArray());
     }
 
     public function test_a_tag_index_with_invalid_types_of_sort_data_cannot_be_viewed(): void
