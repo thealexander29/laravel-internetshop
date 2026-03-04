@@ -18,7 +18,7 @@ class CategoryFactory extends Factory
     {
         return [
             'title'            => $this->faker->word,
-            'code'             => $this->faker->word,
+            'code'             => $this->faker->unique()->word(),
             'preview_image'    => $this->faker->imageUrl(),
             'background_image' => $this->faker->imageUrl(),
             'active'           => $this->faker->boolean(),
