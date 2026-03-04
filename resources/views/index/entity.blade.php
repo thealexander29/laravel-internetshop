@@ -1,6 +1,9 @@
 @if ($value)
+    @php
+        $entityValue = $value->title ?? $value->name;
+    @endphp
     <a href="{{ route($route, $value->id) }}" target="_blank">
-        [{{ $value->id }}] {{ $value->title ?? $value->name }}
+        <span data-{{ $field }}="{{ $entityValue }}">[{{ $value->id }}] {{ $entityValue }}</span>
     </a>
 @else
     Не выбрано

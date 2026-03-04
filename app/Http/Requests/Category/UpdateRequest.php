@@ -35,7 +35,7 @@ class UpdateRequest extends FormRequest
             'background_image_clear' => 'nullable|integer',
             'active'                 => 'nullable|integer',
             'sort'                   => 'nullable|integer',
-            'parent_id'              => 'nullable|integer',
+            'parent_id'              => 'nullable|integer|exists:categories,id',
         ];
     }
 }

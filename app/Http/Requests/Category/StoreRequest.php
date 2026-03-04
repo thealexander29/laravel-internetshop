@@ -28,7 +28,7 @@ class StoreRequest extends FormRequest
             'background_image' => 'nullable|file',
             'active'           => 'nullable|integer',
             'sort'             => 'nullable|integer',
-            'parent_id'        => 'nullable|integer',
+            'parent_id'        => 'nullable|integer|exists:categories,id',
         ];
     }
 }

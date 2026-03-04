@@ -1,0 +1,216 @@
+<?php
+
+namespace Tests\Feature\Category;
+
+use App\Models\Category;
+use App\Services\BaseService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Testing\File;
+use Illuminate\Support\Facades\Storage;
+
+class StoreTest extends TestCase
+{
+    use RefreshDatabase;
+    private const URI = '/admin/categories';
+
+    private function getUri(): string
+    {
+        return self::URI;
+    }
+
+    public function test_a_category_can_be_stored_by_admin(): void
+    {
+        $this->withoutExceptionHandling();
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_category',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $category = Category::query()->first();
+        $this->assertEquals($data['title'], $category->title);
+        $this->assertEquals($data['code'], $category->code);
+    }
+
+    public function test_a_category_cannot_be_stored_by_guest(): void
+    {
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_category',
+        ];
+        $response = $this->post($this->getUri(), $data);
+        $response->assertRedirect($this->getAdminLoginUri());
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_cannot_be_stored_by_user(): void
+    {
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_category',
+        ];
+        $response = $this->actingAsUser()->post($this->getUri(), $data);
+        $response->assertRedirect($this->getAdminLoginUri());
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_full_data_can_be_stored_by_admin(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::query()->create([
+            'title' => 'Parent category',
+            'code'  => 'parent_category',
+        ]);
+        $baseService = new BaseService();
+        $previewImage = File::create('test_preview_image.jpg');
+        $backgroundImage = File::create('test_background_image.jpg');
+        $data = [
+            'title'            => 'Test category',
+            'code'             => 'test_category',
+            'preview_image'    => $previewImage,
+            'background_image' => $backgroundImage,
+            'active'           => 1,
+            'sort'             => 0,
+            'parent_id'        => 1,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertDatabaseCount(self::DATABASE, 2);
+        $category = Category::query()->find(2);
+        $this->assertEquals($data['title'], $category->title);
+        $this->assertEquals($data['code'], $category->code);
+        $this->assertEquals($baseService->getImageFromStorage($previewImage), $category->preview_image);
+        Storage::disk($baseService->getStorageDisk())->assertExists($category->preview_image);
+        $this->assertEquals($baseService->getImageFromStorage($backgroundImage), $category->background_image);
+        Storage::disk($baseService->getStorageDisk())->assertExists($category->background_image);
+        $this->assertEquals($data['active'], $category->active);
+        $this->assertEquals($data['sort'], $category->sort);
+        $this->assertEquals($data['parent_id'], $category->parent_id);
+    }
+
+    public function test_a_category_with_empty_data_cannot_be_stored(): void
+    {
+        $response = $this->actingAsAdmin()->post($this->getUri());
+        $response->assertRedirectBackWithErrors(['title', 'code']);
+        $response->assertInvalid('title');
+        $response->assertInvalid('code');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_empty_title_cannot_be_stored(): void
+    {
+        $data = [
+            'title' => '',
+            'code'  => 'test_category',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('title');
+        $response->assertInvalid('title');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_invalid_type_of_title_cannot_be_stored(): void
+    {
+        $data = [
+            'title' => 123,
+            'code'  => 'test_category',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('title');
+        $response->assertInvalid('title');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_empty_code_cannot_be_stored(): void
+    {
+        $data = [
+            'title' => 'Test category',
+            'code'  => '',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('code');
+        $response->assertInvalid('code');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_invalid_type_of_code_cannot_be_stored(): void
+    {
+        $data = [
+            'title' => 'Test category 2',
+            'code'  => 123,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('code');
+        $response->assertInvalid('code');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_invalid_value_of_code_cannot_be_stored(): void
+    {
+        Category::query()->create([
+            'title' => 'Test category',
+            'code'  => 'test_category',
+        ]);
+        $data = [
+            'title' => 'Test category 2',
+            'code'  => 'test_category',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('code');
+        $response->assertInvalid('code');
+        $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
+    public function test_a_category_with_invalid_type_of_preview_image_cannot_be_stored(): void
+    {
+        $data = [
+            'title'         => 'Test category',
+            'code'          => 'test_category',
+            'preview_image' => 'test_preview_image',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('preview_image');
+        $response->assertInvalid('preview_image');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_invalid_type_of_background_image_cannot_be_stored(): void
+    {
+        $data = [
+            'title'            => 'Test category',
+            'code'             => 'test_category',
+            'background_image' => 'test_background_image',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('background_image');
+        $response->assertInvalid('background_image');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_invalid_type_of_parent_id_cannot_be_stored(): void
+    {
+        $data = [
+            'title'     => 'Test category',
+            'code'      => 'test_category',
+            'parent_id' => 'test',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('parent_id');
+        $response->assertInvalid('parent_id');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_invalid_value_of_parent_id_cannot_be_stored(): void
+    {
+        $data = [
+            'title'     => 'Test category',
+            'code'      => 'test_category',
+            'parent_id' => 10,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('parent_id');
+        $response->assertInvalid('parent_id');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+}
