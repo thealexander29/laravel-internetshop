@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Category;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -23,6 +24,7 @@ class CategoryFactory extends Factory
             'background_image' => $this->faker->imageUrl(),
             'active'           => $this->faker->boolean(),
             'sort'             => $this->faker->numberBetween(-1000, 1000),
+            'parent_id'        => Category::query()->count() > 0 ? Category::query()->get()->random()->id : null,
         ];
     }
 }

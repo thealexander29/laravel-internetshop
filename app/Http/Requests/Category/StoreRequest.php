@@ -26,7 +26,7 @@ class StoreRequest extends FormRequest
             'code'             => 'required|string|unique:categories,code',
             'preview_image'    => 'nullable|file',
             'background_image' => 'nullable|file',
-            'active'           => 'nullable|integer',
+            'active'           => 'nullable|boolean',
             'sort'             => 'nullable|integer',
             'parent_id'        => 'nullable|integer|exists:categories,id',
         ];

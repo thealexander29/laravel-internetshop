@@ -25,14 +25,14 @@ class UpdateTest extends TestCase
         $category = Category::factory()->create();
         $data = [
             'title' => 'Test category',
-            'code'  => 'invalid',
+            'code'  => 'test_code',
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirect($this->getShowUri($category->id));
-        $updatedCategory = Category::query()->first();
+        $updatedCategory = Category::query()->find($category->id);
+        $this->assertEquals($category->id, $updatedCategory->id);
         $this->assertEquals($data['title'], $updatedCategory->title);
         $this->assertEquals($data['code'], $updatedCategory->code);
-        $this->assertEquals($category->id, $updatedCategory->id);
     }
 
     public function test_a_category_cannot_be_updated_by_guest(): void
@@ -40,7 +40,7 @@ class UpdateTest extends TestCase
         $category = Category::factory()->create();
         $data = [
             'title' => 'Test category',
-            'code'  => 'invalid',
+            'code'  => 'test_code',
         ];
         $response = $this->patch($this->getUri($category->id), $data);
         $response->assertRedirect($this->getAdminLoginUri());
@@ -51,7 +51,7 @@ class UpdateTest extends TestCase
         $category = Category::factory()->create();
         $data = [
             'title' => 'Test category',
-            'code'  => 'invalid',
+            'code'  => 'test_code',
         ];
         $response = $this->actingAsUser()->patch($this->getUri($category->id), $data);
         $response->assertRedirect($this->getAdminLoginUri());
@@ -60,32 +60,24 @@ class UpdateTest extends TestCase
     public function test_a_category_with_full_data_can_be_updated(): void
     {
         $this->withoutExceptionHandling();
-        Category::query()->create([
-            'title' => 'Parent category',
-            'code'  => 'parent_category',
-        ]);
-        Category::query()->create([
-            'title' => 'Parent category 2',
-            'code'  => 'parent_category_2',
-        ]);
-        $category = Category::factory()->create([
-            'parent_id' => 1,
-        ]);
+        Category::factory(2)->create();
+        $category = Category::factory()->create();
         $baseService = new BaseService();
         $previewImage = File::create('test_preview_image.jpg');
         $backgroundImage = File::create('test_background_image.jpg');
         $data = [
             'title'            => 'Test category',
-            'code'             => 'invalid',
+            'code'             => 'test_code',
             'preview_image'    => $previewImage,
             'background_image' => $backgroundImage,
-            'active'           => 1,
-            'sort'             => 0,
+            'active'           => true,
+            'sort'             => 10,
             'parent_id'        => 2,
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirect($this->getShowUri($category->id));
-        $updatedCategory = Category::query()->find(3);
+        $updatedCategory = Category::query()->find($category->id);
+        $this->assertEquals($category->id, $updatedCategory->id);
         $this->assertEquals($data['title'], $updatedCategory->title);
         $this->assertEquals($data['code'], $updatedCategory->code);
         $this->assertEquals($baseService->getImageFromStorage($previewImage), $updatedCategory->preview_image);
@@ -95,7 +87,45 @@ class UpdateTest extends TestCase
         $this->assertEquals($data['active'], $updatedCategory->active);
         $this->assertEquals($data['sort'], $updatedCategory->sort);
         $this->assertEquals($data['parent_id'], $updatedCategory->parent_id);
+    }
+
+    public function test_a_category_with_clear_data_can_be_updated(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory()->create();
+        $category = Category::factory()->create([
+            'title'            => 'Test category',
+            'code'             => 'test_code',
+            'preview_image'    => 'test_preview_image.jpg',
+            'background_image' => 'test_background_image.jpg',
+            'active'           => true,
+            'sort'             => 10,
+            'parent_id'        => 1,
+        ]);
+        $this->assertNotEmpty($category->preview_image);
+        $this->assertNotEmpty($category->background_image);
+        $this->assertNotEmpty($category->active);
+        $this->assertNotEmpty($category->sort);
+        $this->assertNotEmpty($category->parent_id);
+        $data = [
+            'category_id'            => $category->id,
+            'title'                  => $category->title,
+            'code'                   => $category->code,
+            'preview_image_clear'    => true,
+            'background_image_clear' => true,
+            'active'                 => null,
+            'sort'                   => null,
+            'parent_id'              => null,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $updatedCategory = Category::query()->find($category->id);
         $this->assertEquals($category->id, $updatedCategory->id);
+        $this->assertEmpty($updatedCategory->preview_image);
+        $this->assertEmpty($updatedCategory->background_image);
+        $this->assertEmpty($updatedCategory->active);
+        $this->assertEmpty($updatedCategory->sort);
+        $this->assertEmpty($updatedCategory->parent_id);
     }
 
     public function test_a_category_with_empty_data_cannot_be_updated(): void
@@ -111,8 +141,9 @@ class UpdateTest extends TestCase
     {
         $category = Category::factory()->create();
         $data = [
-            'title' => '',
-            'code'  => 'invalid',
+            'category_id' => $category->id,
+            'title'       => '',
+            'code'        => $category->code,
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirectBackWithErrors('title');
@@ -123,8 +154,9 @@ class UpdateTest extends TestCase
     {
         $category = Category::factory()->create();
         $data = [
-            'title' => 123,
-            'code'  => 'invalid',
+            'category_id' => $category->id,
+            'title'       => 123,
+            'code'        => $category->code,
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirectBackWithErrors('title');
@@ -135,8 +167,9 @@ class UpdateTest extends TestCase
     {
         $category = Category::factory()->create();
         $data = [
-            'title' => 'Test category',
-            'code'  => '',
+            'category_id' => $category->id,
+            'title'       => $category->title,
+            'code'        => '',
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirectBackWithErrors('code');
@@ -147,8 +180,9 @@ class UpdateTest extends TestCase
     {
         $category = Category::factory()->create();
         $data = [
-            'title' => $category->title,
-            'code'  => 123,
+            'category_id' => $category->id,
+            'title'       => $category->title,
+            'code'        => 123,
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirectBackWithErrors('code');
@@ -159,12 +193,13 @@ class UpdateTest extends TestCase
     {
         Category::query()->create([
             'title' => 'Test category',
-            'code'  => 'invalid',
+            'code'  => 'test_code',
         ]);
         $category = Category::factory()->create();
         $data = [
-            'title' => $category->title,
-            'code'  => 'invalid',
+            'category_id' => $category->id,
+            'title'       => $category->title,
+            'code'        => 'test_code',
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirectBackWithErrors('code');
@@ -175,6 +210,7 @@ class UpdateTest extends TestCase
     {
         $category = Category::factory()->create();
         $data = [
+            'category_id'   => $category->id,
             'title'         => $category->title,
             'code'          => $category->code,
             'preview_image' => 'test_preview_image',
@@ -188,6 +224,7 @@ class UpdateTest extends TestCase
     {
         $category = Category::factory()->create();
         $data = [
+            'category_id'      => $category->id,
             'title'            => $category->title,
             'code'             => $category->code,
             'background_image' => 'test_background_image',
@@ -197,13 +234,42 @@ class UpdateTest extends TestCase
         $response->assertInvalid('background_image');
     }
 
+    public function test_a_category_with_invalid_type_of_active_cannot_be_updated(): void
+    {
+        $category = Category::factory()->create();
+        $data = [
+            'category_id' => $category->id,
+            'title'       => $category->title,
+            'code'        => $category->code,
+            'active'      => 'test_active',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response->assertRedirectBackWithErrors('active');
+        $response->assertInvalid('active');
+    }
+
+    public function test_a_category_with_invalid_type_of_sort_cannot_be_updated(): void
+    {
+        $category = Category::factory()->create();
+        $data = [
+            'category_id' => $category->id,
+            'title'       => $category->title,
+            'code'        => $category->code,
+            'sort'        => 'test_sort',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response->assertRedirectBackWithErrors('sort');
+        $response->assertInvalid('sort');
+    }
+
     public function test_a_category_with_invalid_type_of_parent_id_cannot_be_updated(): void
     {
         $category = Category::factory()->create();
         $data = [
-            'title'     => $category->title,
-            'code'      => $category->code,
-            'parent_id' => 'test',
+            'category_id' => $category->id,
+            'title'       => $category->title,
+            'code'        => $category->code,
+            'parent_id'   => 'test_parent_id',
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirectBackWithErrors('parent_id');
@@ -214,9 +280,10 @@ class UpdateTest extends TestCase
     {
         $category = Category::factory()->create();
         $data = [
-            'title'     => $category->title,
-            'code'      => $category->code,
-            'parent_id' => 10,
+            'category_id' => $category->id,
+            'title'       => $category->title,
+            'code'        => $category->code,
+            'parent_id'   => 10,
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
         $response->assertRedirectBackWithErrors('parent_id');
@@ -227,7 +294,7 @@ class UpdateTest extends TestCase
     {
         $data = [
             'title' => 'Test category',
-            'code'  => 'invalid',
+            'code'  => 'test_code',
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri('test'), $data);
         $response->assertNotFound();
@@ -237,7 +304,7 @@ class UpdateTest extends TestCase
     {
         $data = [
             'title' => 'Test category',
-            'code'  => 'invalid',
+            'code'  => 'test_code',
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri(10), $data);
         $response->assertNotFound();

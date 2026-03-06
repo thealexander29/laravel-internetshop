@@ -2,6 +2,7 @@
 
 namespace Tag;
 
+use App\Models\Product;
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Tag\TestCase;
@@ -39,6 +40,20 @@ class DeleteTest extends TestCase
         $response = $this->actingAsUser()->delete($this->getUri($tag->id));
         $response->assertRedirect($this->getAdminLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
+    public function test_a_tag_with_relation_to_the_product_can_be_deleted(): void
+    {
+        $this->withoutExceptionHandling();
+        $tag = Tag::factory()->create();
+        $products = Product::factory(2)->create();
+        $productIds = $products->pluck('id')->toArray();
+        $tag->products()->attach($productIds);
+        $response = $this->actingAsAdmin()->delete($this->getUri($tag->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertDatabaseCount(self::DATABASE, 0);
+        $this->assertDatabaseCount('product_tags', 0);
+        $this->assertDatabaseCount('products', 2);
     }
 
     public function test_a_tag_with_invalid_type_of_id_cannot_be_deleted(): void

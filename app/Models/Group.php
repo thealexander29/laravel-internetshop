@@ -5,12 +5,14 @@ namespace App\Models;
 use App\Models\Traits\WithFilterData;
 use App\Services\Group\GroupService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
 
 class Group extends Model
 {
+    use HasFactory;
     use WithFilterData;
 
     const ENTITY_NAME = 'group';

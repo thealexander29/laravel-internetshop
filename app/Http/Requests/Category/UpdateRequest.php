@@ -30,10 +30,10 @@ class UpdateRequest extends FormRequest
                 Rule::unique('categories')->ignore($this->category_id),
             ],
             'preview_image'          => 'nullable|file',
-            'preview_image_clear'    => 'nullable|integer',
+            'preview_image_clear'    => 'nullable|boolean',
             'background_image'       => 'nullable|file',
             'background_image_clear' => 'nullable|integer',
-            'active'                 => 'nullable|integer',
+            'active'                 => 'nullable|boolean',
             'sort'                   => 'nullable|integer',
             'parent_id'              => 'nullable|integer|exists:categories,id',
         ];

@@ -25,8 +25,9 @@ class UpdateTest extends TestCase
         ];
         $response = $this->actingAsAdmin()->patch($this->getUri($tag->id), $data);
         $response->assertRedirect($this->getShowUri($tag->id));
-        $tag = Tag::query()->first();
-        $this->assertEquals($data['title'], $tag->title);
+        $updatedTag = Tag::query()->find($tag->id);
+        $this->assertEquals($tag->id, $updatedTag->id);
+        $this->assertEquals($data['title'], $updatedTag->title);
     }
 
     public function test_a_tag_cannot_be_updated_by_guest(): void

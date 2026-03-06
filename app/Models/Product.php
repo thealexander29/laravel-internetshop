@@ -8,6 +8,7 @@ use App\Models\Traits\WithBoolean;
 use App\Models\Traits\WithFilterData;
 use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Cache;
 
 class Product extends Model
 {
+    use HasFactory;
     use WithActive;
     use WithBoolean;
     use WithFilterData;

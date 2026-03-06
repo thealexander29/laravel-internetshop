@@ -4,7 +4,6 @@ namespace Category;
 
 use App\Models\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Date;
 use Tests\Feature\Category\TestCase;
 
 class IndexTest extends TestCase

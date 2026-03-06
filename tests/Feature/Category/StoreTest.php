@@ -55,7 +55,7 @@ class StoreTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
-    public function test_a_category_with_full_data_can_be_stored_by_admin(): void
+    public function test_a_category_with_full_data_can_be_stored(): void
     {
         $this->withoutExceptionHandling();
         Category::query()->create([
@@ -70,7 +70,7 @@ class StoreTest extends TestCase
             'code'             => 'test_category',
             'preview_image'    => $previewImage,
             'background_image' => $backgroundImage,
-            'active'           => 1,
+            'active'           => true,
             'sort'             => 0,
             'parent_id'        => 1,
         ];
@@ -188,12 +188,38 @@ class StoreTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
+    public function test_a_category_with_invalid_type_of_active_cannot_be_stored(): void
+    {
+        $data = [
+            'title'     => 'Test category',
+            'code'      => 'test_category',
+            'active'    => 'test_active',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('active');
+        $response->assertInvalid('active');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_with_invalid_type_of_sort_cannot_be_stored(): void
+    {
+        $data = [
+            'title'     => 'Test category',
+            'code'      => 'test_category',
+            'sort'      => 'test_sort',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response->assertRedirectBackWithErrors('sort');
+        $response->assertInvalid('sort');
+        $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
     public function test_a_category_with_invalid_type_of_parent_id_cannot_be_stored(): void
     {
         $data = [
             'title'     => 'Test category',
             'code'      => 'test_category',
-            'parent_id' => 'test',
+            'parent_id' => 'test_parent_id',
         ];
         $response = $this->actingAsAdmin()->post($this->getUri(), $data);
         $response->assertRedirectBackWithErrors('parent_id');
