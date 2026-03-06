@@ -21,6 +21,7 @@ class DeleteTest extends TestCase
     {
         $this->withoutExceptionHandling();
         $category = Category::factory()->create();
+        $this->assertDatabaseCount(self::DATABASE, 1);
         $response = $this->actingAsAdmin()->delete($this->getUri($category->id));
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 0);

@@ -21,6 +21,7 @@ class DeleteTest extends TestCase
     {
         $this->withoutExceptionHandling();
         $tag = Tag::factory()->create();
+        $this->assertDatabaseCount(self::DATABASE, 1);
         $response = $this->actingAsAdmin()->delete($this->getUri($tag->id));
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -49,6 +50,8 @@ class DeleteTest extends TestCase
         $products = Product::factory(2)->create();
         $productIds = $products->pluck('id')->toArray();
         $tag->products()->attach($productIds);
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $this->assertDatabaseCount('product_tags', 2);
         $response = $this->actingAsAdmin()->delete($this->getUri($tag->id));
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 0);

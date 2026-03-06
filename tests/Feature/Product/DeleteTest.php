@@ -2,7 +2,9 @@
 
 namespace Product;
 
+use App\Models\Color;
 use App\Models\Product;
+use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Product\TestCase;
 
@@ -20,6 +22,7 @@ class DeleteTest extends TestCase
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create();
+        $this->assertDatabaseCount(self::DATABASE, 1);
         $response = $this->actingAsAdmin()->delete($this->getUri($product->id));
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -39,6 +42,38 @@ class DeleteTest extends TestCase
         $response = $this->actingAsUser()->delete($this->getUri($product->id));
         $response->assertRedirect($this->getAdminLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
+    public function test_a_product_with_relation_to_the_tag_can_be_deleted(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create();
+        $tags = Tag::factory(2)->create();
+        $tagIds = $tags->pluck('id')->toArray();
+        $product->tags()->attach($tagIds);
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $this->assertDatabaseCount('product_tags', 2);
+        $response = $this->actingAsAdmin()->delete($this->getUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertDatabaseCount(self::DATABASE, 0);
+        $this->assertDatabaseCount('product_tags', 0);
+        $this->assertDatabaseCount('tags', 2);
+    }
+
+    public function test_a_product_with_relation_to_the_color_can_be_deleted(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create();
+        $colors = Color::factory(2)->create();
+        $colorIds = $colors->pluck('id')->toArray();
+        $product->colors()->attach($colorIds);
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $this->assertDatabaseCount('color_products', 2);
+        $response = $this->actingAsAdmin()->delete($this->getUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertDatabaseCount(self::DATABASE, 0);
+        $this->assertDatabaseCount('color_products', 0);
+        $this->assertDatabaseCount('colors', 2);
     }
 
     public function test_a_product_with_invalid_type_of_id_cannot_be_deleted(): void
