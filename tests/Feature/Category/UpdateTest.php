@@ -1,23 +1,16 @@
 <?php
 
-namespace Category;
+namespace Tests\Feature\Category;
 
 use App\Models\Category;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
 use Illuminate\Support\Facades\Storage;
-use Tests\Feature\Category\TestCase;
 
 class UpdateTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI_TEMPLATE = '/admin/categories/{id}';
-
-    private function getUri(int|string $id): string
-    {
-        return str_replace('{id}', $id, self::URI_TEMPLATE);
-    }
 
     public function test_a_category_can_be_updated_by_admin(): void
     {
@@ -27,7 +20,7 @@ class UpdateTest extends TestCase
             'title' => 'Test category',
             'code'  => 'test_code',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirect($this->getShowUri($category->id));
         $updatedCategory = Category::query()->find($category->id);
         $this->assertEquals($category->id, $updatedCategory->id);
@@ -42,7 +35,7 @@ class UpdateTest extends TestCase
             'title' => 'Test category',
             'code'  => 'test_code',
         ];
-        $response = $this->patch($this->getUri($category->id), $data);
+        $response = $this->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
@@ -53,7 +46,7 @@ class UpdateTest extends TestCase
             'title' => 'Test category',
             'code'  => 'test_code',
         ];
-        $response = $this->actingAsUser()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsUser()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
@@ -74,7 +67,7 @@ class UpdateTest extends TestCase
             'sort'             => 10,
             'parent_id'        => 2,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirect($this->getShowUri($category->id));
         $updatedCategory = Category::query()->find($category->id);
         $this->assertEquals($category->id, $updatedCategory->id);
@@ -117,7 +110,7 @@ class UpdateTest extends TestCase
             'sort'                   => null,
             'parent_id'              => null,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirect($this->getShowUri($category->id));
         $updatedCategory = Category::query()->find($category->id);
         $this->assertEquals($category->id, $updatedCategory->id);
@@ -131,7 +124,7 @@ class UpdateTest extends TestCase
     public function test_a_category_with_empty_data_cannot_be_updated(): void
     {
         $category = Category::factory()->create();
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id));
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id));
         $response->assertRedirectBackWithErrors(['title', 'code']);
         $response->assertInvalid('title');
         $response->assertInvalid('code');
@@ -145,7 +138,7 @@ class UpdateTest extends TestCase
             'title'       => '',
             'code'        => $category->code,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
     }
@@ -158,7 +151,7 @@ class UpdateTest extends TestCase
             'title'       => 123,
             'code'        => $category->code,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
     }
@@ -171,7 +164,7 @@ class UpdateTest extends TestCase
             'title'       => $category->title,
             'code'        => '',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('code');
         $response->assertInvalid('code');
     }
@@ -184,7 +177,7 @@ class UpdateTest extends TestCase
             'title'       => $category->title,
             'code'        => 123,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('code');
         $response->assertInvalid('code');
     }
@@ -201,7 +194,7 @@ class UpdateTest extends TestCase
             'title'       => $category->title,
             'code'        => 'test_code',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('code');
         $response->assertInvalid('code');
     }
@@ -215,7 +208,7 @@ class UpdateTest extends TestCase
             'code'          => $category->code,
             'preview_image' => 'test_preview_image',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('preview_image');
         $response->assertInvalid('preview_image');
     }
@@ -229,7 +222,7 @@ class UpdateTest extends TestCase
             'code'             => $category->code,
             'background_image' => 'test_background_image',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('background_image');
         $response->assertInvalid('background_image');
     }
@@ -243,7 +236,7 @@ class UpdateTest extends TestCase
             'code'        => $category->code,
             'active'      => 'test_active',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('active');
         $response->assertInvalid('active');
     }
@@ -257,7 +250,7 @@ class UpdateTest extends TestCase
             'code'        => $category->code,
             'sort'        => 'test_sort',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('sort');
         $response->assertInvalid('sort');
     }
@@ -271,7 +264,7 @@ class UpdateTest extends TestCase
             'code'        => $category->code,
             'parent_id'   => 'test_parent_id',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('parent_id');
         $response->assertInvalid('parent_id');
     }
@@ -285,7 +278,7 @@ class UpdateTest extends TestCase
             'code'        => $category->code,
             'parent_id'   => 10,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($category->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirectBackWithErrors('parent_id');
         $response->assertInvalid('parent_id');
     }
@@ -296,7 +289,7 @@ class UpdateTest extends TestCase
             'title' => 'Test category',
             'code'  => 'test_code',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri('test'), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri('test'), $data);
         $response->assertNotFound();
     }
 
@@ -306,7 +299,7 @@ class UpdateTest extends TestCase
             'title' => 'Test category',
             'code'  => 'test_code',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri(10), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
         $response->assertNotFound();
     }
 }

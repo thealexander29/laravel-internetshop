@@ -22,7 +22,7 @@ class SubscribeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|email',
+            'email' => 'required|string|email',
             'type'  => 'required|string',
         ];
     }

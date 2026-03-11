@@ -23,8 +23,8 @@ class StoreRequest extends FormRequest
     {
         return [
             'cart'               => 'required|array',
-            'shipping_id'        => 'required|integer',
-            'payment_id'         => 'required|integer',
+            'shipping_id'        => 'required|integer|exists:shippings,id',
+            'payment_id'         => 'required|integer|exists:payments,id',
             'contact_name'       => 'required|string',
             'contact_surname'    => 'nullable|string',
             'contact_patronymic' => 'nullable|string',

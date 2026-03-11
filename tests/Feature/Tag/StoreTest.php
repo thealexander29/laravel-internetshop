@@ -8,12 +8,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 class StoreTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI = '/admin/tags';
-
-    private function getUri(): string
-    {
-        return self::URI;
-    }
 
     public function test_a_tag_can_be_stored_by_admin(): void
     {
@@ -21,7 +15,7 @@ class StoreTest extends TestCase
         $data = [
             'title' => 'Test tag',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
         $tag = Tag::query()->first();
@@ -33,7 +27,7 @@ class StoreTest extends TestCase
         $data = [
             'title' => 'Test tag',
         ];
-        $response = $this->post($this->getUri(), $data);
+        $response = $this->post($this->getStoreUri(), $data);
         $response->assertRedirect($this->getAdminLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
@@ -43,14 +37,14 @@ class StoreTest extends TestCase
         $data = [
             'title' => 'Test tag',
         ];
-        $response = $this->actingAsUser()->post($this->getUri(), $data);
+        $response = $this->actingAsUser()->post($this->getStoreUri(), $data);
         $response->assertRedirect($this->getAdminLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
     public function test_a_tag_with_empty_data_cannot_be_stored(): void
     {
-        $response = $this->actingAsAdmin()->post($this->getUri());
+        $response = $this->actingAsAdmin()->post($this->getStoreUri());
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -61,7 +55,7 @@ class StoreTest extends TestCase
         $data = [
             'title' => '',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -72,7 +66,7 @@ class StoreTest extends TestCase
         $data = [
             'title' => 123,
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
         $this->assertDatabaseCount(self::DATABASE, 0);

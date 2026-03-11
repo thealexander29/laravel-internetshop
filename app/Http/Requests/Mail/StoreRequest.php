@@ -24,7 +24,7 @@ class StoreRequest extends FormRequest
         return [
             'title'                => 'required|string',
             'content'              => 'required|string',
-            'subscription_type_id' => 'nullable|integer',
+            'subscription_type_id' => 'required|integer|exists:subscription_types,id',
             'send_at'              => 'nullable|date',
         ];
     }

@@ -1,27 +1,22 @@
 <?php
 
-namespace Category;
+namespace Tests\Feature\Category;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Category\TestCase;
 
 class CreateTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI = '/admin/categories/create';
-
-    private function getUri(): string
-    {
-        return self::URI;
-    }
 
     public function test_a_category_can_be_created_by_admin(): void
     {
         $this->withoutExceptionHandling();
-        $response = $this->actingAsAdmin()->get($this->getUri());
+        $response = $this->actingAsAdmin()->get($this->getCreateUri());
         $response->assertOk();
         $response->assertViewIs('category.create');
         $response->assertSeeText('Добавить категорию');
+        $response->assertSeeHtml($this->getStoreUri());
+        $response->assertSeeHtml('Добавить');
         $response->assertSeeHtml('title');
         $response->assertSeeHtml('code');
         $response->assertSeeHtml('preview_image');
@@ -33,13 +28,13 @@ class CreateTest extends TestCase
 
     public function test_a_category_cannot_be_created_by_guest(): void
     {
-        $response = $this->get($this->getUri());
+        $response = $this->get($this->getCreateUri());
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
     public function test_a_category_cannot_be_created_by_user(): void
     {
-        $response = $this->actingAsUser()->get($this->getUri());
+        $response = $this->actingAsUser()->get($this->getCreateUri());
         $response->assertRedirect($this->getAdminLoginUri());
     }
 }

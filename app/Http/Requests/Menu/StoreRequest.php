@@ -25,9 +25,9 @@ class StoreRequest extends FormRequest
             'title'     => 'required|string',
             'url'       => 'required|string',
             'type'      => 'required|string',
-            'active'    => 'nullable|integer',
+            'active'    => 'nullable|boolean',
             'sort'      => 'nullable|integer',
-            'parent_id' => 'nullable|integer',
+            'parent_id' => 'nullable|integer|exists:menus,id',
         ];
     }
 }

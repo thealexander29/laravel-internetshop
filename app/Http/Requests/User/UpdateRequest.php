@@ -29,7 +29,7 @@ class UpdateRequest extends FormRequest
                 'email',
                 Rule::unique('users')->ignore($this->user_id),
             ],
-            'password'   => 'nullable|string|confirmed',
+            'password'   => 'nullable|string|min:8|confirmed',
             'surname'    => 'nullable|string',
             'patronymic' => 'nullable|string',
             'age'        => 'nullable|integer',

@@ -17,23 +17,23 @@ abstract class TestCase extends BaseTestCase
     protected function makeUser(): User
     {
         return User::query()->firstOrcreate([
-            'email' => 'testuser@test.ru',
+            'email' => 'test_user@test.ru',
         ], [
             'name'     => 'Test User',
-            'email'    => 'testuser@test.ru',
-            'password' => 'testuser',
-            'role' => User::ROLE_USER,
+            'email'    => 'test_user@test.ru',
+            'password' => 'test_user',
+            'role'     => User::ROLE_USER,
         ]);
     }
 
     protected function makeManagerUser(): User
     {
         return User::query()->firstOrcreate([
-            'email' => 'testmanager@test.ru',
+            'email' => 'test_manager@test.ru',
         ], [
             'name'     => 'Test Manager',
-            'email'    => 'testmanager@test.ru',
-            'password' => 'testmanager',
+            'email'    => 'test_manager@test.ru',
+            'password' => 'test_manager',
             'role'     => User::ROLE_MANAGER,
         ]);
     }
@@ -41,11 +41,11 @@ abstract class TestCase extends BaseTestCase
     protected function makeAdminUser(): User
     {
         return User::query()->firstOrcreate([
-            'email' => 'testadmin@test.ru',
+            'email' => 'test_admin@test.ru',
         ], [
             'name'     => 'Test Admin',
-            'email'    => 'testadmin@test.ru',
-            'password' => 'testadmin',
+            'email'    => 'test_admin@test.ru',
+            'password' => 'test_admin',
             'role'     => User::ROLE_ADMIN,
         ]);
     }
@@ -53,11 +53,11 @@ abstract class TestCase extends BaseTestCase
     protected function makeSuperAdminUser(): User
     {
         return User::query()->firstOrcreate([
-            'email' => 'testsuperadmin@test.ru',
+            'email' => 'test_superadmin@test.ru',
         ], [
             'name'     => 'Test Super Admin',
-            'email'    => 'testsuperadmin@test.ru',
-            'password' => 'testsuperadmin',
+            'email'    => 'test_superadmin@test.ru',
+            'password' => 'test_superadmin',
             'role'     => User::ROLE_SUPERADMIN,
         ]);
     }

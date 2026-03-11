@@ -22,8 +22,8 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'shipping_id'     => 'required|integer',
-            'payment_id'      => 'required|integer',
+            'shipping_id'     => 'required|integer|exists:shippings,id',
+            'payment_id'      => 'required|integer|exists:payments,id',
             'contact_address' => 'nullable|string',
         ];
     }

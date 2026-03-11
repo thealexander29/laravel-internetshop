@@ -1,6 +1,6 @@
 <?php
 
-namespace Product;
+namespace Tests\Feature\Product;
 
 use App\Models\Category;
 use App\Models\Color;
@@ -9,7 +9,6 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Product\TestCase;
 
 class IndexTest extends TestCase
 {
@@ -23,6 +22,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeText($products->pluck('id')->toArray());
         $response->assertSeeText($products->pluck('title')->toArray());
         $response->assertSeeText($products->pluck('sku')->toArray());
@@ -55,6 +56,8 @@ class IndexTest extends TestCase
         $response = $this->actingAsAdmin()->get($this->getIndexUri());
         $response->assertOk();
         $response->assertViewIs('product.index');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeText('Результаты не найдены');
     }
 
@@ -106,6 +109,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $filter = Product::getFilter($data);
         $products = Product::query()->orderBy($sort, $order)->filter($filter)->paginate($perPage, page: $page);
         $this->assertEquals($products->pluck('id')->toArray(), [$product->id]);
@@ -141,6 +146,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $products = Product::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
         $response->assertSeeText($products->pluck('id')->toArray());
         $response->assertSeeText($products->pluck('title')->toArray());
@@ -186,6 +193,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $products = Product::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
         $response->assertSeeTextInOrder($products->pluck('id')->toArray());
         $response->assertSeeTextInOrder($products->pluck('title')->toArray());
@@ -226,6 +235,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
     }
@@ -253,6 +264,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-title=\"{$product->title}\"");
         $response->assertSeeHtml("data-id=\"{$product2->id}\"");
@@ -275,6 +288,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-id=\"{$product2->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
@@ -294,6 +309,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-id=\"{$product2->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
@@ -313,6 +330,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-sku=\"{$product->sku}\"");
         $response->assertSeeHtml("data-id=\"{$product2->id}\"");
@@ -345,6 +364,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$productFrom->id}\"");
         $response->assertSeeHtml("data-price=\"{$productFrom->price}\"");
         $response->assertSeeHtml("data-id=\"{$productBetween->id}\"");
@@ -381,6 +402,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$productFrom->id}\"");
         $response->assertSeeHtml("data-count=\"{$productFrom->count}\"");
         $response->assertSeeHtml("data-id=\"{$productBetween->id}\"");
@@ -415,6 +438,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
     }
@@ -441,6 +466,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
     }
@@ -467,6 +494,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-activeTitle=\"{$product->activeTitle}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
@@ -500,6 +529,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-category=\"{$product->category->title}\"");
         $response->assertSeeHtml("data-id=\"{$product2->id}\"");
@@ -539,6 +570,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-id=\"{$product2->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
@@ -575,6 +608,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-id=\"{$product2->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
@@ -607,6 +642,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$product->id}\"");
         $response->assertSeeHtml("data-id=\"{$product2->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherProduct->id}\"");
@@ -636,6 +673,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$productFrom->id}\"");
         $response->assertSeeHtml("data-sort=\"{$productFrom->sort}\"");
         $response->assertSeeHtml("data-id=\"{$productBetween->id}\"");
@@ -674,6 +713,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$productFrom->id}\"");
         $response->assertSeeHtml("data-created_at=\"{$productFrom->created_at}\"");
         $response->assertSeeHtml("data-id=\"{$productBetween->id}\"");
@@ -712,6 +753,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.index');
         $response->assertSeeText('Продукты');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$productFrom->id}\"");
         $response->assertSeeHtml("data-updated_at=\"{$productFrom->updated_at}\"");
         $response->assertSeeHtml("data-id=\"{$productBetween->id}\"");

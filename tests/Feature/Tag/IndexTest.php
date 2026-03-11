@@ -1,10 +1,9 @@
 <?php
 
-namespace Tag;
+namespace Tests\Feature\Tag;
 
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Tag\TestCase;
 
 class IndexTest extends TestCase
 {
@@ -18,6 +17,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('tag.index');
         $response->assertSeeText('Теги');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeText($tags->pluck('id')->toArray());
         $response->assertSeeText($tags->pluck('title')->toArray());
         $response->assertSeeText($tags->pluck('created_at')->toArray());
@@ -42,6 +43,8 @@ class IndexTest extends TestCase
         $response = $this->actingAsAdmin()->get($this->getIndexUri());
         $response->assertOk();
         $response->assertViewIs('tag.index');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeText('Результаты не найдены');
     }
 
@@ -63,6 +66,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('tag.index');
         $response->assertSeeText('Теги');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $tags = Tag::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
         $response->assertSeeText($tags->pluck('id')->toArray());
         $response->assertSeeText($tags->pluck('title')->toArray());
@@ -88,6 +93,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('tag.index');
         $response->assertSeeText('Теги');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $tags = Tag::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
         $response->assertSeeText($tags->pluck('id')->toArray());
         $response->assertSeeText($tags->pluck('title')->toArray());
@@ -133,6 +140,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('tag.index');
         $response->assertSeeText('Теги');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $tags = Tag::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
         $response->assertSeeTextInOrder($tags->pluck('id')->toArray());
         $response->assertSeeTextInOrder($tags->pluck('title')->toArray());

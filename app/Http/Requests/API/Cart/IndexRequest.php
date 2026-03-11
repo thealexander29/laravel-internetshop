@@ -23,8 +23,8 @@ class IndexRequest extends FormRequest
     {
         return [
             'cart'        => 'required|array',
-            'shipping_id' => 'nullable|integer',
-            'payment_id'  => 'nullable|integer',
+            'shipping_id' => 'nullable|integer|exists:shippings,id',
+            'payment_id'  => 'nullable|integer|exists:payments,id',
         ];
     }
 }

@@ -1,10 +1,9 @@
 <?php
 
-namespace Category;
+namespace Tests\Feature\Category;
 
 use App\Models\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Category\TestCase;
 
 class IndexTest extends TestCase
 {
@@ -18,6 +17,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeText($categories->pluck('id')->toArray());
         $response->assertSeeText($categories->pluck('title')->toArray());
         $response->assertSeeText($categories->pluck('code')->toArray());
@@ -48,6 +49,8 @@ class IndexTest extends TestCase
         $response = $this->actingAsAdmin()->get($this->getIndexUri());
         $response->assertOk();
         $response->assertViewIs('category.index');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeText('Результаты не найдены');
     }
 
@@ -86,6 +89,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $filter = Category::getFilter($data);
         $categories = Category::query()->orderBy($sort, $order)->filter($filter)->paginate($perPage, page: $page);
         $this->assertEquals($categories->pluck('id')->toArray(), [$category->id]);
@@ -119,6 +124,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $categories = Category::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
         $response->assertSeeText($categories->pluck('id')->toArray());
         $response->assertSeeText($categories->pluck('title')->toArray());
@@ -164,6 +171,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $categories = Category::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
         $response->assertSeeTextInOrder($categories->pluck('id')->toArray());
         $response->assertSeeTextInOrder($categories->pluck('title')->toArray());
@@ -204,6 +213,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$category->id}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherCategory->id}\"");
     }
@@ -231,6 +242,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$category->id}\"");
         $response->assertSeeHtml("data-title=\"{$category->title}\"");
         $response->assertSeeHtml("data-id=\"{$category2->id}\"");
@@ -261,6 +274,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$category->id}\"");
         $response->assertSeeHtml("data-code=\"{$category->code}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherCategory->id}\"");
@@ -295,6 +310,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$category->id}\"");
         $response->assertSeeHtml("data-parent=\"{$category->parent->title}\"");
         $response->assertSeeHtml("data-id=\"{$category2->id}\"");
@@ -325,6 +342,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$category->id}\"");
         $response->assertSeeHtml("data-activeTitle=\"{$category->activeTitle}\"");
         $response->assertDontSeeHtml("data-id=\"{$anotherCategory->id}\"");
@@ -355,6 +374,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$categoryFrom->id}\"");
         $response->assertSeeHtml("data-sort=\"{$categoryFrom->sort}\"");
         $response->assertSeeHtml("data-id=\"{$categoryBetween->id}\"");
@@ -393,6 +414,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$categoryFrom->id}\"");
         $response->assertSeeHtml("data-created_at=\"{$categoryFrom->created_at}\"");
         $response->assertSeeHtml("data-id=\"{$categoryBetween->id}\"");
@@ -431,6 +454,8 @@ class IndexTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.index');
         $response->assertSeeText('Категории');
+        $response->assertSeeHtml($this->getCreateUri());
+        $response->assertSeeText('Добавить');
         $response->assertSeeHtml("data-id=\"{$categoryFrom->id}\"");
         $response->assertSeeHtml("data-updated_at=\"{$categoryFrom->updated_at}\"");
         $response->assertSeeHtml("data-id=\"{$categoryBetween->id}\"");

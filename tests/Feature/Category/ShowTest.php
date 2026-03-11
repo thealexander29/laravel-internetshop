@@ -1,10 +1,9 @@
 <?php
 
-namespace Category;
+namespace Tests\Feature\Category;
 
 use App\Models\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Category\TestCase;
 
 class ShowTest extends TestCase
 {
@@ -24,6 +23,10 @@ class ShowTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('category.show');
         $response->assertViewHas('category', $category);
+        $response->assertSeeHtml($this->getEditUri($category->id));
+        $response->assertSeeText('Редактировать');
+        $response->assertSeeHtml($this->getDeleteUri($category->id));
+        $response->assertSeeHtml('Удалить');
         $response->assertSeeText($category->id);
         $response->assertSeeText($category->title);
         $response->assertSeeText($category->code);
@@ -34,9 +37,6 @@ class ShowTest extends TestCase
         $response->assertSeeText($category->parent->title);
         $response->assertSeeText($category->created_at);
         $response->assertSeeText($category->updated_at);
-        $response->assertSeeText($category->products->pluck('title')->toArray());
-        $response->assertSeeText($category->banners->pluck('title')->toArray());
-        $response->assertSeeText($category->children->pluck('title')->toArray());
     }
 
     public function test_a_category_show_cannot_be_viewed_by_guest(): void

@@ -1,29 +1,22 @@
 <?php
 
-namespace Product;
+namespace Tests\Feature\Product;
 
 use App\Models\Color;
 use App\Models\Product;
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Product\TestCase;
 
 class DeleteTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI_TEMPLATE = '/admin/products/{id}';
-
-    private function getUri(int|string $id): string
-    {
-        return str_replace('{id}', $id, self::URI_TEMPLATE);
-    }
 
     public function test_a_product_can_be_deleted_by_admin(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create();
         $this->assertDatabaseCount(self::DATABASE, 1);
-        $response = $this->actingAsAdmin()->delete($this->getUri($product->id));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
@@ -31,7 +24,7 @@ class DeleteTest extends TestCase
     public function test_a_product_cannot_be_deleted_by_guest(): void
     {
         $product = Product::factory()->create();
-        $response = $this->delete($this->getUri($product->id));
+        $response = $this->delete($this->getDeleteUri($product->id));
         $response->assertRedirect($this->getAdminLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
@@ -39,7 +32,7 @@ class DeleteTest extends TestCase
     public function test_a_product_cannot_be_deleted_by_user(): void
     {
         $product = Product::factory()->create();
-        $response = $this->actingAsUser()->delete($this->getUri($product->id));
+        $response = $this->actingAsUser()->delete($this->getDeleteUri($product->id));
         $response->assertRedirect($this->getAdminLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
@@ -53,7 +46,7 @@ class DeleteTest extends TestCase
         $product->tags()->attach($tagIds);
         $this->assertDatabaseCount(self::DATABASE, 1);
         $this->assertDatabaseCount('product_tags', 2);
-        $response = $this->actingAsAdmin()->delete($this->getUri($product->id));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
         $this->assertDatabaseCount('product_tags', 0);
@@ -69,7 +62,7 @@ class DeleteTest extends TestCase
         $product->colors()->attach($colorIds);
         $this->assertDatabaseCount(self::DATABASE, 1);
         $this->assertDatabaseCount('color_products', 2);
-        $response = $this->actingAsAdmin()->delete($this->getUri($product->id));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
         $this->assertDatabaseCount('color_products', 0);
@@ -78,13 +71,13 @@ class DeleteTest extends TestCase
 
     public function test_a_product_with_invalid_type_of_id_cannot_be_deleted(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getUri('test'));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri('test'));
         $response->assertNotFound();
     }
 
     public function test_a_product_with_invalid_value_of_id_cannot_be_deleted(): void
     {
-        $response = $this->actingAsAdmin()->delete($this->getUri(10));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri(10));
         $response->assertNotFound();
     }
 }

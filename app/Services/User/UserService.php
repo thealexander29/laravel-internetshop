@@ -4,11 +4,13 @@ namespace App\Services\User;
 
 use App\Models\Subscription;
 use App\Models\User;
+use App\Policies\UserPolicy;
 use App\Services\BaseService;
 use App\Services\SubscriptionType\SubscriptionTypeService;
 use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class UserService extends BaseService implements UserServiceInterface
 {
@@ -89,7 +91,7 @@ class UserService extends BaseService implements UserServiceInterface
     private function getUserFormData(): array
     {
         $userDataService = $this->getUserDataService();
-        return [
+        $data = [
             'name'       => $userDataService->getName(),
             'surname'    => $userDataService->getSurname(),
             'patronymic' => $userDataService->getPatronymic(),
@@ -98,9 +100,20 @@ class UserService extends BaseService implements UserServiceInterface
             'gender'     => $userDataService->getGender() ?? 0,
             'address'    => $userDataService->getAddress(),
             'password'   => $userDataService->getPassword(),
-            'role'       => $userDataService->getRole(),
-            'balance'    => $userDataService->getBalance() ?? 0,
         ];
+        $userPolicy = new UserPolicy();
+        if ($userPolicy->canSetRole(auth()->user())) {
+            $data['role'] = $userDataService->getRole() ?? $this->getDefaultRole();
+        }
+        if ($userPolicy->canSetBalance(auth()->user())) {
+            $data['balance'] = $userDataService->getBalance() ?? 0;
+        }
+        return $data;
+    }
+
+    private function getDefaultRole(): string
+    {
+        return User::getDefaultRole();
     }
 
     public function storeUser(): User|false

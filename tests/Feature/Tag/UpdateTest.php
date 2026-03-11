@@ -1,20 +1,13 @@
 <?php
 
-namespace Tag;
+namespace Tests\Feature\Tag;
 
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Tag\TestCase;
 
 class UpdateTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI_TEMPLATE = '/admin/tags/{id}';
-
-    private function getUri(int|string $id): string
-    {
-        return str_replace('{id}', $id, self::URI_TEMPLATE);
-    }
 
     public function test_a_tag_can_be_updated_by_admin(): void
     {
@@ -23,7 +16,7 @@ class UpdateTest extends TestCase
         $data = [
             'title' => 'Test tag',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($tag->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($tag->id), $data);
         $response->assertRedirect($this->getShowUri($tag->id));
         $updatedTag = Tag::query()->find($tag->id);
         $this->assertEquals($tag->id, $updatedTag->id);
@@ -36,7 +29,7 @@ class UpdateTest extends TestCase
         $data = [
             'title' => 'Test tag',
         ];
-        $response = $this->patch($this->getUri($tag->id), $data);
+        $response = $this->patch($this->getUpdateUri($tag->id), $data);
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
@@ -46,14 +39,14 @@ class UpdateTest extends TestCase
         $data = [
             'title' => 'Test tag',
         ];
-        $response = $this->actingAsUser()->patch($this->getUri($tag->id), $data);
+        $response = $this->actingAsUser()->patch($this->getUpdateUri($tag->id), $data);
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
     public function test_a_tag_with_empty_data_cannot_be_updated(): void
     {
         $tag = Tag::factory()->create();
-        $response = $this->actingAsAdmin()->patch($this->getUri($tag->id));
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($tag->id));
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
     }
@@ -64,7 +57,7 @@ class UpdateTest extends TestCase
         $data = [
             'title' => '',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($tag->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($tag->id), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
     }
@@ -75,7 +68,7 @@ class UpdateTest extends TestCase
         $data = [
             'title' => 123,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($tag->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($tag->id), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
     }
@@ -85,7 +78,7 @@ class UpdateTest extends TestCase
         $data = [
             'title' => 'Test tag',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri('test'), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri('test'), $data);
         $response->assertNotFound();
     }
 
@@ -94,7 +87,7 @@ class UpdateTest extends TestCase
         $data = [
             'title' => 'Test tag',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri(10), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
         $response->assertNotFound();
     }
 }

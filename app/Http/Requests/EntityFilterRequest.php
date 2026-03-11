@@ -24,10 +24,10 @@ class EntityFilterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'page'     => 'nullable',
-            'per_page' => 'nullable',
-            'sort'     => 'nullable',
-            'order'    => 'nullable',
+            'page'     => 'nullable|integer',
+            'per_page' => 'nullable|integer',
+            'sort'     => 'nullable|string',
+            'order'    => 'nullable|string',
         ];
     }
 }

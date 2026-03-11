@@ -25,7 +25,7 @@ class UpdateRequest extends FormRequest
             'title'            => 'required|string',
             'code'             => 'required|string',
             'background_image' => 'nullable|file',
-            'parent_id'        => 'nullable|integer',
+            'parent_id'        => 'nullable|integer|exists:pages,id',
             'content'          => 'nullable|string',
         ];
     }

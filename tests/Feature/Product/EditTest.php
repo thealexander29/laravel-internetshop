@@ -1,6 +1,6 @@
 <?php
 
-namespace Product;
+namespace Tests\Feature\Product;
 
 use App\Models\Category;
 use App\Models\Color;
@@ -9,17 +9,10 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Product\TestCase;
 
 class EditTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI_TEMPLATE = '/admin/products/{id}/edit';
-
-    private function getUri(int|string $id): string
-    {
-        return str_replace('{id}', $id, self::URI_TEMPLATE);
-    }
 
     public function test_a_product_can_be_edited_by_admin(): void
     {
@@ -39,10 +32,12 @@ class EditTest extends TestCase
         ProductImage::factory(2)->create([
             'product_id' => $product->id,
         ]);
-        $response = $this->actingAsAdmin()->get($this->getUri($product->id));
+        $response = $this->actingAsAdmin()->get($this->getEditUri($product->id));
         $response->assertOk();
         $response->assertViewIs('product.edit');
         $response->assertSeeText('Редактировать продукт');
+        $response->assertSeeHtml($this->getUpdateUri($category->id));
+        $response->assertSeeHtml('Редактировать');
         $response->assertSeeHtml('title');
         $response->assertSeeHtml('description');
         $response->assertSeeHtml('content');
@@ -82,26 +77,26 @@ class EditTest extends TestCase
     public function test_a_product_cannot_be_edited_by_guest(): void
     {
         $product = Product::factory()->create();
-        $response = $this->get($this->getUri($product->id));
+        $response = $this->get($this->getEditUri($product->id));
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
     public function test_a_product_cannot_be_edited_by_user(): void
     {
         $product = Product::factory()->create();
-        $response = $this->actingAsUser()->get($this->getUri($product->id));
+        $response = $this->actingAsUser()->get($this->getEditUri($product->id));
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
     public function test_a_product_with_invalid_type_of_id_cannot_be_edited(): void
     {
-        $response = $this->actingAsAdmin()->get($this->getUri('test'));
+        $response = $this->actingAsAdmin()->get($this->getEditUri('test'));
         $response->assertNotFound();
     }
 
     public function test_a_product_with_invalid_value_of_id_cannot_be_edited(): void
     {
-        $response = $this->actingAsAdmin()->get($this->getUri(10));
+        $response = $this->actingAsAdmin()->get($this->getEditUri(10));
         $response->assertNotFound();
     }
 }

@@ -6,18 +6,14 @@ use App\Jobs\User\RegisterJob;
 use App\Models\User;
 use Exception;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-use function Symfony\Component\Translation\t;
 
 class AuthService extends UserService implements AuthServiceInterface
 {
-    private const TOKEN_TYPE = 'Bearer';
-
     public function __construct(?UserDataService $userDataService = null, bool $withoutAuth = false)
     {
         $user = $withoutAuth ? null : Auth::user();
@@ -106,7 +102,6 @@ class AuthService extends UserService implements AuthServiceInterface
                 throw new Exception('Не удалось выполнить register');
             }
             $this->setUser($user);
-            event(new Registered($user));
             dispatch(new RegisterJob($user));
             DB::commit();
         } catch (Exception $exception) {

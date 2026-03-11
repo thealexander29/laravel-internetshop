@@ -27,7 +27,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return $user->isSuperAdmin();
     }
 
     /**
@@ -62,12 +62,12 @@ class UserPolicy
         return $user->isSuperAdmin() || $this->isAuthorizedUser($user, $model);
     }
 
-    public function canSetRole(User $user, User $model): bool
+    public function canSetRole(User $user): bool
     {
         return $user->isSuperAdmin();
     }
 
-    public function canSetBalance(User $user, User $model): bool
+    public function canSetBalance(User $user): bool
     {
         return $user->isSuperAdmin();
     }

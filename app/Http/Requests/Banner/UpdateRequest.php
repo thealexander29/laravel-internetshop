@@ -27,10 +27,10 @@ class UpdateRequest extends FormRequest
             'content'     => 'nullable|string',
             'button_text' => 'nullable|string',
             'button_url'  => 'nullable|string',
-            'product_id'  => 'nullable|integer',
-            'category_id' => 'nullable|integer',
+            'product_id'  => 'nullable|integer|exists:products,id',
+            'category_id' => 'nullable|integer|exists:categories,id',
             'type'        => 'nullable|string',
-            'active'      => 'nullable|integer',
+            'active'      => 'nullable|boolean',
             'sort'        => 'nullable|integer',
         ];
     }

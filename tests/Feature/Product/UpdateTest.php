@@ -1,29 +1,21 @@
 <?php
 
-namespace Product;
+namespace Tests\Feature\Product;
 
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Group;
 use App\Models\Product;
 use App\Models\ProductImage;
-use App\Models\ProductTag;
 use App\Models\Tag;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
 use Illuminate\Support\Facades\Storage;
-use Tests\Feature\Product\TestCase;
 
 class UpdateTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI_TEMPLATE = '/admin/products/{id}';
-
-    private function getUri(int|string $id): string
-    {
-        return str_replace('{id}', $id, self::URI_TEMPLATE);
-    }
 
     public function test_a_product_can_be_updated_by_admin(): void
     {
@@ -35,7 +27,7 @@ class UpdateTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirect($this->getShowUri($product->id));
         $updatedProduct = Product::query()->find($product->id);
         $this->assertEquals($product->id, $updatedProduct->id);
@@ -54,7 +46,7 @@ class UpdateTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->patch($this->getUri($product->id), $data);
+        $response = $this->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
@@ -67,7 +59,7 @@ class UpdateTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsUser()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsUser()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
@@ -104,7 +96,7 @@ class UpdateTest extends TestCase
             'group_id'       => $group->id,
             'product_images' => $productImages,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirect($this->getShowUri($product->id));
         $updatedProduct = Product::query()->find($product->id);
         $this->assertEquals($product->id, $updatedProduct->id);
@@ -198,7 +190,7 @@ class UpdateTest extends TestCase
             'group_id'             => null,
             'product_images_clear' => $productImagesClear,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirect($this->getShowUri($product->id));
         $updatedProduct = Product::query()->find($product->id);
         $this->assertEquals($product->id, $updatedProduct->id);
@@ -220,7 +212,7 @@ class UpdateTest extends TestCase
     public function test_a_product_with_empty_data_cannot_be_updated(): void
     {
         $product = Product::factory()->create();
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id));
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id));
         $response->assertRedirectBackWithErrors(['title', 'description', 'content', 'sku']);
         $response->assertInvalid('title');
         $response->assertInvalid('description');
@@ -238,7 +230,7 @@ class UpdateTest extends TestCase
             'content'     => $product->content,
             'sku'         => $product->sku,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
     }
@@ -253,7 +245,7 @@ class UpdateTest extends TestCase
             'content'     => $product->content,
             'sku'         => $product->sku,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
     }
@@ -268,7 +260,7 @@ class UpdateTest extends TestCase
             'content'     => $product->content,
             'sku'         => $product->sku,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('description');
         $response->assertInvalid('description');
     }
@@ -283,7 +275,7 @@ class UpdateTest extends TestCase
             'content'     => $product->content,
             'sku'         => $product->sku,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('description');
         $response->assertInvalid('description');
     }
@@ -298,7 +290,7 @@ class UpdateTest extends TestCase
             'content'     => '',
             'sku'         => $product->sku,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('content');
         $response->assertInvalid('content');
     }
@@ -313,7 +305,7 @@ class UpdateTest extends TestCase
             'content'     => 123,
             'sku'         => $product->sku,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('content');
         $response->assertInvalid('content');
     }
@@ -328,7 +320,7 @@ class UpdateTest extends TestCase
             'content'     => $product->content,
             'sku'         => '',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('sku');
         $response->assertInvalid('sku');
     }
@@ -343,7 +335,7 @@ class UpdateTest extends TestCase
             'content'     => $product->content,
             'sku'         => 123,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('sku');
         $response->assertInvalid('sku');
     }
@@ -364,7 +356,7 @@ class UpdateTest extends TestCase
             'content'     => $product->content,
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('sku');
         $response->assertInvalid('sku');
     }
@@ -380,7 +372,7 @@ class UpdateTest extends TestCase
             'sku'           => $product->sku,
             'preview_image' => 'test_preview_image',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('preview_image');
         $response->assertInvalid('preview_image');
     }
@@ -396,7 +388,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'price'       => 'test_price',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('price');
         $response->assertInvalid('price');
     }
@@ -412,7 +404,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'old_price'   => 'test_old_price',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('old_price');
         $response->assertInvalid('old_price');
     }
@@ -428,7 +420,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'count'       => 'test_count',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('count');
         $response->assertInvalid('count');
     }
@@ -444,7 +436,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'new'         => 'test_new',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('new');
         $response->assertInvalid('new');
     }
@@ -460,7 +452,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'hit'         => 'test_hit',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('hit');
         $response->assertInvalid('hit');
     }
@@ -476,7 +468,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'active'      => 'test_active',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('active');
         $response->assertInvalid('active');
     }
@@ -492,7 +484,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'sort'        => 'test_sort',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('sort');
         $response->assertInvalid('sort');
     }
@@ -508,7 +500,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'category_id' => 'test_category_id',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('category_id');
         $response->assertInvalid('category_id');
     }
@@ -524,7 +516,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'category_id' => 10,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('category_id');
         $response->assertInvalid('category_id');
     }
@@ -540,7 +532,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'tag_ids'     => 'test_tag_ids',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('tag_ids');
         $response->assertInvalid('tag_ids');
     }
@@ -556,7 +548,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'tag_ids'     => [10, 20],
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('tag_ids');
         $response->assertInvalid('tag_ids');
     }
@@ -572,7 +564,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'color_ids'   => 'test_color_ids',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('color_ids');
         $response->assertInvalid('color_ids');
     }
@@ -588,7 +580,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'color_ids'   => [10, 20],
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('color_ids');
         $response->assertInvalid('color_ids');
     }
@@ -604,7 +596,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'group_id'    => 'test_group_id',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('group_id');
         $response->assertInvalid('group_id');
     }
@@ -620,7 +612,7 @@ class UpdateTest extends TestCase
             'sku'         => $product->sku,
             'group_id'    => 10,
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('group_id');
         $response->assertInvalid('group_id');
     }
@@ -636,7 +628,7 @@ class UpdateTest extends TestCase
             'sku'            => $product->sku,
             'product_images' => 'test_product_images',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri($product->id), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
         $response->assertRedirectBackWithErrors('product_images');
         $response->assertInvalid('product_images');
     }
@@ -649,7 +641,7 @@ class UpdateTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri('test'), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri('test'), $data);
         $response->assertNotFound();
     }
 
@@ -661,7 +653,7 @@ class UpdateTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->patch($this->getUri(10), $data);
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
         $response->assertNotFound();
     }
 }

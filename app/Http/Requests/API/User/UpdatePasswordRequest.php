@@ -23,7 +23,7 @@ class UpdatePasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password'     => 'required|string|confirmed',
+            'password'     => 'required|string|min:8|confirmed',
             'old_password' => 'required|string',
         ];
     }

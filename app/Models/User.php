@@ -7,6 +7,7 @@ use App\Models\Traits\WithFilterData;
 use App\Services\User\UserService;
 use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -17,6 +18,7 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     use CanResetPassword;
     use HasApiTokens;
+    use HasFactory;
     use Notifiable;
     use WithFilterData;
 
@@ -97,6 +99,11 @@ class User extends Authenticatable implements MustVerifyEmail
             self::ROLE_ADMIN      => self::ROLE_ADMIN,
             self::ROLE_SUPERADMIN => self::ROLE_SUPERADMIN,
         ];
+    }
+
+    public static function getDefaultRole(): string
+    {
+        return self::ROLE_USER;
     }
 
     public function isSuperAdmin(): bool

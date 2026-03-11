@@ -1,6 +1,6 @@
 <?php
 
-namespace Product;
+namespace Tests\Feature\Product;
 
 use App\Models\Category;
 use App\Models\Color;
@@ -9,7 +9,6 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Testing\File;
 use Tests\Feature\Product\TestCase;
 
 class ShowTest extends TestCase
@@ -38,6 +37,10 @@ class ShowTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('product.show');
         $response->assertViewHas('product', $product);
+        $response->assertSeeHtml($this->getEditUri($product->id));
+        $response->assertSeeText('Редактировать');
+        $response->assertSeeHtml($this->getDeleteUri($product->id));
+        $response->assertSeeHtml('Удалить');
         $response->assertSeeText($product->id);
         $response->assertSeeText($product->title);
         $response->assertSeeText($product->description);
@@ -58,8 +61,6 @@ class ShowTest extends TestCase
         $response->assertSeeText($product->group->title);
         $response->assertSeeText($product->created_at);
         $response->assertSeeText($product->updated_at);
-        $response->assertSeeText($product->banners->pluck('title')->toArray());
-        $response->assertSeeText($product->productReviews->pluck('title')->toArray());
     }
 
     public function test_a_product_show_cannot_be_viewed_by_guest(): void

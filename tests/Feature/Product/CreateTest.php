@@ -1,27 +1,22 @@
 <?php
 
-namespace Product;
+namespace Tests\Feature\Product;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Product\TestCase;
 
 class CreateTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI = '/admin/products/create';
-
-    private function getUri(): string
-    {
-        return self::URI;
-    }
 
     public function test_a_product_can_be_created_by_admin(): void
     {
         $this->withoutExceptionHandling();
-        $response = $this->actingAsAdmin()->get($this->getUri());
+        $response = $this->actingAsAdmin()->get($this->getCreateUri());
         $response->assertOk();
         $response->assertViewIs('product.create');
         $response->assertSeeText('Добавить продукт');
+        $response->assertSeeHtml($this->getStoreUri());
+        $response->assertSeeHtml('Добавить');
         $response->assertSeeHtml('title');
         $response->assertSeeHtml('description');
         $response->assertSeeHtml('content');
@@ -43,13 +38,13 @@ class CreateTest extends TestCase
 
     public function test_a_product_cannot_be_created_by_guest(): void
     {
-        $response = $this->get($this->getUri());
+        $response = $this->get($this->getCreateUri());
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
     public function test_a_product_cannot_be_created_by_user(): void
     {
-        $response = $this->actingAsUser()->get($this->getUri());
+        $response = $this->actingAsUser()->get($this->getCreateUri());
         $response->assertRedirect($this->getAdminLoginUri());
     }
 }

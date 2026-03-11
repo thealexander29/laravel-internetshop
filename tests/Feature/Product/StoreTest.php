@@ -15,12 +15,6 @@ use Illuminate\Support\Facades\Storage;
 class StoreTest extends TestCase
 {
     use RefreshDatabase;
-    private const URI = '/admin/products';
-
-    private function getUri(): string
-    {
-        return self::URI;
-    }
 
     public function test_a_product_can_be_stored_by_admin(): void
     {
@@ -31,7 +25,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
         $product = Product::query()->first();
@@ -49,7 +43,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->post($this->getUri(), $data);
+        $response = $this->post($this->getStoreUri(), $data);
         $response->assertRedirect($this->getAdminLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
@@ -62,7 +56,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsUser()->post($this->getUri(), $data);
+        $response = $this->actingAsUser()->post($this->getStoreUri(), $data);
         $response->assertRedirect($this->getAdminLoginUri());
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
@@ -99,7 +93,7 @@ class StoreTest extends TestCase
             'group_id'       => $group->id,
             'product_images' => $productImages,
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
         $product = Product::query()->find(1);
@@ -128,7 +122,7 @@ class StoreTest extends TestCase
 
     public function test_a_product_with_empty_data_cannot_be_stored(): void
     {
-        $response = $this->actingAsAdmin()->post($this->getUri());
+        $response = $this->actingAsAdmin()->post($this->getStoreUri());
         $response->assertRedirectBackWithErrors(['title', 'description', 'content', 'sku']);
         $response->assertInvalid('title');
         $response->assertInvalid('description');
@@ -145,7 +139,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -159,7 +153,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -173,7 +167,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('description');
         $response->assertInvalid('description');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -187,7 +181,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('description');
         $response->assertInvalid('description');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -201,7 +195,7 @@ class StoreTest extends TestCase
             'content'     => '',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('content');
         $response->assertInvalid('content');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -215,7 +209,7 @@ class StoreTest extends TestCase
             'content'     => 123,
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('content');
         $response->assertInvalid('content');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -229,7 +223,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => '',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('sku');
         $response->assertInvalid('sku');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -243,7 +237,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content',
             'sku'         => 123,
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('sku');
         $response->assertInvalid('sku');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -263,7 +257,7 @@ class StoreTest extends TestCase
             'content'     => 'Test product content 2',
             'sku'         => 'test_product',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('sku');
         $response->assertInvalid('sku');
         $this->assertDatabaseCount(self::DATABASE, 1);
@@ -278,7 +272,7 @@ class StoreTest extends TestCase
             'sku'           => 'test_product',
             'preview_image' => 'test_preview_image',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('preview_image');
         $response->assertInvalid('preview_image');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -293,7 +287,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'price'       => 'test_price',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('price');
         $response->assertInvalid('price');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -308,7 +302,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'old_price'   => 'test_old_price',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('old_price');
         $response->assertInvalid('old_price');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -323,7 +317,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'count'       => 'test_count',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('count');
         $response->assertInvalid('count');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -338,7 +332,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'new'         => 'test_new',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('new');
         $response->assertInvalid('new');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -353,7 +347,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'hit'         => 'test_hit',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('hit');
         $response->assertInvalid('hit');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -368,7 +362,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'active'      => 'test_active',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('active');
         $response->assertInvalid('active');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -383,7 +377,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'sort'        => 'test_sort',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('sort');
         $response->assertInvalid('sort');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -398,7 +392,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'category_id' => 'test_category_id',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('category_id');
         $response->assertInvalid('category_id');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -413,7 +407,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'category_id' => 10,
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('category_id');
         $response->assertInvalid('category_id');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -428,7 +422,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'tag_ids'     => 'test_tag_ids',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('tag_ids');
         $response->assertInvalid('tag_ids');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -443,7 +437,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'tag_ids'     => [10, 20],
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('tag_ids');
         $response->assertInvalid('tag_ids');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -458,7 +452,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'color_ids'   => 'test_color_ids',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('color_ids');
         $response->assertInvalid('color_ids');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -473,7 +467,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'color_ids'   => [10, 20],
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('color_ids');
         $response->assertInvalid('color_ids');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -488,7 +482,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'group_id'    => 'test_group_id',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('group_id');
         $response->assertInvalid('group_id');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -503,7 +497,7 @@ class StoreTest extends TestCase
             'sku'         => 'test_product',
             'group_id'    => 10,
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('group_id');
         $response->assertInvalid('group_id');
         $this->assertDatabaseCount(self::DATABASE, 0);
@@ -518,7 +512,7 @@ class StoreTest extends TestCase
             'sku'            => 'test_product',
             'product_images' => 'test_product_images',
         ];
-        $response = $this->actingAsAdmin()->post($this->getUri(), $data);
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
         $response->assertRedirectBackWithErrors('product_images');
         $response->assertInvalid('product_images');
         $this->assertDatabaseCount(self::DATABASE, 0);

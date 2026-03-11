@@ -1,10 +1,9 @@
 <?php
 
-namespace Tag;
+namespace Tests\Feature\Tag;
 
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Feature\Tag\TestCase;
 
 class ShowTest extends TestCase
 {
@@ -18,6 +17,10 @@ class ShowTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('tag.show');
         $response->assertViewHas('tag', $tag);
+        $response->assertSeeHtml($this->getEditUri($tag->id));
+        $response->assertSeeText('Редактировать');
+        $response->assertSeeHtml($this->getDeleteUri($tag->id));
+        $response->assertSeeHtml('Удалить');
         $response->assertSeeText($tag->id);
         $response->assertSeeText($tag->title);
         $response->assertSeeText($tag->created_at);
