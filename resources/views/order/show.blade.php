@@ -16,7 +16,7 @@
     @can('viewAny', \App\Models\User::class)
         @if($order->contact)
             @include('show.table', ['title' => 'Пользователь', 'entities' => [$order->contact], 'values' => [
-                ['title' => 'Пользователь', 'type' => 'show', 'route' => 'user.show', 'value' => $order->user],
+                ['title' => 'Пользователь', 'field' => 'name', 'type' => 'show', 'route' => 'user.show', 'value' => $order->user],
                 ['title' => 'Имя', 'field' => 'name', 'type' => 'text'],
                 ['title' => 'Фамилия', 'field' => 'surname', 'type' => 'text'],
                 ['title' => 'Отчество', 'field' => 'patronymic', 'type' => 'text'],
@@ -31,7 +31,7 @@
     @endcan
     @include('show.table', ['title' => 'Продукты', 'entities' => $order->products, 'values' => [
         ['title' => 'ID', 'field' => 'product_id', 'type' => 'text'],
-        ['title' => 'Наименование','entityKey' => 'product_id', 'type' => 'show', 'route' => 'product.show'],
+        ['title' => 'Наименование', 'field' => 'title', 'entityKey' => 'product_id', 'type' => 'show', 'route' => 'product.show'],
         ['title' => 'SKU', 'field' => 'sku', 'type' => 'text'],
         ['title' => 'Изображение', 'field' => 'preview_image', 'type' => 'image', 'alt' => 'preview_image'],
         ['title' => 'Цена', 'field' => 'price', 'type' => 'text'],

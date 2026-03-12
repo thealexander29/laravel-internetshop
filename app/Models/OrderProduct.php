@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Services\Product\ProductService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class OrderProduct extends Model
 {
+    use HasFactory;
     protected $table = 'order_products';
     protected $guarded = false;
     private ?ProductService $productService = null;

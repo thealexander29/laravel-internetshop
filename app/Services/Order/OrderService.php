@@ -16,6 +16,7 @@ use App\Services\Traits\WithErrors;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class OrderService extends BaseService implements OrderServiceInterface
 {
@@ -211,11 +212,11 @@ class OrderService extends BaseService implements OrderServiceInterface
     {
         $shippingService = $this->getShippingService();
         if ($shippingService === null) {
-            $this->addError('shipping', 'Способ доставки не указан');
+            $this->addError('shipping_id', 'Неверный способ доставки');
             return false;
         }
         if ($shippingService->isValid() === false) {
-            $this->addError('shipping', 'Способ доставки не действует для данного заказа');
+            $this->addError('shipping_id', 'Способ доставки не действует для данного заказа');
             return false;
         }
         return true;
@@ -225,11 +226,11 @@ class OrderService extends BaseService implements OrderServiceInterface
     {
         $paymentService = $this->getPaymentService();
         if ($paymentService === null) {
-            $this->addError('payment', 'Способ оплаты не указан');
+            $this->addError('payment_id', 'Неверный способ оплаты');
             return false;
         }
         if ($paymentService->isValid() === false) {
-            $this->addError('payment', 'Способ оплаты не действует для данного заказа');
+            $this->addError('payment_id', 'Способ оплаты не действует для данного заказа');
             return false;
         }
         return true;
@@ -279,6 +280,7 @@ class OrderService extends BaseService implements OrderServiceInterface
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
+            Log::error('Не удалось создать заказ: ' . $exception->getMessage());
             $this->addError('cart', 'Создание заказа недоступно по техническим причинам');
             return false;
         }
@@ -403,7 +405,7 @@ class OrderService extends BaseService implements OrderServiceInterface
         $validShippings = [];
         foreach ($allShippingsService->getShippings() as $shipping) {
             $shippingService = $allShippingsService->getShippingServiceByCode($shipping->code);
-            if ($shippingService?->isValid() === false) {
+            if ($shippingService === null || $shippingService->isValid() === false) {
                 continue;
             }
             $validShippings[] = $shipping;
@@ -417,7 +419,7 @@ class OrderService extends BaseService implements OrderServiceInterface
         $validPayments = [];
         foreach ($allPaymentsService->getPayments() as $payment) {
             $paymentService = $allPaymentsService->getPaymentServiceByCode($payment->code);
-            if ($paymentService?->isValid() === false) {
+            if ($paymentService === null || $paymentService->isValid() === false) {
                 continue;
             }
             $validPayments[] = $payment;

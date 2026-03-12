@@ -4,6 +4,7 @@ namespace App\Services\Traits;
 
 trait WithErrors
 {
+    private array $errors = [];
 
     public function addError(string $key, string $message): void
     {

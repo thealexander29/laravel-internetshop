@@ -10,6 +10,7 @@ use App\Services\Order\OrderStatusService;
 use App\Services\Order\PaymentStatusService;
 use App\Services\Payment\AbstractPaymentService;
 use App\Services\Shipping\AbstractShippingService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\Config;
 
 class Order extends Model
 {
+    use HasFactory;
     use WithFilterData;
 
     const ENTITY_NAME = 'order';
@@ -76,6 +78,26 @@ class Order extends Model
     public static function getFilter(array $data): OrderFilter
     {
         return app()->make(OrderFilter::class, ['queryParams' => array_filter($data)]);
+    }
+
+    public static function getShippings(): array
+    {
+        $shippings = [];
+        $configShippings = Config::get('shipping') ?? [];
+        foreach ($configShippings as $key => $params) {
+            $shippings[$key] = $params;
+        }
+        return $shippings;
+    }
+
+    public static function getPayments(): array
+    {
+        $payments = [];
+        $configPayments = Config::get('payment') ?? [];
+        foreach ($configPayments as $key => $params) {
+            $payments[$key] = $params;
+        }
+        return $payments;
     }
 
     public static function getStatuses(): array
