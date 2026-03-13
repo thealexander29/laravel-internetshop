@@ -10,7 +10,6 @@ use App\Services\SubscriptionType\SubscriptionTypeService;
 use Exception;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 
 class UserService extends BaseService implements UserServiceInterface
 {
