@@ -279,6 +279,7 @@ class OrderStatusService implements OrderStatusServiceInterface
         if ($checkUser && $this->canUserCancel() === false || $this->canCancel() === false) {
             return false;
         }
+        DB::beginTransaction();
         $changedStatus = $this->setOrderStatus($this->getCancelStatus());
         $paymentStatusService = $this->getPaymentStatusService();
         if ($changedStatus && $paymentStatusService->isPaid()) {
@@ -306,10 +307,14 @@ class OrderStatusService implements OrderStatusServiceInterface
         if ($this->canNext() === false) {
             return false;
         }
+        DB::beginTransaction();
         $nextStatusCode = $this->getNextStatusCode() ?? null;
         $changedStatus = $nextStatusCode !== null && $this->setOrderStatus($nextStatusCode);
         if ($changedStatus) {
+            DB::commit();
             $this->sendUpdateStatusMail();
+        } else {
+            DB::rollBack();
         }
         return $changedStatus;
     }

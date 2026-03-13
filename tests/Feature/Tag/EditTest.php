@@ -16,6 +16,7 @@ class EditTest extends TestCase
         $response = $this->actingAsAdmin()->get($this->getEditUri($tag->id));
         $response->assertOk();
         $response->assertViewIs('tag.edit');
+        $response->assertViewHas('tag', $tag);
         $response->assertSeeText('Редактировать тег');
         $response->assertSeeHtml($this->getUpdateUri($tag->id));
         $response->assertSeeHtml('Редактировать');

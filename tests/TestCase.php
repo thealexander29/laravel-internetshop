@@ -2,7 +2,14 @@
 
 namespace Tests;
 
+use App\Models\Order;
+use App\Models\OrderContact;
+use App\Models\OrderProduct;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Models\Shipping;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -80,5 +87,121 @@ abstract class TestCase extends BaseTestCase
     protected function actingAsSuperAdmin(): TestCase
     {
         return $this->actingAs($this->makeSuperAdminUser());
+    }
+
+    protected function makePickupShipping(): Shipping
+    {
+        return Shipping::query()->firstOrcreate([
+            'code' => 'pickup',
+        ], [
+            'name' => 'Test Pickup',
+            'code' => 'pickup',
+        ]);
+    }
+
+    protected function makeCourierShipping(): Shipping
+    {
+        return Shipping::query()->firstOrcreate([
+            'code' => 'courier',
+        ], [
+            'name' => 'Test Courier',
+            'code' => 'courier',
+        ]);
+    }
+
+    protected function makeClickShipping(): Shipping
+    {
+        return Shipping::query()->firstOrcreate([
+            'code' => 'click',
+        ], [
+            'name' => 'Test Click',
+            'code' => 'click',
+        ]);
+    }
+
+    protected function makeRandomShipping(): Shipping
+    {
+        $shippings = [
+            $this->makePickupShipping(),
+            $this->makeCourierShipping(),
+            $this->makeClickShipping(),
+        ];
+        return fake()->randomElement($shippings);
+    }
+
+    protected function makeCodPayment(): Payment
+    {
+        return Payment::query()->firstOrcreate([
+            'code' => 'cod',
+        ], [
+            'name' => 'Test Cash on delivery',
+            'code' => 'cod',
+        ]);
+    }
+
+    protected function makeBalancePayment(): Payment
+    {
+        return Payment::query()->firstOrcreate([
+            'code' => 'balance',
+        ], [
+            'name' => 'Test Balance',
+            'code' => 'balance',
+        ]);
+    }
+
+    protected function makeRandomPayment(): Payment
+    {
+        $payments = [
+            $this->makeCodPayment(),
+            $this->makeBalancePayment(),
+        ];
+        return fake()->randomElement($payments);
+    }
+
+    protected function makeOrder(): Order
+    {
+        $user = User::factory()->create();
+        $shipping = $this->makeRandomShipping();
+        $payment = $this->makeRandomPayment();
+        $order = Order::factory()->create([
+            'user_id'        => $user->id,
+            'shipping_id'    => $shipping->id,
+            'payment_id'     => $payment->id,
+            'status'         => 'created',
+            'payment_status' => 'not_paid',
+        ]);
+        OrderContact::factory()->create([
+            'order_id' => $order->id,
+        ]);
+        $products = Product::factory(2)->create();
+        foreach ($products as $product) {
+            OrderProduct::factory()->create([
+                'order_id'   => $order->id,
+                'product_id' => $product->id,
+            ]);
+        }
+        $orderProducts = OrderProduct::query()->where('order_id', $order->id)->get();
+        $subTotal = 0;
+        $discount = 0;
+        foreach ($orderProducts as $orderProduct) {
+            $subTotal += $orderProduct->sub_total;
+            $discount += $orderProduct->discount;
+        }
+        $order->update([
+            'sub_total' => $subTotal,
+            'discount'  => $discount,
+            'total'     => $subTotal + $order->delivery - $discount,
+        ]);
+        return $order->fresh();
+    }
+
+    protected function makeOrders(int $count = 1): Collection
+    {
+        $orderIds = [];
+        for ($i = 0; $i < $count; ++$i) {
+            $order = $this->makeOrder();
+            $orderIds[] = $order->id;
+        }
+        return Order::query()->whereIn('id', $orderIds)->get();
     }
 }

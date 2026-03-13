@@ -319,9 +319,9 @@ class IndexTest extends TestCase
     public function test_a_product_index_with_keyword_is_sku_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
-        $product = Product::factory()->create(['sku' => 'Test product']);
-        $product2 = Product::factory()->create(['sku' => 'Test product 2']);
-        $anotherProduct = Product::factory()->create(['sku' => 'Test another product']);
+        $product = Product::factory()->create(['sku' => 'test_product']);
+        $product2 = Product::factory()->create(['sku' => 'test_product_2']);
+        $anotherProduct = Product::factory()->create(['sku' => 'Test_another_product']);
         $this->assertNotEquals($product->sku, $anotherProduct->sku);
         $data = [
             'keyword' => $product->sku,

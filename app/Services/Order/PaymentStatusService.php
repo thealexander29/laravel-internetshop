@@ -133,6 +133,7 @@ class PaymentStatusService implements PaymentStatusServiceInterface
     public function pay(bool $checkUser = false): bool
     {
         try {
+            DB::beginTransaction();
             $paymentService = $this->getPaymentService();
             if ($paymentService === null) {
                 throw new Exception('Неверный способ оплаты');
@@ -146,7 +147,6 @@ class PaymentStatusService implements PaymentStatusServiceInterface
             if ($checkUser === false && $this->canPay(true) === false) {
                 throw new Exception('Неверный статус заказа или оплаты');
             }
-            DB::beginTransaction();
             if ($paymentService->pay() === false) {
                 throw new Exception('Не удалось осуществить оплату');
             }
@@ -161,13 +161,34 @@ class PaymentStatusService implements PaymentStatusServiceInterface
             return true;
         } catch (Exception $exception) {
             DB::rollBack();
-            $this->getOrderService()->addError('payment', $exception->getMessage());
+            $this->getOrderService()->addError('payment_id', $exception->getMessage());
             return false;
         }
     }
 
     public function refund(): bool
     {
-        return $this->getPaymentService()?->refund() && $this->setOrderPaymentStatus($this->getDefaultStatus());
+        try {
+            DB::beginTransaction();
+            $paymentService = $this->getPaymentService();
+            if ($paymentService === null) {
+                throw new Exception('Неверный способ оплаты');
+            }
+            if ($this->canRefund() === false) {
+                throw new Exception('Неверный статус заказа или оплаты');
+            }
+            if ($paymentService->refund() === false) {
+                throw new Exception('Не удалось вернуть оплату');
+            }
+            if ($this->setOrderPaymentStatus($this->getDefaultStatus()) === false) {
+                throw new Exception('Не удалось пройти по цепочке статусов заказов');
+            }
+            DB::commit();
+            return true;
+        } catch (Exception $exception) {
+            DB::rollBack();
+            $this->getOrderService()->addError('payment_id', $exception->getMessage());
+            return false;
+        }
     }
 }

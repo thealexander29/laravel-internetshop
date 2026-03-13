@@ -35,6 +35,7 @@ class EditTest extends TestCase
         $response = $this->actingAsAdmin()->get($this->getEditUri($product->id));
         $response->assertOk();
         $response->assertViewIs('product.edit');
+        $response->assertViewHas('product', $product);
         $response->assertSeeText('Редактировать продукт');
         $response->assertSeeHtml($this->getUpdateUri($category->id));
         $response->assertSeeHtml('Редактировать');

@@ -16,6 +16,7 @@ class EditTest extends TestCase
         $response = $this->actingAsSuperAdmin()->get($this->getEditUri($user->id));
         $response->assertOk();
         $response->assertViewIs('user.edit');
+        $response->assertViewHas('user', $user);
         $response->assertSeeText('Редактировать пользователя');
         $response->assertSeeHtml($this->getUpdateUri($user->id));
         $response->assertSeeHtml('Редактировать');
@@ -78,6 +79,7 @@ class EditTest extends TestCase
         $response = $this->actingAs($user)->get($this->getEditUri($user->id));
         $response->assertOk();
         $response->assertViewIs('user.edit');
+        $response->assertViewHas('user', $user);
         $response->assertSeeText('Редактировать пользователя');
         $response->assertSeeHtml($this->getUpdateUri($user->id));
         $response->assertSeeHtml('Редактировать');
@@ -110,6 +112,7 @@ class EditTest extends TestCase
         $response = $this->actingAs($user)->get($this->getEditUri($user->id));
         $response->assertOk();
         $response->assertViewIs('user.edit');
+        $response->assertViewHas('user', $user);
         $response->assertSeeText('Редактировать пользователя');
         $response->assertSeeHtml($this->getUpdateUri($user->id));
         $response->assertSeeHtml('Редактировать');

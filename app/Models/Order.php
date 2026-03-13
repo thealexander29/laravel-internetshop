@@ -238,7 +238,7 @@ class Order extends Model
 
     public function getStatusTitleAttribute(): ?string
     {
-        return $this->getOrderStatusService()->getStatusInfo()['title'] ?? null;
+        return $this->getOrderStatusService()->getStatusInfo()['title'] ?? $this->status;
     }
 
     public function getCanPayAttribute(): bool
@@ -263,6 +263,6 @@ class Order extends Model
 
     public function getPaymentStatusTitleAttribute(): ?string
     {
-        return $this->getPaymentStatusService()->getStatusInfo()['title'] ?? null;
+        return $this->getPaymentStatusService()->getStatusInfo()['title'] ?? $this->payment_status;
     }
 }

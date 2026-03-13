@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Order;
+use App\Models\Shipping;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -12,9 +13,13 @@ class ShippingFactory extends Factory
 {
     public function definition(): array
     {
+        $shippings = array_keys(Order::getShippings());
+        $code = Shipping::query()->count() < count($shippings)
+            ? $this->faker->unique()->randomElement($shippings)
+            : $this->faker->unique()->word;
         return [
             'title' => $this->faker->word,
-            'code'  => $this->faker->unique()->randomElement(array_keys(Order::getShippings())),
+            'code'  => $code,
         ];
     }
 }
