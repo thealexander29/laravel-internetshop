@@ -59,7 +59,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->contact->surname);
         $response->assertSeeText($order->contact->patronymic);
         $response->assertSeeText($order->contact->email);
-        $response->assertSeeText($order->contact->address);
+        $response->assertSeeHtml(htmlspecialchars($order->contact->address));
         $response->assertSeeText($order->products->pluck('product_id')->toArray());
         $response->assertSeeText($order->products->pluck('title')->toArray());
         $response->assertSeeText($order->products->pluck('sku')->toArray());
@@ -154,7 +154,7 @@ class ShowTest extends TestCase
         $response->assertDontSeeText($order->contact->surname);
         $response->assertDontSeeText($order->contact->patronymic);
         $response->assertDontSeeText($order->contact->email);
-        $response->assertDontSeeText($order->contact->address);
+        $response->assertDontSeeHtml(htmlspecialchars($order->contact->address));
         $response->assertSeeText($order->products->pluck('product_id')->toArray());
         $response->assertSeeText($order->products->pluck('title')->toArray());
         $response->assertSeeText($order->products->pluck('sku')->toArray());

@@ -131,7 +131,7 @@ class StoreTest extends TestCase
     public function test_a_category_with_invalid_type_of_code_cannot_be_stored(): void
     {
         $data = [
-            'title' => 'Test category 2',
+            'title' => 'Test category',
             'code'  => 123,
         ];
         $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);

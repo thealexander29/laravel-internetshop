@@ -48,7 +48,7 @@ class EditTest extends TestCase
         $response->assertSeeHtml('contact_address');
         $response->assertSeeHtml($order->shipping_id);
         $response->assertSeeHtml($order->payment_id);
-        $response->assertSeeHtml($order->contact->address);
+        $response->assertSeeHtml(htmlspecialchars($order->contact->address));
     }
 
     public function test_a_order_cannot_be_edited_by_guest(): void
