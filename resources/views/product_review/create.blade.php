@@ -9,7 +9,6 @@
 @endsection
 
 @section('form_data')
-    @include('input.hidden', ['name' => 'user_id', 'value' => $user->id])
     @include('input.entity', ['name' => 'product_id', 'placeholder' => 'Выберите продукт', 'values' => $products])
     @include('input.number', ['name' => 'rating', 'placeholder' => 'Рейтинг', 'min' => 1, 'max' => 5])
     @include('input.text', ['name' => 'user_name', 'placeholder' => 'Имя автора'])

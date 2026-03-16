@@ -23,11 +23,11 @@ class StoreRequest extends FormRequest
     {
         return [
             'product_id' => 'required|integer|exists:products,id',
-            'user_id'    => 'required|integer|exists:users,id',
             'user_name'  => 'required|string',
             'rating'     => 'required|integer|between:1,5',
             'title'      => 'required|string',
             'review'     => 'required|string',
+            'active'     => 'nullable|boolean',
         ];
     }
 }

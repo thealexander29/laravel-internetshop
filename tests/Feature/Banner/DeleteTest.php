@@ -3,7 +3,6 @@
 namespace Tests\Feature\Banner;
 
 use App\Models\Banner;
-use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class DeleteTest extends TestCase

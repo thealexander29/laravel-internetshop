@@ -14,23 +14,23 @@ class IndexTest extends TestCase
     public function test_a_banner_index_can_be_viewed_by_admin(): void
     {
         $this->withoutExceptionHandling();
-        $categories = Banner::factory(10)->create();
+        $banners = Banner::factory(10)->create();
         $response = $this->actingAsAdmin()->get($this->getIndexUri());
         $response->assertOk();
         $response->assertViewIs('banner.index');
         $response->assertSeeText('Баннеры');
         $response->assertSeeHtml($this->getCreateUri());
         $response->assertSeeText('Добавить');
-        $response->assertSeeText($categories->pluck('id')->toArray());
-        $response->assertSeeText($categories->pluck('title')->toArray());
-        $response->assertSeeHtml($categories->pluck('image')->toArray());
-        $response->assertSeeText($categories->pluck('product_id')->toArray());
-        $response->assertSeeText($categories->pluck('category_id')->toArray());
-        $response->assertSeeText($categories->pluck('type')->toArray());
-        $response->assertSeeText($categories->pluck('activeTitle')->toArray());
-        $response->assertSeeText($categories->pluck('sort')->toArray());
-        $response->assertSeeText($categories->pluck('created_at')->toArray());
-        $response->assertSeeText($categories->pluck('updated_at')->toArray());
+        $response->assertSeeText($banners->pluck('id')->toArray());
+        $response->assertSeeText($banners->pluck('title')->toArray());
+        $response->assertSeeHtml($banners->pluck('image')->toArray());
+        $response->assertSeeText($banners->pluck('product_id')->toArray());
+        $response->assertSeeText($banners->pluck('category_id')->toArray());
+        $response->assertSeeText($banners->pluck('type')->toArray());
+        $response->assertSeeText($banners->pluck('activeTitle')->toArray());
+        $response->assertSeeText($banners->pluck('sort')->toArray());
+        $response->assertSeeText($banners->pluck('created_at')->toArray());
+        $response->assertSeeText($banners->pluck('updated_at')->toArray());
     }
 
     public function test_a_banner_index_cannot_be_viewed_by_guest(): void
@@ -45,7 +45,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_banner_index_with_empty_categories_can_be_viewed(): void
+    public function test_a_banner_index_with_empty_banners_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $response = $this->actingAsAdmin()->get($this->getIndexUri());
@@ -91,18 +91,18 @@ class IndexTest extends TestCase
         $response->assertSeeHtml($this->getCreateUri());
         $response->assertSeeText('Добавить');
         $filter = Banner::getFilter($data);
-        $categories = Banner::query()->orderBy($sort, $order)->filter($filter)->paginate($perPage, page: $page);
-        $this->assertEquals($categories->pluck('id')->toArray(), [$banner->id]);
-        $response->assertSeeText($categories->pluck('id')->toArray());
-        $response->assertSeeText($categories->pluck('title')->toArray());
-        $response->assertSeeHtml($categories->pluck('image')->toArray());
-        $response->assertSeeText($categories->pluck('product_id')->toArray());
-        $response->assertSeeText($categories->pluck('category_id')->toArray());
-        $response->assertSeeText($categories->pluck('type')->toArray());
-        $response->assertSeeText($categories->pluck('activeTitle')->toArray());
-        $response->assertSeeText($categories->pluck('sort')->toArray());
-        $response->assertSeeText($categories->pluck('created_at')->toArray());
-        $response->assertSeeText($categories->pluck('updated_at')->toArray());
+        $banners = Banner::query()->orderBy($sort, $order)->filter($filter)->paginate($perPage, page: $page);
+        $this->assertEquals($banners->pluck('id')->toArray(), [$banner->id]);
+        $response->assertSeeText($banners->pluck('id')->toArray());
+        $response->assertSeeText($banners->pluck('title')->toArray());
+        $response->assertSeeHtml($banners->pluck('image')->toArray());
+        $response->assertSeeText($banners->pluck('product_id')->toArray());
+        $response->assertSeeText($banners->pluck('category_id')->toArray());
+        $response->assertSeeText($banners->pluck('type')->toArray());
+        $response->assertSeeText($banners->pluck('activeTitle')->toArray());
+        $response->assertSeeText($banners->pluck('sort')->toArray());
+        $response->assertSeeText($banners->pluck('created_at')->toArray());
+        $response->assertSeeText($banners->pluck('updated_at')->toArray());
     }
 
     public function test_a_banner_index_with_page_data_can_be_viewed(): void
@@ -125,9 +125,9 @@ class IndexTest extends TestCase
         $response->assertSeeText('Баннеры');
         $response->assertSeeHtml($this->getCreateUri());
         $response->assertSeeText('Добавить');
-        $categories = Banner::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
-        $response->assertSeeText($categories->pluck('id')->toArray());
-        $response->assertSeeText($categories->pluck('title')->toArray());
+        $banners = Banner::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
+        $response->assertSeeText($banners->pluck('id')->toArray());
+        $response->assertSeeText($banners->pluck('title')->toArray());
     }
 
     public function test_a_banner_index_with_invalid_types_of_page_data_cannot_be_viewed(): void
@@ -172,9 +172,9 @@ class IndexTest extends TestCase
         $response->assertSeeText('Баннеры');
         $response->assertSeeHtml($this->getCreateUri());
         $response->assertSeeText('Добавить');
-        $categories = Banner::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
-        $response->assertSeeTextInOrder($categories->pluck('id')->toArray());
-        $response->assertSeeTextInOrder($categories->pluck('title')->toArray());
+        $banners = Banner::query()->orderBy($sort, $order)->paginate($perPage, page: $page);
+        $response->assertSeeTextInOrder($banners->pluck('id')->toArray());
+        $response->assertSeeTextInOrder($banners->pluck('title')->toArray());
     }
 
     public function test_a_banner_index_with_invalid_types_of_sort_data_cannot_be_viewed(): void

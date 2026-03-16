@@ -6,12 +6,14 @@ use App\Http\Filters\ProductReviewFilter;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithFilterData;
 use App\Services\Product\ProductReviewService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 
 class ProductReview extends Model
 {
+    use HasFactory;
     use WithActive;
     use WithFilterData;
 

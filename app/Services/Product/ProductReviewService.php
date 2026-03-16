@@ -112,7 +112,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
     {
         try {
             DB::beginTransaction();
-            $productReview = ProductReview::query()->create($data);
+            $productReview = ProductReview::query()->create($this->prepareDataForStoreProductReview($data));
             if (empty($productReview)) {
                 throw new Exception('Не удалось выполнить store');
             }
@@ -127,18 +127,22 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         return $productReview;
     }
 
+    private function prepareDataForStoreProductReview(array $data): array
+    {
+        return array_merge($data, [
+            'user_id' => auth()->user()->id,
+        ]);
+    }
+
     public function updateProductReview(array $data): ProductReview|false
     {
-        if (empty($data['active'])) {
-            $data['active'] = 0;
-        }
         $productReview = $this->getProductReview();
         $relationsBefore = $this->getRelations($productReview);
-        $productIdBefore = $productReview->product_id;
-        $userIdBefore = $productReview->user_id;
+        $productId = $productReview->product_id;
+        $userId = $productReview->user_id;
         try {
             DB::beginTransaction();
-            if ($productReview->update($data) === false) {
+            if ($productReview->update($this->prepareDataForUpdateProductReview($data)) === false) {
                 throw new Exception('Не удалось выполнить update');
             }
             DB::commit();
@@ -147,12 +151,20 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
             return false;
         }
         $this->refreshIndex();
-        $this->refreshShowByParams($productIdBefore, $userIdBefore);
+        $this->refreshShowByParams($productId, $userId);
         $this->refreshRelations($relationsBefore);
         $productReview = $productReview->fresh();
         $relationsAfter = $this->getRelations($productReview);
         $this->refreshRelations($relationsAfter);
         return $productReview;
+    }
+
+    private function prepareDataForUpdateProductReview(array $data): array
+    {
+        if (empty($data['active'])) {
+            $data['active'] = 0;
+        }
+        return $data;
     }
 
     public function deleteProductReview(): bool
