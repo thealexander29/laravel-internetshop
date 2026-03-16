@@ -6,12 +6,14 @@ use App\Http\Filters\BannerFilter;
 use App\Models\Traits\WithActive;
 use App\Models\Traits\WithFilterData;
 use App\Services\Banner\BannerService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 
 class Banner extends Model
 {
+    use HasFactory;
     use WithActive;
     use WithFilterData;
 
@@ -80,6 +82,11 @@ class Banner extends Model
             self::TYPE_AUTHOR   => self::TYPE_AUTHOR,
             self::TYPE_CATALOG  => self::TYPE_CATALOG,
         ];
+    }
+
+    public static function getDefaultType(): string
+    {
+        return self::TYPE_MAIN;
     }
 
     public function product(): BelongsTo

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Category;
 
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,6 +54,16 @@ class DeleteTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
         $this->assertDatabaseCount(self::DATABASE, 1);
         $this->assertDatabaseCount('products', 1);
+    }
+
+    public function test_a_category_with_relation_to_the_banner_cannot_be_deleted(): void
+    {
+        $category = Category::factory()->create();
+        Banner::factory()->create(['category_id' => $category->id]);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($category->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $this->assertDatabaseCount('banners', 1);
     }
 
     public function test_a_category_with_invalid_type_of_id_cannot_be_deleted(): void

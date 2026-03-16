@@ -23,7 +23,7 @@ class UpdateRequest extends FormRequest
     {
         return [
             'title'       => 'required|string',
-            'image'       => 'nullable|file',
+            'image'       => 'required|file',
             'content'     => 'nullable|string',
             'button_text' => 'nullable|string',
             'button_url'  => 'nullable|string',

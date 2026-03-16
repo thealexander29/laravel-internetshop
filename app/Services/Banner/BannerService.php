@@ -160,10 +160,15 @@ class BannerService extends BaseService implements BannerServiceInterface
             'button_url'  => $bannerDataService->getButtonUrl(),
             'product_id'  => $bannerDataService->getProductId(),
             'category_id' => $bannerDataService->getCategoryId(),
-            'type'        => $bannerDataService->getType(),
+            'type'        => $bannerDataService->getType() ?? $this->getDefaultType(),
             'active'      => $bannerDataService->getActive() ?? false,
             'sort'        => $bannerDataService->getSort() ?? 0,
         ];
+    }
+
+    private function getDefaultType(): string
+    {
+        return Banner::getDefaultType();
     }
 
     public function storeBanner(): Banner|false

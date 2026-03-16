@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Product;
 
+use App\Models\Banner;
 use App\Models\Color;
 use App\Models\Product;
 use App\Models\Tag;
@@ -67,6 +68,16 @@ class DeleteTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 0);
         $this->assertDatabaseCount('color_products', 0);
         $this->assertDatabaseCount('colors', 2);
+    }
+
+    public function test_a_category_with_relation_to_the_banner_cannot_be_deleted(): void
+    {
+        $product = Product::factory()->create();
+        Banner::factory()->create(['product_id' => $product->id]);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $this->assertDatabaseCount('banners', 1);
     }
 
     public function test_a_product_with_invalid_type_of_id_cannot_be_deleted(): void
