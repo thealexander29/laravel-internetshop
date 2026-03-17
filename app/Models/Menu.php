@@ -7,10 +7,12 @@ use App\Models\Traits\WithActive;
 use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
 use App\Services\Menu\MenuService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Menu extends Model
 {
+    use HasFactory;
     use WithActive;
     use WithFilterData;
     use WithTree;
