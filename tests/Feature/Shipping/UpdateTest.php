@@ -1,0 +1,147 @@
+<?php
+
+namespace Tests\Feature\Shipping;
+
+use App\Models\Shipping;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+class UpdateTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_a_shipping_can_be_updated_by_admin(): void
+    {
+        $this->withoutExceptionHandling();
+        $shipping = Shipping::factory()->create();
+        $data = [
+            'title' => 'Test shipping',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($shipping->id), $data);
+        $response->assertRedirect($this->getShowUri($shipping->id));
+        $updatedShipping = Shipping::query()->find($shipping->id);
+        $this->assertEquals($shipping->id, $updatedShipping->id);
+        $this->assertEquals($data['title'], $updatedShipping->title);
+        $this->assertEquals($data['code'], $updatedShipping->code);
+    }
+
+    public function test_a_shipping_cannot_be_updated_by_guest(): void
+    {
+        $shipping = Shipping::factory()->create();
+        $data = [
+            'title' => 'Test shipping',
+            'code'  => 'test_code',
+        ];
+        $response = $this->patch($this->getUpdateUri($shipping->id), $data);
+        $response->assertRedirect($this->getAdminLoginUri());
+    }
+
+    public function test_a_shipping_cannot_be_updated_by_user(): void
+    {
+        $shipping = Shipping::factory()->create();
+        $data = [
+            'title' => 'Test shipping',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsUser()->patch($this->getUpdateUri($shipping->id), $data);
+        $response->assertRedirect($this->getAdminLoginUri());
+    }
+
+    public function test_a_shipping_with_empty_data_cannot_be_updated(): void
+    {
+        $shipping = Shipping::factory()->create();
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($shipping->id));
+        $response->assertRedirectBackWithErrors(['title', 'code']);
+        $response->assertInvalid('title');
+        $response->assertInvalid('code');
+    }
+
+    public function test_a_shipping_with_empty_title_cannot_be_updated(): void
+    {
+        $shipping = Shipping::factory()->create();
+        $data = [
+            'shipping_id' => $shipping->id,
+            'title'       => '',
+            'code'        => $shipping->code,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($shipping->id), $data);
+        $response->assertRedirectBackWithErrors('title');
+        $response->assertInvalid('title');
+    }
+
+    public function test_a_shipping_with_invalid_type_of_title_cannot_be_updated(): void
+    {
+        $shipping = Shipping::factory()->create();
+        $data = [
+            'shipping_id' => $shipping->id,
+            'title'       => 123,
+            'code'        => $shipping->code,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($shipping->id), $data);
+        $response->assertRedirectBackWithErrors('title');
+        $response->assertInvalid('title');
+    }
+
+    public function test_a_shipping_with_empty_code_cannot_be_updated(): void
+    {
+        $shipping = Shipping::factory()->create();
+        $data = [
+            'shipping_id' => $shipping->id,
+            'title'       => $shipping->title,
+            'code'        => '',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($shipping->id), $data);
+        $response->assertRedirectBackWithErrors('code');
+        $response->assertInvalid('code');
+    }
+
+    public function test_a_shipping_with_invalid_type_of_code_cannot_be_updated(): void
+    {
+        $shipping = Shipping::factory()->create();
+        $data = [
+            'shipping_id' => $shipping->id,
+            'title'       => $shipping->title,
+            'code'        => 123,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($shipping->id), $data);
+        $response->assertRedirectBackWithErrors('code');
+        $response->assertInvalid('code');
+    }
+
+    public function test_a_shipping_with_invalid_value_of_code_cannot_be_updated(): void
+    {
+        Shipping::query()->create([
+            'title' => 'Test shipping',
+            'code'  => 'test_code',
+        ]);
+        $shipping = Shipping::factory()->create();
+        $data = [
+            'shipping_id' => $shipping->id,
+            'title'       => $shipping->title,
+            'code'        => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($shipping->id), $data);
+        $response->assertRedirectBackWithErrors('code');
+        $response->assertInvalid('code');
+    }
+
+    public function test_a_shipping_with_invalid_type_of_id_cannot_be_updated(): void
+    {
+        $data = [
+            'title' => 'Test shipping',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri('test'), $data);
+        $response->assertNotFound();
+    }
+
+    public function test_a_shipping_with_invalid_value_of_id_cannot_be_updated(): void
+    {
+        $data = [
+            'title' => 'Test shipping',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
+        $response->assertNotFound();
+    }
+}
