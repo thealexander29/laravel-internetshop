@@ -6,10 +6,12 @@ use App\Http\Filters\PageFilter;
 use App\Models\Traits\WithFilterData;
 use App\Models\Traits\WithTree;
 use App\Services\Page\PageService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Page extends Model
 {
+    use HasFactory;
     use WithFilterData;
     use WithTree;
 
@@ -24,8 +26,8 @@ class Page extends Model
     ];
     protected $table = 'pages';
     protected $guarded = false;
-    private ?PageService $menuService = null;
-    private ?PageService $emptyMenuService = null;
+    private ?PageService $pageService = null;
+    private ?PageService $emptyPageService = null;
 
     public function initService(): void
     {

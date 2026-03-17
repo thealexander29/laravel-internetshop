@@ -2,8 +2,6 @@
 
 namespace Tests\Feature\Menu;
 
-use App\Services\BaseService;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase as BaseTestCase;
 
 class TestCase extends BaseTestCase

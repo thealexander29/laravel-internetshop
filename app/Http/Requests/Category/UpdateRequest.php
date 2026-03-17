@@ -32,7 +32,7 @@ class UpdateRequest extends FormRequest
             'preview_image'          => 'nullable|file',
             'preview_image_clear'    => 'nullable|boolean',
             'background_image'       => 'nullable|file',
-            'background_image_clear' => 'nullable|integer',
+            'background_image_clear' => 'nullable|boolean',
             'active'                 => 'nullable|boolean',
             'sort'                   => 'nullable|integer',
             'parent_id'              => 'nullable|integer|exists:categories,id',

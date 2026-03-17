@@ -22,11 +22,12 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'            => 'required|string',
-            'code'             => 'required|string',
-            'background_image' => 'nullable|file',
-            'parent_id'        => 'nullable|integer|exists:pages,id',
-            'content'          => 'nullable|string',
+            'title'                  => 'required|string',
+            'code'                   => 'required|string',
+            'background_image'       => 'nullable|file',
+            'background_image_clear' => 'nullable|boolean',
+            'parent_id'              => 'nullable|integer|exists:pages,id',
+            'content'                => 'nullable|string',
         ];
     }
 }
