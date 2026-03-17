@@ -23,7 +23,7 @@ class StoreRequest extends FormRequest
     {
         return [
             'title'     => 'required|string',
-            'rgb_value' => ['required', 'regex:/^([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/'],
+            'rgb_value' => ['required', 'string', 'regex:/^([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/'],
         ];
     }
 }
