@@ -71,6 +71,30 @@ class EditTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
+    public function test_a_order_with_not_available_status_cannot_be_edited(): void
+    {
+        User::factory()->create();
+        $shipping = Shipping::factory()->create(['code' => 'pickup']);
+        $payment = Payment::factory()->create(['code' => 'cod']);
+        $order = Order::factory()->create([
+            'shipping_id'    => $shipping->id,
+            'payment_id'     => $payment->id,
+            'status'         => 'completed',
+            'payment_status' => 'paid',
+        ]);
+        $products = Product::factory()->count(2)->create();
+        $productIds = $products->pluck('id')->toArray();
+        foreach ($productIds as $productId) {
+            OrderProduct::factory()->create([
+                'order_id'   => $order->id,
+                'product_id' => $productId,
+            ]);
+        }
+        OrderContact::factory()->create(['order_id' => $order->id]);
+        $response = $this->actingAsAdmin()->get($this->getEditUri($order->id));
+        $response->assertRedirect($this->getShowUri($order->id));
+    }
+
     public function test_a_order_with_invalid_type_of_id_cannot_be_edited(): void
     {
         $response = $this->actingAsAdmin()->get($this->getEditUri('test'));
