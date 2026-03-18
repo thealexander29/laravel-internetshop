@@ -14,11 +14,29 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected const INDEX_URI = '/';
+    protected const ADMIN_INDEX_URI = '/admin';
     protected const ADMIN_LOGIN_URI = '/admin/login';
+    protected const ADMIN_LOGOUT_URI = '/admin/logout';
+
+    protected function getIndexUri(): string
+    {
+        return self::INDEX_URI;
+    }
+
+    protected function getAdminIndexUri(): string
+    {
+        return self::ADMIN_INDEX_URI;
+    }
 
     protected function getAdminLoginUri(): string
     {
         return self::ADMIN_LOGIN_URI;
+    }
+
+    protected function getAdminLogoutUri(): string
+    {
+        return self::ADMIN_LOGOUT_URI;
     }
 
     protected function makeUser(): User
