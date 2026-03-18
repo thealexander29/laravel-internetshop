@@ -6,11 +6,13 @@ use App\Http\Filters\SubscriptionFilter;
 use App\Models\Traits\WithFilterData;
 use App\Services\Subscription\SubscriptionService;
 use App\Services\SubscriptionType\SubscriptionTypeService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Subscription extends Model
 {
+    use HasFactory;
     use WithFilterData;
 
     const ENTITY_NAME = 'subscription';

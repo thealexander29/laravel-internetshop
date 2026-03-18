@@ -5,11 +5,13 @@ namespace App\Models;
 use App\Http\Filters\MailFilter;
 use App\Models\Traits\WithFilterData;
 use App\Services\Mail\MailService;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Mail extends Model
 {
+    use HasFactory;
     use WithFilterData;
 
     const ENTITY_NAME = 'mail';

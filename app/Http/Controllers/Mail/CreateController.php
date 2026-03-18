@@ -11,6 +11,6 @@ class CreateController extends Controller
     public function __invoke(): View
     {
         $subscriptionTypes = SubscriptionType::all();
-        return view('mail.create', 'subscriptionTypes');
+        return view('mail.create', compact('subscriptionTypes'));
     }
 }
