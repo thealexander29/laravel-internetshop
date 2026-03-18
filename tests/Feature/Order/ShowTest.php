@@ -15,7 +15,7 @@ class ShowTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_order_show_can_be_viewed_by_admin(): void
+    public function test_an_order_show_can_be_viewed_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -82,7 +82,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->updated_at);
     }
 
-    public function test_a_order_show_cannot_be_viewed_by_guest(): void
+    public function test_an_order_show_cannot_be_viewed_by_guest(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -92,7 +92,7 @@ class ShowTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_show_cannot_be_viewed_by_user(): void
+    public function test_an_order_show_cannot_be_viewed_by_user(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -102,7 +102,7 @@ class ShowTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_show_can_be_viewed_by_manager(): void
+    public function test_an_order_show_can_be_viewed_by_manager(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -177,7 +177,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->updated_at);
     }
 
-    public function test_a_order_show_without_valid_can_be_viewed(): void
+    public function test_an_order_show_without_valid_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -212,7 +212,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->updated_at);
     }
 
-    public function test_a_order_show_with_status_in_process_can_be_viewed(): void
+    public function test_an_order_show_with_status_in_process_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -254,7 +254,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->id);
     }
 
-    public function test_a_order_show_with_status_completed_can_be_viewed(): void
+    public function test_an_order_show_with_status_completed_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -296,7 +296,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->id);
     }
 
-    public function test_a_order_show_with_status_canceled_can_be_viewed(): void
+    public function test_an_order_show_with_status_canceled_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -338,7 +338,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->id);
     }
 
-    public function test_a_order_show_with_payment_status_paid_can_be_viewed(): void
+    public function test_an_order_show_with_payment_status_paid_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -380,7 +380,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->id);
     }
 
-    public function test_a_order_show_with_payment_is_balance_and_total_is_expensive_can_be_viewed(): void
+    public function test_an_order_show_with_payment_is_balance_and_total_is_expensive_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $user = User::factory()->create(['balance' => 1000]);
@@ -424,13 +424,13 @@ class ShowTest extends TestCase
         $response->assertSeeText($order->id);
     }
 
-    public function test_a_order_show_with_invalid_type_of_id_cannot_be_viewed(): void
+    public function test_an_order_show_with_invalid_type_of_id_cannot_be_viewed(): void
     {
         $response = $this->actingAsAdmin()->get($this->getShowUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_order_show_with_invalid_value_of_id_cannot_be_viewed(): void
+    public function test_an_order_show_with_invalid_value_of_id_cannot_be_viewed(): void
     {
         $response = $this->actingAsAdmin()->get($this->getShowUri(10));
         $response->assertNotFound();

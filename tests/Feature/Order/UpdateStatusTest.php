@@ -15,7 +15,7 @@ class UpdateStatusTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_order_can_set_next_status_by_admin(): void
+    public function test_an_order_can_set_next_status_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -43,7 +43,7 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals('in_process', $updatedOrder->status);
     }
 
-    public function test_a_order_cannot_set_next_status_by_guest(): void
+    public function test_an_order_cannot_set_next_status_by_guest(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -53,7 +53,7 @@ class UpdateStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_cannot_set_next_status_by_user(): void
+    public function test_an_order_cannot_set_next_status_by_user(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -63,7 +63,7 @@ class UpdateStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_with_not_available_value_of_status_cannot_set_next_status(): void
+    public function test_an_order_with_not_available_value_of_status_cannot_set_next_status(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -91,19 +91,19 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals($order->status, $updatedOrder->status);
     }
 
-    public function test_a_order_with_invalid_type_of_id_cannot_set_next_status(): void
+    public function test_an_order_with_invalid_type_of_id_cannot_set_next_status(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdateStatusNextUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_order_with_invalid_value_of_id_cannot_set_next_status(): void
+    public function test_an_order_with_invalid_value_of_id_cannot_set_next_status(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdateStatusNextUri(10));
         $response->assertNotFound();
     }
 
-    public function test_a_order_can_set_completed_status_by_admin(): void
+    public function test_an_order_can_set_completed_status_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -132,7 +132,7 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals('paid', $updatedOrder->payment_status);
     }
 
-    public function test_a_order_cannot_set_completed_status_by_guest(): void
+    public function test_an_order_cannot_set_completed_status_by_guest(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -142,7 +142,7 @@ class UpdateStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_cannot_set_completed_status_by_user(): void
+    public function test_an_order_cannot_set_completed_status_by_user(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -152,7 +152,7 @@ class UpdateStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_with_not_available_value_of_status_cannot_set_completed_status(): void
+    public function test_an_order_with_not_available_value_of_status_cannot_set_completed_status(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -181,19 +181,19 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals($order->payment_status, $updatedOrder->payment_status);
     }
 
-    public function test_a_order_with_invalid_type_of_id_cannot_set_completed_status(): void
+    public function test_an_order_with_invalid_type_of_id_cannot_set_completed_status(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdateStatusCompleteUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_order_with_invalid_value_of_id_cannot_set_completed_status(): void
+    public function test_an_order_with_invalid_value_of_id_cannot_set_completed_status(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdateStatusCompleteUri(10));
         $response->assertNotFound();
     }
 
-    public function test_a_order_can_reset_status_by_admin(): void
+    public function test_an_order_can_reset_status_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -222,7 +222,7 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals('not_paid', $updatedOrder->payment_status);
     }
 
-    public function test_a_order_cannot_reset_status_by_guest(): void
+    public function test_an_order_cannot_reset_status_by_guest(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -232,7 +232,7 @@ class UpdateStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_cannot_reset_status_by_user(): void
+    public function test_an_order_cannot_reset_status_by_user(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -242,19 +242,19 @@ class UpdateStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_with_invalid_type_of_id_cannot_reset_status(): void
+    public function test_an_order_with_invalid_type_of_id_cannot_reset_status(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdateStatusResetUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_order_with_invalid_value_of_id_cannot_reset_status(): void
+    public function test_an_order_with_invalid_value_of_id_cannot_reset_status(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdateStatusResetUri(10));
         $response->assertNotFound();
     }
 
-    public function test_a_order_can_set_canceled_status_by_admin(): void
+    public function test_an_order_can_set_canceled_status_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -283,7 +283,7 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals('not_paid', $updatedOrder->payment_status);
     }
 
-    public function test_a_order_cannot_set_canceled_status_by_guest(): void
+    public function test_an_order_cannot_set_canceled_status_by_guest(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -293,7 +293,7 @@ class UpdateStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_cannot_set_canceled_status_by_user(): void
+    public function test_an_order_cannot_set_canceled_status_by_user(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -303,7 +303,7 @@ class UpdateStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_with_not_available_value_of_status_cannot_set_canceled_status(): void
+    public function test_an_order_with_not_available_value_of_status_cannot_set_canceled_status(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -332,13 +332,13 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals($order->payment_status, $updatedOrder->payment_status);
     }
 
-    public function test_a_order_with_invalid_type_of_id_cannot_set_canceled_status(): void
+    public function test_an_order_with_invalid_type_of_id_cannot_set_canceled_status(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdateStatusCancelUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_order_with_invalid_value_of_id_cannot_set_canceled_status(): void
+    public function test_an_order_with_invalid_value_of_id_cannot_set_canceled_status(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdateStatusCancelUri(10));
         $response->assertNotFound();

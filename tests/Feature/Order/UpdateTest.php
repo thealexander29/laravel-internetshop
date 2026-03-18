@@ -15,7 +15,7 @@ class UpdateTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_order_can_be_updated_by_admin(): void
+    public function test_an_order_can_be_updated_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -50,7 +50,7 @@ class UpdateTest extends TestCase
         $this->assertEquals($data['payment_id'], $updatedOrder->payment_id);
     }
 
-    public function test_a_order_cannot_be_updated_by_guest(): void
+    public function test_an_order_cannot_be_updated_by_guest(): void
     {
         User::factory()->create();
         $shippingBefore = Shipping::factory()->create(['code' => 'courier']);
@@ -71,7 +71,7 @@ class UpdateTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_cannot_be_updated_by_user(): void
+    public function test_an_order_cannot_be_updated_by_user(): void
     {
         User::factory()->create();
         $shippingBefore = Shipping::factory()->create(['code' => 'courier']);
@@ -92,7 +92,7 @@ class UpdateTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_with_full_data_can_be_updated(): void
+    public function test_an_order_with_full_data_can_be_updated(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -129,7 +129,7 @@ class UpdateTest extends TestCase
         $this->assertEquals($data['contact_address'], $updatedOrder->contact->address);
     }
 
-    public function test_a_order_with_clear_data_can_be_updated(): void
+    public function test_an_order_with_clear_data_can_be_updated(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -167,7 +167,7 @@ class UpdateTest extends TestCase
         $this->assertEmpty($updatedOrder->contact->address);
     }
 
-    public function test_a_order_with_empty_data_cannot_be_updated(): void
+    public function test_an_order_with_empty_data_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
@@ -193,7 +193,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('payment_id');
     }
 
-    public function test_a_order_with_empty_shipping_id_cannot_be_updated(): void
+    public function test_an_order_with_empty_shipping_id_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
@@ -222,7 +222,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('shipping_id');
     }
 
-    public function test_a_order_with_invalid_type_of_shipping_id_cannot_be_updated(): void
+    public function test_an_order_with_invalid_type_of_shipping_id_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
@@ -251,7 +251,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('shipping_id');
     }
 
-    public function test_a_order_with_invalid_value_of_shipping_id_cannot_be_updated(): void
+    public function test_an_order_with_invalid_value_of_shipping_id_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
@@ -280,7 +280,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('shipping_id');
     }
 
-    public function test_a_order_with_empty_payment_id_cannot_be_updated(): void
+    public function test_an_order_with_empty_payment_id_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
@@ -309,7 +309,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('payment_id');
     }
 
-    public function test_a_order_with_invalid_type_of_payment_id_cannot_be_updated(): void
+    public function test_an_order_with_invalid_type_of_payment_id_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
@@ -338,7 +338,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('payment_id');
     }
 
-    public function test_a_order_with_invalid_value_of_payment_id_cannot_be_updated(): void
+    public function test_an_order_with_invalid_value_of_payment_id_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
@@ -367,7 +367,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('payment_id');
     }
 
-    public function test_a_order_with_not_available_value_of_payment_id_cannot_be_updated(): void
+    public function test_an_order_with_not_available_value_of_payment_id_cannot_be_updated(): void
     {
         User::factory()->create();
         $shippingBefore = Shipping::factory()->create(['code' => 'courier']);
@@ -399,7 +399,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('payment_id');
     }
 
-    public function test_a_order_with_invalid_type_of_contact_address_cannot_be_updated(): void
+    public function test_an_order_with_invalid_type_of_contact_address_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'courier']);
@@ -429,7 +429,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('contact_address');
     }
 
-    public function test_a_order_with_empty_required_contact_address_cannot_be_updated(): void
+    public function test_an_order_with_empty_required_contact_address_cannot_be_updated(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'courier']);
@@ -459,7 +459,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('contact_address');
     }
 
-    public function test_a_order_with_invalid_type_of_id_cannot_be_updated(): void
+    public function test_an_order_with_invalid_type_of_id_cannot_be_updated(): void
     {
         $data = [
             'title' => 'Test order',
@@ -469,7 +469,7 @@ class UpdateTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function test_a_order_with_invalid_value_of_id_cannot_be_updated(): void
+    public function test_an_order_with_invalid_value_of_id_cannot_be_updated(): void
     {
         $data = [
             'title' => 'Test order',

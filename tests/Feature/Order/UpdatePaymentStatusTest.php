@@ -15,7 +15,7 @@ class UpdatePaymentStatusTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_order_can_paid_by_admin(): void
+    public function test_an_order_can_paid_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -43,7 +43,7 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals('paid', $updatedOrder->payment_status);
     }
 
-    public function test_a_order_cannot_paid_by_guest(): void
+    public function test_an_order_cannot_paid_by_guest(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -53,7 +53,7 @@ class UpdatePaymentStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_cannot_paid_by_user(): void
+    public function test_an_order_cannot_paid_by_user(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -63,7 +63,7 @@ class UpdatePaymentStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_with_not_available_value_of_status_cannot_paid(): void
+    public function test_an_order_with_not_available_value_of_status_cannot_paid(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -91,7 +91,7 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals($order->payment_status, $updatedOrder->payment_status);
     }
 
-    public function test_a_order_with_payment_is_balance_can_paid(): void
+    public function test_an_order_with_payment_is_balance_can_paid(): void
     {
         $this->withoutExceptionHandling();
         $balance = 1000;
@@ -126,7 +126,7 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals($balance - $total, $updatedUser->balance);
     }
 
-    public function test_a_order_with_payment_is_balance_and_total_is_expensive_cannot_paid(): void
+    public function test_an_order_with_payment_is_balance_and_total_is_expensive_cannot_paid(): void
     {
         $this->withoutExceptionHandling();
         $balance = 1000;
@@ -161,7 +161,7 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals($balance, $updatedUser->balance);
     }
 
-    public function test_a_order_with_payment_is_balance_and_status_is_waiting_for_payment_can_paid(): void
+    public function test_an_order_with_payment_is_balance_and_status_is_waiting_for_payment_can_paid(): void
     {
         $this->withoutExceptionHandling();
         $balance = 1000;
@@ -197,19 +197,19 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals($balance - $total, $updatedUser->balance);
     }
 
-    public function test_a_order_with_invalid_type_of_id_cannot_paid(): void
+    public function test_an_order_with_invalid_type_of_id_cannot_paid(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdatePaymentStatusPayUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_order_with_invalid_value_of_id_cannot_paid(): void
+    public function test_an_order_with_invalid_value_of_id_cannot_paid(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdatePaymentStatusPayUri(10));
         $response->assertNotFound();
     }
 
-    public function test_a_order_can_refund_by_admin(): void
+    public function test_an_order_can_refund_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -237,7 +237,7 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals('not_paid', $updatedOrder->payment_status);
     }
 
-    public function test_a_order_cannot_refund_by_guest(): void
+    public function test_an_order_cannot_refund_by_guest(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -247,7 +247,7 @@ class UpdatePaymentStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_cannot_refund_by_user(): void
+    public function test_an_order_cannot_refund_by_user(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -257,7 +257,7 @@ class UpdatePaymentStatusTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_with_not_available_value_of_status_cannot_refund(): void
+    public function test_an_order_with_not_available_value_of_status_cannot_refund(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -285,7 +285,7 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals($order->payment_status, $updatedOrder->payment_status);
     }
 
-    public function test_a_order_with_payment_is_balance_can_refund(): void
+    public function test_an_order_with_payment_is_balance_can_refund(): void
     {
         $this->withoutExceptionHandling();
         $balance = 1000;
@@ -320,13 +320,13 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals($balance + $total, $updatedUser->balance);
     }
 
-    public function test_a_order_with_invalid_type_of_id_cannot_refund(): void
+    public function test_an_order_with_invalid_type_of_id_cannot_refund(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdatePaymentStatusRefundUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_order_with_invalid_value_of_id_cannot_refund(): void
+    public function test_an_order_with_invalid_value_of_id_cannot_refund(): void
     {
         $response = $this->actingAsAdmin()->patch($this->getUpdatePaymentStatusRefundUri(10));
         $response->assertNotFound();

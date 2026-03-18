@@ -15,7 +15,7 @@ class EditTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_order_can_be_edited_by_admin(): void
+    public function test_an_order_can_be_edited_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->create();
@@ -51,7 +51,7 @@ class EditTest extends TestCase
         $response->assertSeeHtml(htmlspecialchars($order->contact->address));
     }
 
-    public function test_a_order_cannot_be_edited_by_guest(): void
+    public function test_an_order_cannot_be_edited_by_guest(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -61,7 +61,7 @@ class EditTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_cannot_be_edited_by_user(): void
+    public function test_an_order_cannot_be_edited_by_user(): void
     {
         User::factory()->create();
         Shipping::factory()->create();
@@ -71,7 +71,7 @@ class EditTest extends TestCase
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_with_not_available_status_cannot_be_edited(): void
+    public function test_an_order_with_not_available_status_cannot_be_edited(): void
     {
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
@@ -95,13 +95,13 @@ class EditTest extends TestCase
         $response->assertRedirect($this->getShowUri($order->id));
     }
 
-    public function test_a_order_with_invalid_type_of_id_cannot_be_edited(): void
+    public function test_an_order_with_invalid_type_of_id_cannot_be_edited(): void
     {
         $response = $this->actingAsAdmin()->get($this->getEditUri('test'));
         $response->assertNotFound();
     }
 
-    public function test_a_order_with_invalid_value_of_id_cannot_be_edited(): void
+    public function test_an_order_with_invalid_value_of_id_cannot_be_edited(): void
     {
         $response = $this->actingAsAdmin()->get($this->getEditUri(10));
         $response->assertNotFound();

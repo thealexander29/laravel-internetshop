@@ -12,7 +12,7 @@ class IndexTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_order_index_can_be_viewed_by_admin(): void
+    public function test_an_order_index_can_be_viewed_by_admin(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(5)->create();
@@ -33,19 +33,19 @@ class IndexTest extends TestCase
         $response->assertSeeText($orders->pluck('updated_at')->toArray());
     }
 
-    public function test_a_order_index_cannot_be_viewed_by_guest(): void
+    public function test_an_order_index_cannot_be_viewed_by_guest(): void
     {
         $response = $this->get($this->getIndexUri());
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_index_cannot_be_viewed_by_user(): void
+    public function test_an_order_index_cannot_be_viewed_by_user(): void
     {
         $response = $this->actingAsUser()->get($this->getIndexUri());
         $response->assertRedirect($this->getAdminLoginUri());
     }
 
-    public function test_a_order_index_with_empty_orders_can_be_viewed(): void
+    public function test_an_order_index_with_empty_orders_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $response = $this->actingAsAdmin()->get($this->getIndexUri());
@@ -54,7 +54,7 @@ class IndexTest extends TestCase
         $response->assertSeeText('Результаты не найдены');
     }
 
-    public function test_a_order_index_with_full_data_can_be_viewed(): void
+    public function test_an_order_index_with_full_data_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(5)->create();
@@ -100,7 +100,7 @@ class IndexTest extends TestCase
         $response->assertSeeText($orders->pluck('updated_at')->toArray());
     }
 
-    public function test_a_order_index_with_page_data_can_be_viewed(): void
+    public function test_an_order_index_with_page_data_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(5)->create();
@@ -125,7 +125,7 @@ class IndexTest extends TestCase
         $response->assertSeeText($orders->pluck('id')->toArray());
     }
 
-    public function test_a_order_index_with_invalid_types_of_page_data_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_page_data_cannot_be_viewed(): void
     {
         User::factory()->count(5)->create();
         Shipping::factory()->count(3)->create();
@@ -139,7 +139,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_invalid_values_of_page_data_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_values_of_page_data_cannot_be_viewed(): void
     {
         User::factory()->count(5)->create();
         Shipping::factory()->count(3)->create();
@@ -153,7 +153,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_sort_data_can_be_viewed(): void
+    public function test_an_order_index_with_sort_data_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(5)->create();
@@ -179,7 +179,7 @@ class IndexTest extends TestCase
         $response->assertSeeTextInOrder($orders->pluck('total')->toArray());
     }
 
-    public function test_a_order_index_with_invalid_types_of_sort_data_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_sort_data_cannot_be_viewed(): void
     {
         User::factory()->count(5)->create();
         Shipping::factory()->count(3)->create();
@@ -193,7 +193,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_invalid_values_of_sort_data_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_values_of_sort_data_cannot_be_viewed(): void
     {
         User::factory()->count(5)->create();
         Shipping::factory()->count(3)->create();
@@ -207,7 +207,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_id_can_be_viewed(): void
+    public function test_an_order_index_with_id_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(2)->create();
@@ -227,7 +227,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-id=\"{$anotherOrder->id}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_id_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_id_cannot_be_viewed(): void
     {
         $data = [
             'id' => 'test',
@@ -236,7 +236,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_user_id_can_be_viewed(): void
+    public function test_an_order_index_with_user_id_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(2)->create();
@@ -258,7 +258,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-user=\"{$anotherOrder->user->name}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_user_id_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_user_id_cannot_be_viewed(): void
     {
         $data = [
             'user_id' => 'test',
@@ -267,7 +267,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_shippings_can_be_viewed(): void
+    public function test_an_order_index_with_shippings_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         Shipping::query()->create(['title' => 'Test shipping', 'code' => 'test_shipping']);
@@ -295,7 +295,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-shipping=\"{$anotherOrder->shipping->title}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_shippings_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_shippings_cannot_be_viewed(): void
     {
         $data = [
             'shippings' => 'test',
@@ -304,7 +304,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_payments_can_be_viewed(): void
+    public function test_an_order_index_with_payments_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         Payment::query()->create(['title' => 'Test payment', 'code' => 'test_payment']);
@@ -332,7 +332,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-payment=\"{$anotherOrder->payment->title}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_payments_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_payments_cannot_be_viewed(): void
     {
         $data = [
             'payments' => 'test',
@@ -341,7 +341,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_statuses_can_be_viewed(): void
+    public function test_an_order_index_with_statuses_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(2)->create();
@@ -367,7 +367,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-statusTitle=\"{$anotherOrder->statusTitle}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_statuses_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_statuses_cannot_be_viewed(): void
     {
         $data = [
             'statuses' => 'test',
@@ -376,7 +376,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_payment_statuses_can_be_viewed(): void
+    public function test_an_order_index_with_payment_statuses_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(2)->create();
@@ -402,7 +402,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-paymentStatusTitle=\"{$anotherOrder->paymentStatusTitle}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_payment_statuses_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_payment_statuses_cannot_be_viewed(): void
     {
         $data = [
             'payment_statuses' => 'test',
@@ -411,7 +411,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_totals_can_be_viewed(): void
+    public function test_an_order_index_with_totals_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(2)->create();
@@ -441,7 +441,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-total=\"{$anotherOrderMax->total}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_totals_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_totals_cannot_be_viewed(): void
     {
         $data = [
             'totals' => 'test',
@@ -450,7 +450,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_created_at_can_be_viewed(): void
+    public function test_an_order_index_with_created_at_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(2)->create();
@@ -482,7 +482,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-created_at=\"{$anotherOrderMax->created_at}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_created_at_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_created_at_cannot_be_viewed(): void
     {
         $data = [
             'created_at' => 'test',
@@ -491,7 +491,7 @@ class IndexTest extends TestCase
         $response->assertRedirect($this->getIndexUri());
     }
 
-    public function test_a_order_index_with_updated_at_can_be_viewed(): void
+    public function test_an_order_index_with_updated_at_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         User::factory()->count(2)->create();
@@ -523,7 +523,7 @@ class IndexTest extends TestCase
         $response->assertDontSeeHtml("data-updated_at=\"{$anotherOrderMax->updated_at}\"");
     }
 
-    public function test_a_order_index_with_invalid_types_of_updated_at_cannot_be_viewed(): void
+    public function test_an_order_index_with_invalid_types_of_updated_at_cannot_be_viewed(): void
     {
         $data = [
             'updated_at' => 'test',
