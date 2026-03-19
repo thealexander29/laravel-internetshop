@@ -18,7 +18,9 @@
             <!--begin::Small Box Widget-->
             <div class="small-box text-bg-{{ $widget['classSuffix'] }}">
                 <div class="inner">
-                    <h3>{{ $countEntities[$widget['entityName']] }}</h3>
+                    <h3  data-{{ $widget['entityName'] }}="{{ $countEntities[$widget['entityName']] }}">
+                        {{ $countEntities[$widget['entityName']] }}
+                    </h3>
                     <p>{{ $widget['title'] }}</p>
                 </div>
                 {!! file_get_contents(public_path("assets/images/main/{$widget['entityName']}.svg")) !!}

@@ -36,7 +36,7 @@
             >
                 @foreach($menus as $menu)
                     <li class="nav-item">
-                        <a href="{{ route($menu['route']) }}" class="nav-link">
+                        <a href="{{ route($menu['route']) }}" class="nav-link" data-route="{{ $menu['route'] }}">
                             <p>{{ $menu['title'] }}</p>
                         </a>
                     </li>

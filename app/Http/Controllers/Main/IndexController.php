@@ -14,9 +14,9 @@ class IndexController extends Controller
     public function __invoke(): View
     {
         $countEntities = [
-            'order' => Order::count(),
-            'product' => Product::count(),
-            'user' => User::count(),
+            'order'          => Order::count(),
+            'product'        => Product::count(),
+            'user'           => User::count(),
             'product_review' => ProductReview::count(),
         ];
         return view('main.index', compact('countEntities'));

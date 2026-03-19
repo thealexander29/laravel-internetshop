@@ -18,6 +18,7 @@ abstract class TestCase extends BaseTestCase
     protected const ADMIN_INDEX_URI = '/admin';
     protected const ADMIN_LOGIN_URI = '/admin/login';
     protected const ADMIN_LOGOUT_URI = '/admin/logout';
+    protected const ADMIN_PROFILE_URI_TEMPLATE = '/admin/users/{id}';
 
     protected function getIndexUri(): string
     {
@@ -37,6 +38,11 @@ abstract class TestCase extends BaseTestCase
     protected function getAdminLogoutUri(): string
     {
         return self::ADMIN_LOGOUT_URI;
+    }
+
+    protected function getAdminProfileUri(int|string $id): string
+    {
+        return str_replace('{id}', $id, self::ADMIN_PROFILE_URI_TEMPLATE);
     }
 
     protected function makeUser(): User
