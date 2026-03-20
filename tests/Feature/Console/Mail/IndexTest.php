@@ -37,7 +37,12 @@ class IndexTest extends TestCase
         $updatedMail = Mail::query()->find($mail->id);
         $this->assertEquals($mail->id, $updatedMail->id);
         $this->assertNotEmpty($updatedMail->sent_at);
-        FacadeMail::assertSent(SendMail::class, $subscriptions->pluck('email')->toArray());
+        foreach ($subscriptions as $subscription) {
+            FacadeMail::assertSent(function (SendMail $sendMail) use ($mail, $subscription) {
+                return $sendMail->hasTo($subscription->email)
+                    && $sendMail->hasSubject($mail->title);
+            });
+        }
     }
 
     public function test_a_mail_with_not_available_value_of_send_at_cannot_be_sended(): void
