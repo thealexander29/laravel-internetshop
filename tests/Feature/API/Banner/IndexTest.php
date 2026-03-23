@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class IndexTest extends TestCase
 {
@@ -149,5 +150,25 @@ class IndexTest extends TestCase
         $response->assertJsonFragment(['title' => $banner->title]);
         $response->assertJsonFragment(['title' => $banner2->title]);
         $response->assertJsonMissing(['title' => $anotherBanner->title]);
+    }
+
+    public function test_a_banner_index_can_be_cached(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory(2)->create();
+        Product::factory(2)->create();
+        Banner::factory(5)->create(['active' => true]);
+        $banners = Banner::query()->orderBy('sort')->where('active', true)->get();
+        $data = [
+            'types' => $banners->unique('type')->pluck('type')->toArray(),
+        ];
+        $cacheKey = $this->getIndexCacheKey($data);
+        $this->assertFalse(Cache::has($cacheKey));
+        $response = $this->postJson($this->getIndexUri(), $data);
+        $response->assertOk();
+        $this->assertTrue(Cache::has($cacheKey));
+        $this->assertEquals($this->makeJsonBanners($banners), $this->makeJsonBanners(Cache::get($cacheKey)));
+        $this->travel(1)->day();
+        $this->assertFalse(Cache::has($cacheKey));
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature\API\Category;
 
 use App\Models\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class ShowTest extends TestCase
 {
@@ -63,5 +64,22 @@ class ShowTest extends TestCase
         ]);
         $response = $this->getJson($this->getShowUri('test'));
         $response->assertNotFound();
+    }
+
+    public function test_a_category_show_can_be_cached(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory()->create(['active' => true]);
+        Category::factory()->create(['parent_id' => 1, 'active' => true]);
+        Category::factory()->create(['parent_id' => 2, 'active' => true]);
+        $category = Category::query()->find(2);
+        $cacheKey = $this->getShowCacheKey($category->code);
+        $this->assertFalse(Cache::has($cacheKey));
+        $response = $this->getJson($this->getShowUri($category->code));
+        $response->assertOk();
+        $this->assertTrue(Cache::has($cacheKey));
+        $this->assertEquals($this->makeJsonTreeCategory($category), $this->makeJsonTreeCategory(Cache::get($cacheKey)));
+        $this->travel(1)->day();
+        $this->assertFalse(Cache::has($cacheKey));
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature\API\Category;
 
 use App\Models\Category;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class IndexTest extends TestCase
 {
@@ -115,5 +116,25 @@ class IndexTest extends TestCase
         $response->assertJsonFragment(['title' => $category->title]);
         $response->assertJsonFragment(['title' => $category2->title]);
         $response->assertJsonMissing(['title' => $anotherCategory->title]);
+    }
+
+    public function test_a_category_index_can_be_cached(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory(3)->create(['active' => true]);
+        Category::factory(3)->create(['parent_id' => 1, 'active' => true]);
+        $mainCategories = Category::query()
+            ->orderBy('sort')
+            ->where('active', true)
+            ->whereNull('parent_id')
+            ->get();
+        $cacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($cacheKey));
+        $response = $this->getJson($this->getIndexUri());
+        $response->assertOk();
+        $this->assertTrue(Cache::has($cacheKey));
+        $this->assertEquals($this->makeJsonTreeCategories($mainCategories), $this->makeJsonTreeCategories(Cache::get($cacheKey)));
+        $this->travel(1)->day();
+        $this->assertFalse(Cache::has($cacheKey));
     }
 }
