@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Cache;
 
 class Group extends Model
 {
@@ -68,12 +67,6 @@ class Group extends Model
     public function getActiveProducts(): Collection
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getProductsCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->activeProducts;
-            }
-        );
+        return $service->getActiveProducts($this);
     }
 }

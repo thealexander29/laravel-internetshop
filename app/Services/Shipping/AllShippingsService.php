@@ -80,6 +80,7 @@ class AllShippingsService extends BaseService implements AllShippingsServiceInte
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($shipping->id);
         return $shipping;
     }
 

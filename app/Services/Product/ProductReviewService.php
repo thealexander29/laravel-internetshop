@@ -57,7 +57,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         return self::REDIS_KEY . ":show:{$productId}:{$userId}";
     }
 
-    public function getProductCacheKey(int $productId, int $userId): string
+    private function getProductCacheKey(int $productId, int $userId): string
     {
         return self::REDIS_KEY . ":product:{$productId}:{$userId}";
     }
@@ -122,6 +122,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowByParams($productReview->product_id, $productReview->user_id);
         $relationsAfter = $this->getRelations($productReview);
         $this->refreshRelations($relationsAfter);
         return $productReview;
@@ -154,6 +155,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         $this->refreshShowByParams($productId, $userId);
         $this->refreshRelations($relationsBefore);
         $productReview = $productReview->fresh();
+        $this->refreshShowByParams($productReview->product_id, $productReview->user_id);
         $relationsAfter = $this->getRelations($productReview);
         $this->refreshRelations($relationsAfter);
         return $productReview;
@@ -246,5 +248,16 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
             'product_id' => $product->id,
             'user_id'    => $userId,
         ])->first();
+    }
+
+    public function getProductByReview(ProductReview $productReview): ?Product
+    {
+        return Cache::remember(
+            $this->getProductCacheKey($productReview->product_id, $productReview->user_id),
+            $this->getDefaultTtl(),
+            function () use ($productReview) {
+                return $productReview->product;
+            }
+        );
     }
 }

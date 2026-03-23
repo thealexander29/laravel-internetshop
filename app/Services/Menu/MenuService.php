@@ -2,14 +2,12 @@
 
 namespace App\Services\Menu;
 
-use App\Http\Resources\Menu\TreeMenuResource;
 use App\Models\Menu;
 use App\Services\BaseService;
 use App\Services\Category\CategoryService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -100,12 +98,12 @@ class MenuService extends BaseService implements MenuServiceInterface
         return self::REDIS_KEY . ":catalog";
     }
 
-    public function getParentCacheKey(int $id): string
+    private function getParentCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":parent:{$id}";
     }
 
-    public function getChildrenCacheKey(int $id): string
+    private function getChildrenCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":children:{$id}";
     }
@@ -169,6 +167,7 @@ class MenuService extends BaseService implements MenuServiceInterface
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($menu->id);
         $relationsAfter = $this->getRelations($menu);
         $this->refreshRelations($relationsAfter);
         return $menu;
@@ -214,15 +213,14 @@ class MenuService extends BaseService implements MenuServiceInterface
         return true;
     }
 
-    public function getMainMenus(array $data): AnonymousResourceCollection
+    public function getMainMenus(array $data): Collection
     {
         return Cache::remember($this->getIndexCacheKey($data), $this->getDefaultTtl(), function () use ($data) {
-            $menus = $this->loadMainMenus($data);
-            return TreeMenuResource::collection($menus);
+            return $this->loadMainMenus($data);
         });
     }
 
-    private function loadMainMenus(array $data): Collection
+    protected function loadMainMenus(array $data): Collection
     {
         $types = $data['types'] ?? [];
         list($sort, $order) = $this->getDefaultSort();
@@ -231,12 +229,33 @@ class MenuService extends BaseService implements MenuServiceInterface
         ])->whereIn('type', $types)->get();
     }
 
-    public function getCatalogMenus(): AnonymousResourceCollection
+    public function getCatalogMenus(): Collection
     {
         return Cache::remember($this->getCatalogCacheKey(), $this->getDefaultTtl(), function () {
             $categoryService = new CategoryService();
-            $menus = $categoryService->getSecondLevelCategories();
-            return TreeMenuResource::collection($menus);
+            return $categoryService->getSecondLevelCategories();
         });
+    }
+
+    public function getParent(Menu $menu): ?Menu
+    {
+        return Cache::remember(
+            $this->getParentCacheKey($menu->id),
+            $this->getDefaultTtl(),
+            function () use ($menu) {
+                return $menu->parent;
+            }
+        );
+    }
+
+    public function getActiveChildren(Menu $menu): Collection
+    {
+        return Cache::remember(
+            $this->getChildrenCacheKey($menu->id),
+            $this->getDefaultTtl(),
+            function () use ($menu) {
+                return $menu->activeChildren;
+            }
+        );
     }
 }

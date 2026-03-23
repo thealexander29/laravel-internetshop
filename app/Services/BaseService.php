@@ -183,16 +183,6 @@ class BaseService implements BaseServiceInterface
         return $this->getConfig()['default_ttl'] ?? self::DEFAULT_TTL;
     }
 
-    public function getParentCacheKey(int $id): string
-    {
-        return self::REDIS_KEY . ":parent:{$id}";
-    }
-
-    public function getChildrenCacheKey(int $id): string
-    {
-        return self::REDIS_KEY . ":children:{$id}";
-    }
-
     protected function getRelations(Model $model): array
     {
         return [

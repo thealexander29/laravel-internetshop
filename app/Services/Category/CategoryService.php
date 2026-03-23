@@ -104,22 +104,22 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         return self::REDIS_KEY . ":show_by_code:{$code}";
     }
 
-    public function getProductsCacheKey(int $id): string
+    private function getProductsCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":products:{$id}";
     }
 
-    public function getBannersCacheKey(int $id): string
+    private function getBannersCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":banners:{$id}";
     }
 
-    public function getParentCacheKey(int $id): string
+    private function getParentCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":parent:{$id}";
     }
 
-    public function getChildrenCacheKey(int $id): string
+    private function getChildrenCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":children:{$id}";
     }
@@ -198,6 +198,8 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($category->id);
+        $this->refreshShowByCode($category->code);
         $relationsAfter = $this->getRelations($category);
         $this->refreshRelations($relationsAfter);
         return $category;
@@ -254,6 +256,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
         $category = $category->fresh();
+        $this->refreshShowByCode($category->code);
         $relationsAfter = $this->getRelations($category);
         $this->refreshRelations($relationsAfter);
         return true;
@@ -379,5 +382,49 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             ['code', $code],
             $this->getIsActiveCondition(),
         ])->firstOrFail();
+    }
+
+    public function getActiveProducts(Category $category): Collection
+    {
+        return Cache::remember(
+            $this->getProductsCacheKey($category->id),
+            $this->getDefaultTtl(),
+            function () use ($category) {
+                return $category->activeProducts;
+            }
+        );
+    }
+
+    public function getBanners(Category $category): Collection
+    {
+        return Cache::remember(
+            $this->getBannersCacheKey($category->id),
+            $this->getDefaultTtl(),
+            function () use ($category) {
+                return $category->banners;
+            }
+        );
+    }
+
+    public function getParent(Category $category): ?Category
+    {
+        return Cache::remember(
+            $this->getParentCacheKey($category->id),
+            $this->getDefaultTtl(),
+            function () use ($category) {
+                return $category->parent;
+            }
+        );
+    }
+
+    public function getActiveChildren(Category $category): Collection
+    {
+        return Cache::remember(
+            $this->getChildrenCacheKey($category->id),
+            $this->getDefaultTtl(),
+            function () use ($category) {
+                return $category->activeChildren;
+            }
+        );
     }
 }

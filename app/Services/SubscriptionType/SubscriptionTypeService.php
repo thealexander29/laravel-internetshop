@@ -49,10 +49,10 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
 
     protected function refreshShow(SubscriptionType $subscriptionType): void
     {
-        $this->refreshShowByCode($subscriptionType->id);
+        $this->refreshShowById($subscriptionType->id);
     }
 
-    private function refreshShowByCode(int $id): void
+    private function refreshShowById(int $id): void
     {
         Cache::forget($this->getShowCacheKey($id));
     }
@@ -71,6 +71,7 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($subscriptionType->id);
         return $subscriptionType;
     }
 
@@ -87,7 +88,7 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
             return false;
         }
         $this->refreshIndex();
-        $this->refreshShowByCode($subscriptionType->id);
+        $this->refreshShowById($subscriptionType->id);
         return true;
     }
 
@@ -105,7 +106,7 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
             return false;
         }
         $this->refreshIndex();
-        $this->refreshShowByCode($idBefore);
+        $this->refreshShowById($idBefore);
         return true;
     }
 

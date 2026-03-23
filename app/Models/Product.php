@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Cache;
 
 class Product extends Model
 {
@@ -80,13 +79,7 @@ class Product extends Model
     public function getCategory(): ?Category
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getCategoryCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->category;
-            }
-        );
+        return $service->getCategory($this);
     }
 
     public function tags(): BelongsToMany
@@ -97,13 +90,7 @@ class Product extends Model
     public function getTags(): Collection
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getTagsCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->tags;
-            }
-        );
+        return $service->getTags($this);
     }
 
     public function getTagIds(): array
@@ -123,13 +110,7 @@ class Product extends Model
     public function getColors(): Collection
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getColorsCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->colors;
-            }
-        );
+        return $service->getColors($this);
     }
 
     public function getColorIds(): array
@@ -154,13 +135,7 @@ class Product extends Model
     public function getGroup(): ?Group
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getGroupCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->group;
-            }
-        );
+        return $service->getGroup($this);
     }
 
     public function productImages(): HasMany
@@ -171,13 +146,7 @@ class Product extends Model
     public function getProductImages(): Collection
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getImagesCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->productImages;
-            }
-        );
+        return $service->getProductImages($this);
     }
 
     public function productReviews(): HasMany
@@ -199,13 +168,7 @@ class Product extends Model
     public function getActiveProductReviews(): Collection
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getReviewsCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->activeProductReviews;
-            }
-        );
+        return $service->getActiveProductReviews($this);
     }
 
     public function getAverageRating(): float
@@ -262,12 +225,6 @@ class Product extends Model
     public function getBanners(): Collection
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getBannersCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->banners;
-            }
-        );
+        return $service->getBanners($this);
     }
 }

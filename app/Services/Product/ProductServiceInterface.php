@@ -2,25 +2,14 @@
 
 namespace App\Services\Product;
 
+use App\Models\Category;
+use App\Models\Group;
 use App\Models\Product;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ProductServiceInterface
 {
-    public function getCategoryCacheKey(int $id): string;
-
-    public function getTagsCacheKey(int $id): string;
-
-    public function getColorsCacheKey(int $id): string;
-
-    public function getGroupCacheKey(int $id): string;
-
-    public function getImagesCacheKey(int $id): string;
-
-    public function getReviewsCacheKey(int $id): string;
-
-    public function getBannersCacheKey(int $id): string;
-
     public function getPrintSaleTemplate(): string;
 
     public function getSale(): int;
@@ -48,4 +37,18 @@ interface ProductServiceInterface
     public function getProductById(int $id): ?Product;
 
     public function getProductBySku(string $sku): Product;
+
+    public function getCategory(Product $product): ?Category;
+
+    public function getTags(Product $product): Collection;
+
+    public function getColors(Product $product): Collection;
+
+    public function getGroup(Product $product): ?Group;
+
+    public function getProductImages(Product $product): Collection;
+
+    public function getActiveProductReviews(Product $product): Collection;
+
+    public function getBanners(Product $product): Collection;
 }

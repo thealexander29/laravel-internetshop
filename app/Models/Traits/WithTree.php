@@ -2,12 +2,10 @@
 
 namespace App\Models\Traits;
 
-use App\Services\BaseService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Cache;
 
 trait WithTree
 {
@@ -18,14 +16,8 @@ trait WithTree
 
     public function getParent(): ?Model
     {
-        $service = method_exists($this, 'getService') ? $this->getService() : new BaseService();
-        return Cache::remember(
-            $service->getParentCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->parent;
-            }
-        );
+        $service = method_exists($this, 'getService') ? $this->getService() : null;
+        return $service?->getParent($this);
     }
 
     public function children(): HasMany
@@ -33,25 +25,22 @@ trait WithTree
         return $this->hasMany(self::class, 'parent_id');
     }
 
-    public function activeChildren(): HasMany
+    public function activeChildren(): ?HasMany
     {
-        $service = method_exists($this, 'getService') ? $this->getService() : new BaseService();
+        $service = method_exists($this, 'getService') ? $this->getService() : null;
+        if ($service === null) {
+            return null;
+        }
         list($sort, $order) = $service->getDefaultSort();
         return $this->hasMany(self::class, 'parent_id')->orderBy($sort, $order)->where([
             $this->getEmptyService()->getIsActiveCondition(),
         ]);
     }
 
-    public function getActiveChildren(): Collection
+    public function getActiveChildren(): ?Collection
     {
-        $service = method_exists($this, 'getService') ? $this->getService() : new BaseService();
-        return Cache::remember(
-            $service->getChildrenCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->activeChildren;
-            }
-        );
+        $service = method_exists($this, 'getService') ? $this->getService() : null;
+        return $service?->getActiveChildren($this);
     }
 
     public function getAllActiveIds(): array

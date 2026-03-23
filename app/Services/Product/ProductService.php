@@ -10,6 +10,7 @@ use App\Http\Resources\Tag\TagResource;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\ColorProduct;
+use App\Models\Group;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductTag;
@@ -166,37 +167,37 @@ class ProductService extends BaseService implements ProductServiceInterface
         return self::REDIS_KEY . ":show_by_sku:{$sku}";
     }
 
-    public function getCategoryCacheKey(int $id): string
+    private function getCategoryCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":category:{$id}";
     }
 
-    public function getTagsCacheKey(int $id): string
+    private function getTagsCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":tags:{$id}";
     }
 
-    public function getColorsCacheKey(int $id): string
+    private function getColorsCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":colors:{$id}";
     }
 
-    public function getGroupCacheKey(int $id): string
+    private function getGroupCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":group:{$id}";
     }
 
-    public function getImagesCacheKey(int $id): string
+    private function getImagesCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":images:{$id}";
     }
 
-    public function getReviewsCacheKey(int $id): string
+    private function getReviewsCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":reviews:{$id}";
     }
 
-    public function getBannersCacheKey(int $id): string
+    private function getBannersCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":banners:{$id}";
     }
@@ -317,6 +318,8 @@ class ProductService extends BaseService implements ProductServiceInterface
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($product->id);
+        $this->refreshShowBySku($product->sku);
         $relationsAfter = $this->getRelations($product);
         $this->refreshRelations($relationsAfter);
         return $product;
@@ -392,6 +395,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         $this->refreshShowBySku($skuBefore);
         $this->refreshRelations($relationsBefore);
         $product = $product->fresh();
+        $this->refreshShowBySku($product->sku);
         $relationsAfter = $this->getRelations($product);
         $this->refreshRelations($relationsAfter);
         return true;
@@ -491,7 +495,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         });
     }
 
-    private function loadProducts(array $data): LengthAwarePaginator
+    protected function loadProducts(array $data): LengthAwarePaginator
     {
         $filter = app()->make(ProductFilter::class, ['queryParams' => array_filter($data)]);
         list($sort, $order) = $this->getSortFromData($data);
@@ -518,7 +522,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         });
     }
 
-    private function loadFilterData(array $data): array
+    protected function loadFilterData(array $data): array
     {
         $categoryId = (int)($data['category_id'] ?? 0);
         if ($categoryId > 0) {
@@ -590,7 +594,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         });
     }
 
-    private function loadProductTabs(array $data): array
+    protected function loadProductTabs(array $data): array
     {
         $productTabs = [];
         $tabs = $data['tabs'] ?? [];
@@ -636,7 +640,7 @@ class ProductService extends BaseService implements ProductServiceInterface
         );
     }
 
-    private function loadProductById(int $id): ?Product
+    protected function loadProductById(int $id): ?Product
     {
         return Product::query()->where([
             $this->getIsActiveCondition(),
@@ -654,11 +658,88 @@ class ProductService extends BaseService implements ProductServiceInterface
         );
     }
 
-    private function loadProductBySku(string $sku): Product
+    protected function loadProductBySku(string $sku): Product
     {
         return Product::query()->where([
             ['sku', $sku],
             $this->getIsActiveCondition(),
         ])->firstOrFail();
+    }
+
+    public function getCategory(Product $product): ?Category
+    {
+        return Cache::remember(
+            $this->getCategoryCacheKey($product->id),
+            $this->getDefaultTtl(),
+            function () use ($product) {
+                return $product->category;
+            }
+        );
+    }
+
+    public function getTags(Product $product): Collection
+    {
+        return Cache::remember(
+            $this->getTagsCacheKey($product->id),
+            $this->getDefaultTtl(),
+            function () use ($product) {
+                return $product->tags;
+            }
+        );
+    }
+
+    public function getColors(Product $product): Collection
+    {
+        return Cache::remember(
+            $this->getColorsCacheKey($product->id),
+            $this->getDefaultTtl(),
+            function () use ($product) {
+                return $product->colors;
+            }
+        );
+    }
+
+    public function getGroup(Product $product): ?Group
+    {
+        return Cache::remember(
+            $this->getGroupCacheKey($product->id),
+            $this->getDefaultTtl(),
+            function () use ($product) {
+                return $product->group;
+            }
+        );
+    }
+
+    public function getProductImages(Product $product): Collection
+    {
+        return Cache::remember(
+            $this->getImagesCacheKey($product->id),
+            $this->getDefaultTtl(),
+            function () use ($product) {
+                return $product->productImages;
+            }
+        );
+    }
+
+    public function getActiveProductReviews(Product $product): Collection
+    {
+        return Cache::remember(
+            $this->getReviewsCacheKey($product->id),
+            $this->getDefaultTtl(),
+            function () use ($product) {
+                return $product->activeProductReviews;
+            }
+        );
+    }
+
+    public function getBanners(Product $product): Collection
+    {
+        return Cache::remember(
+            $this->getBannersCacheKey($product->id),
+            $this->getDefaultTtl(),
+            function () use ($product) {
+                return $product->banners;
+            }
+        );
     }
 }

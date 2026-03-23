@@ -59,10 +59,6 @@ interface BaseServiceInterface
 
     public function getDefaultTtl(): int;
 
-    public function getParentCacheKey(int $id): string;
-
-    public function getChildrenCacheKey(int $id): string;
-
     public function getAuthTokenType(): string;
 
     public function getAuthTokenLength(): string;

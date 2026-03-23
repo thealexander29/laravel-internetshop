@@ -9,7 +9,6 @@ use App\Services\Product\ProductReviewService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Cache;
 
 class ProductReview extends Model
 {
@@ -72,13 +71,7 @@ class ProductReview extends Model
     public function getProduct(): ?Product
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getProductCacheKey($this->product_id, $this->user_id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->product;
-            }
-        );
+        return $service->getProductByReview($this);
     }
 
     public function user(): BelongsTo

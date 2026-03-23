@@ -3,14 +3,12 @@
 namespace App\Services\Banner;
 
 use App\Models\Banner;
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
 
 interface BannerServiceInterface
 {
-    public function getProductCacheKey(int $id): string;
-
-    public function getCategoryCacheKey(int $id): string;
-
     public function storeBanner(): Banner|false;
 
     public function updateBanner(): bool;
@@ -18,4 +16,8 @@ interface BannerServiceInterface
     public function deleteBanner(): bool;
 
     public function getBanners(array $data): Collection;
+
+    public function getProduct(Banner $banner): ?Product;
+
+    public function getCategory(Banner $banner): ?Category;
 }

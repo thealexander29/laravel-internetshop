@@ -3,6 +3,8 @@
 namespace App\Services\Banner;
 
 use App\Models\Banner;
+use App\Models\Category;
+use App\Models\Product;
 use App\Services\BaseService;
 use App\Services\Category\CategoryService;
 use App\Services\Product\ProductService;
@@ -107,12 +109,12 @@ class BannerService extends BaseService implements BannerServiceInterface
         return $this->getDataCacheKey($data, 'index');
     }
 
-    public function getProductCacheKey(int $id): string
+    private function getProductCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":product:{$id}";
     }
 
-    public function getCategoryCacheKey(int $id): string
+    private function getCategoryCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":category:{$id}";
     }
@@ -187,6 +189,7 @@ class BannerService extends BaseService implements BannerServiceInterface
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($banner->id);
         $relationsAfter = $this->getRelations($banner);
         $this->refreshRelations($relationsAfter);
         return $banner;
@@ -289,5 +292,27 @@ class BannerService extends BaseService implements BannerServiceInterface
         return Banner::query()->orderBy($sort, $order)->where([
             $this->getIsActiveCondition(),
         ])->whereIn('type', $types)->get();
+    }
+
+    public function getProduct(Banner $banner): ?Product
+    {
+        return Cache::remember(
+            $this->getProductCacheKey($banner->id),
+            $this->getDefaultTtl(),
+            function () use ($banner) {
+                return $banner->product;
+            }
+        );
+    }
+
+    public function getCategory(Banner $banner): ?Category
+    {
+        return Cache::remember(
+            $this->getCategoryCacheKey($banner->id),
+            $this->getDefaultTtl(),
+            function () use ($banner) {
+                return $banner->category;
+            }
+        );
     }
 }

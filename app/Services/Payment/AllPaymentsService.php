@@ -79,6 +79,7 @@ class AllPaymentsService extends BaseService implements AllPaymentsServiceInterf
             return false;
         }
         $this->refreshIndex();
+        $this->refreshShowById($payment->id);
         return $payment;
     }
 

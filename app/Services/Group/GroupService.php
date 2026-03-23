@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Services\BaseService;
 use App\Services\Product\ProductService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ class GroupService extends BaseService implements GroupServiceInterface
         $this->group = $group;
     }
 
-    public function getProductsCacheKey(int $id): string
+    private function getProductsCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":products:{$id}";
     }
@@ -74,6 +75,7 @@ class GroupService extends BaseService implements GroupServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshShowById($group->id);
         $relationsAfter = $this->getRelations($group);
         $this->refreshRelations($relationsAfter);
         return $group;
@@ -119,5 +121,16 @@ class GroupService extends BaseService implements GroupServiceInterface
         $this->refreshShowById($idBefore);
         $this->refreshRelations($relationsBefore);
         return true;
+    }
+
+    public function getActiveProducts(Group $group): Collection
+    {
+        return Cache::remember(
+            $this->getProductsCacheKey($group->id),
+            $this->getDefaultTtl(),
+            function () use ($group) {
+                return $group->activeProducts;
+            }
+        );
     }
 }

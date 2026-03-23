@@ -9,7 +9,6 @@ use App\Services\Banner\BannerService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Cache;
 
 class Banner extends Model
 {
@@ -97,13 +96,7 @@ class Banner extends Model
     public function getProduct(): ?Product
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getProductCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->product;
-            }
-        );
+        return $service->getProduct($this);
     }
 
     public function category(): BelongsTo
@@ -114,13 +107,7 @@ class Banner extends Model
     public function getCategory(): ?Category
     {
         $service = $this->getEmptyService();
-        return Cache::remember(
-            $service->getCategoryCacheKey($this->id),
-            $service->getDefaultTtl(),
-            function () {
-                return $this->category;
-            }
-        );
+        return $service->getCategory($this);
     }
 
     public function getImageUrlAttribute(): string

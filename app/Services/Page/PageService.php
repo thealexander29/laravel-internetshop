@@ -5,6 +5,7 @@ namespace App\Services\Page;
 use App\Models\Page;
 use App\Services\BaseService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -91,12 +92,12 @@ class PageService extends BaseService implements PageServiceInterface
         return self::REDIS_KEY . ":show_by_code:{$code}";
     }
 
-    public function getParentCacheKey(int $id): string
+    private function getParentCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":parent:{$id}";
     }
 
-    public function getChildrenCacheKey(int $id): string
+    private function getChildrenCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":children:{$id}";
     }
@@ -161,6 +162,8 @@ class PageService extends BaseService implements PageServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshShowById($page->id);
+        $this->refreshShowByCode($page->code);
         $relationsAfter = $this->getRelations($page);
         $this->refreshRelations($relationsAfter);
         return $page;
@@ -201,6 +204,7 @@ class PageService extends BaseService implements PageServiceInterface
         $this->refreshShowByCode($codeBefore);
         $this->refreshRelations($relationsBefore);
         $page = $page->fresh();
+        $this->refreshShowByCode($page->code);
         $relationsAfter = $this->getRelations($page);
         $this->refreshRelations($relationsAfter);
         return true;
@@ -267,17 +271,39 @@ class PageService extends BaseService implements PageServiceInterface
         return Page::query()->find($id);
     }
 
-    public function getPageByCode(string $code): ?Page
+    public function getPageByCode(string $code): Page
     {
         return Cache::remember($this->getShowByCodeCacheKey($code), $this->getDefaultTtl(), function () use ($code) {
             return $this->loadPageByCode($code);
         });
     }
 
-    public function loadPageByCode(string $code): ?Page
+    protected function loadPageByCode(string $code): Page
     {
         return Page::query()->where([
             ['code', $code],
-        ])->first();
+        ])->firstOrFail();
+    }
+
+    public function getParent(Page $page): ?Page
+    {
+        return Cache::remember(
+            $this->getParentCacheKey($page->id),
+            $this->getDefaultTtl(),
+            function () use ($page) {
+                return $page->parent;
+            }
+        );
+    }
+
+    public function getActiveChildren(Page $page): Collection
+    {
+        return Cache::remember(
+            $this->getChildrenCacheKey($page->id),
+            $this->getDefaultTtl(),
+            function () use ($page) {
+                return $page->activeChildren;
+            }
+        );
     }
 }
