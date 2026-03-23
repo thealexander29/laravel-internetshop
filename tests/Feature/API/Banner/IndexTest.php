@@ -5,8 +5,11 @@ namespace Tests\Feature\API\Banner;
 use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Banner\BannerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Mockery;
+use Mockery\MockInterface;
 
 class IndexTest extends TestCase
 {
@@ -162,13 +165,18 @@ class IndexTest extends TestCase
         $data = [
             'types' => $banners->unique('type')->pluck('type')->toArray(),
         ];
+        $this->partialMock(BannerService::class, function (MockInterface $mock) use ($banners) {
+            $mock->shouldAllowMockingProtectedMethods();
+            $mock->shouldReceive('loadBanners')->once()->andReturn($banners);
+        });
         $cacheKey = $this->getIndexCacheKey($data);
-        $this->assertFalse(Cache::has($cacheKey));
+        $this->assertEmpty(Cache::get($cacheKey));
         $response = $this->postJson($this->getIndexUri(), $data);
         $response->assertOk();
-        $this->assertTrue(Cache::has($cacheKey));
-        $this->assertEquals($this->makeJsonBanners($banners), $this->makeJsonBanners(Cache::get($cacheKey)));
+        $this->assertEquals($banners, Cache::get($cacheKey));
+        $response2 = $this->postJson($this->getIndexUri(), $data);
+        $response2->assertOk();
         $this->travel(1)->day();
-        $this->assertFalse(Cache::has($cacheKey));
+        $this->assertEmpty(Cache::get($cacheKey));
     }
 }

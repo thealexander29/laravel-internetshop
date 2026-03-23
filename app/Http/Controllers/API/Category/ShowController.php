@@ -8,9 +8,8 @@ use App\Services\Category\CategoryService;
 
 class ShowController extends BaseController
 {
-    public function __invoke(string $code): TreeCategoryResource
+    public function __invoke(string $code, CategoryService $categoryService): TreeCategoryResource
     {
-        $categoryService = new CategoryService();
         $category = $categoryService->getCategoryByCode($code);
         return new TreeCategoryResource($category);
     }

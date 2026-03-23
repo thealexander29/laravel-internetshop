@@ -10,10 +10,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class IndexController extends BaseController
 {
-    public function __invoke(IndexRequest $request): AnonymousResourceCollection
+    public function __invoke(IndexRequest $request, BannerService $bannerService): AnonymousResourceCollection
     {
         $data = $request->validated();
-        $bannerService = new BannerService();
         $banners = $bannerService->getBanners($data);
         return BannerResource::collection($banners);
     }

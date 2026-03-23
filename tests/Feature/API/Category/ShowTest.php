@@ -3,8 +3,10 @@
 namespace Tests\Feature\API\Category;
 
 use App\Models\Category;
+use App\Services\Category\CategoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Mockery\MockInterface;
 
 class ShowTest extends TestCase
 {
@@ -73,13 +75,18 @@ class ShowTest extends TestCase
         Category::factory()->create(['parent_id' => 1, 'active' => true]);
         Category::factory()->create(['parent_id' => 2, 'active' => true]);
         $category = Category::query()->find(2);
+        $this->partialMock(CategoryService::class, function (MockInterface $mock) use ($category) {
+            $mock->shouldAllowMockingProtectedMethods();
+            $mock->shouldReceive('loadCategoryByCode')->once()->andReturn($category);
+        });
         $cacheKey = $this->getShowCacheKey($category->code);
-        $this->assertFalse(Cache::has($cacheKey));
+        $this->assertEmpty(Cache::get($cacheKey));
         $response = $this->getJson($this->getShowUri($category->code));
         $response->assertOk();
-        $this->assertTrue(Cache::has($cacheKey));
-        $this->assertEquals($this->makeJsonTreeCategory($category), $this->makeJsonTreeCategory(Cache::get($cacheKey)));
+        $this->assertEquals($category, Cache::get($cacheKey));
+        $response2 = $this->getJson($this->getShowUri($category->code));
+        $response2->assertOk();
         $this->travel(1)->day();
-        $this->assertFalse(Cache::has($cacheKey));
+        $this->assertEmpty(Cache::get($cacheKey));
     }
 }

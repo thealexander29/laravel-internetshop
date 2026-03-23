@@ -9,9 +9,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class IndexController extends BaseController
 {
-    public function __invoke(): AnonymousResourceCollection
+    public function __invoke(CategoryService $categoryService): AnonymousResourceCollection
     {
-        $categoryService = new CategoryService();
         $categories = $categoryService->getMainCategories();
         return TreeCategoryResource::collection($categories);
     }

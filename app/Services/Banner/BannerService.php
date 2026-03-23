@@ -282,7 +282,7 @@ class BannerService extends BaseService implements BannerServiceInterface
         });
     }
 
-    public function loadBanners(array $data): Collection
+    protected function loadBanners(array $data): Collection
     {
         $types = $data['types'] ?? [];
         list($sort, $order) = $this->getDefaultSort();

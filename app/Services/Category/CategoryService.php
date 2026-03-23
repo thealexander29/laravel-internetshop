@@ -318,7 +318,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         });
     }
 
-    private function loadMainCategories(): Collection
+    protected function loadMainCategories(): Collection
     {
         list($sort, $order) = $this->getDefaultSort();
         return Category::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
@@ -373,7 +373,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         );
     }
 
-    private function loadCategoryByCode(string $code): Category
+    protected function loadCategoryByCode(string $code): Category
     {
         return Category::query()->where([
             ['code', $code],

@@ -3,8 +3,10 @@
 namespace Tests\Feature\API\Category;
 
 use App\Models\Category;
+use App\Services\Category\CategoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Mockery\MockInterface;
 
 class IndexTest extends TestCase
 {
@@ -128,13 +130,18 @@ class IndexTest extends TestCase
             ->where('active', true)
             ->whereNull('parent_id')
             ->get();
+        $this->partialMock(CategoryService::class, function (MockInterface $mock) use ($mainCategories) {
+            $mock->shouldAllowMockingProtectedMethods();
+            $mock->shouldReceive('loadMainCategories')->once()->andReturn($mainCategories);
+        });
         $cacheKey = $this->getIndexCacheKey();
-        $this->assertFalse(Cache::has($cacheKey));
+        $this->assertEmpty(Cache::get($cacheKey));
         $response = $this->getJson($this->getIndexUri());
         $response->assertOk();
-        $this->assertTrue(Cache::has($cacheKey));
-        $this->assertEquals($this->makeJsonTreeCategories($mainCategories), $this->makeJsonTreeCategories(Cache::get($cacheKey)));
+        $this->assertEquals($mainCategories, Cache::get($cacheKey));
+        $response2 = $this->getJson($this->getIndexUri());
+        $response2->assertOk();
         $this->travel(1)->day();
-        $this->assertFalse(Cache::has($cacheKey));
+        $this->assertEmpty(Cache::get($cacheKey));
     }
 }
