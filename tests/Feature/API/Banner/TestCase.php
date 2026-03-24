@@ -6,9 +6,8 @@ use Tests\Feature\API\TestCase as ApiTestCase;
 
 class TestCase extends ApiTestCase
 {
-    protected const DATABASE = 'banners';
     protected const INDEX_URI = '/api/banners';
-    protected const INDEX_CACHE_KEY_TEMPLATE = 'banners:index:{data}';
+    protected const INDEX_CACHE_KEY_TEMPLATE = 'banner:index:{data}';
 
     protected function getIndexUri(): string
     {

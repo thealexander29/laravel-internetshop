@@ -6,7 +6,6 @@ use App\Models\Tag;
 use App\Services\BaseService;
 use App\Services\Product\ProductService;
 use Exception;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class TagService extends BaseService implements TagServiceInterface
@@ -30,17 +29,10 @@ class TagService extends BaseService implements TagServiceInterface
         $this->tag = $tag;
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(Tag $tag): array
     {
         return [
-            ['service' => new ProductService()],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => new ProductService(), 'models' => $model->products],
+            ['service' => new ProductService(), 'models' => $tag->products],
         ];
     }
 

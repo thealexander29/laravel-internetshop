@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class StoreTest extends TestCase
@@ -289,5 +290,33 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('sort');
         $response->assertInvalid('sort');
         $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_banner_index_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory(2)->create();
+        Product::factory(2)->create();
+        Banner::factory(3)->create(['type' => 'main', 'active' => true]);
+        $dataApi = [
+            'types' => ['main'],
+        ];
+        $keysCacheKey = $this->getKeysCacheKey();
+        $indexCacheKey = $this->getIndexCacheKey($dataApi);
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($keysCacheKey));
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $image = File::create('test_image.jpg');
+        $data = [
+            'title' => 'Test banner',
+            'image' => $image,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
     }
 }

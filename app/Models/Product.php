@@ -221,10 +221,4 @@ class Product extends Model
     {
         return $this->hasMany(Banner::class);
     }
-
-    public function getBanners(): Collection
-    {
-        $service = $this->getEmptyService();
-        return $service->getBanners($this);
-    }
 }

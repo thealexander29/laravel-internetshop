@@ -16,6 +16,9 @@ class TestCase extends BaseTestCase
     protected const SHOW_URI_TEMPLATE = '/admin/banners/{id}';
     protected const UPDATE_URI_TEMPLATE = '/admin/banners/{id}';
     protected const DELETE_URI_TEMPLATE = '/admin/banners/{id}';
+    protected const API_INDEX_URI = '/api/banners';
+    protected const KEYS_CACHE_KEY = 'banner:keys';
+    protected const INDEX_CACHE_KEY_TEMPLATE = 'banner:index:{data}';
 
     protected function getIndexUri(): string
     {
@@ -57,5 +60,20 @@ class TestCase extends BaseTestCase
         parent::setUp();
         $baseService = new BaseService();
         Storage::fake($baseService->getStorageDisk());
+    }
+
+    protected function getApiIndexUri(): string
+    {
+        return self::API_INDEX_URI;
+    }
+
+    protected function getKeysCacheKey(): string
+    {
+        return self::KEYS_CACHE_KEY;
+    }
+
+    protected function getIndexCacheKey(array $data): string
+    {
+        return str_replace('{data}', md5(json_encode($data)), self::INDEX_CACHE_KEY_TEMPLATE);
     }
 }

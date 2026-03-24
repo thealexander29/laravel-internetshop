@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class StoreTest extends TestCase
@@ -232,5 +233,48 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('parent_id');
         $response->assertInvalid('parent_id');
         $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_category_index_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory(3)->create(['active' => true]);
+        Category::factory(3)->create(['parent_id' => 1, 'active' => true]);
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->getJson($this->getApiIndexUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_category',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_category_relation_to_the_children_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        $parent = Category::factory()->create(['parent_id' => null]);
+        $anotherParent = Category::factory()->create(['parent_id' => null]);
+        Category::factory()->create(['parent_id' => $parent->id]);
+        Category::factory()->create(['parent_id' => $anotherParent->id]);
+        $parent->getActiveChildren();
+        $anotherParent->getActiveChildren();
+        $childrenCacheKey = $this->getChildrenCacheKey($parent->id);
+        $anotherChildrenCacheKey = $this->getChildrenCacheKey($anotherParent->id);
+        $this->assertTrue(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
+        $data = [
+            'title'     => 'Test category',
+            'code'      => 'test_category',
+            'parent_id' => $parent->id,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
     }
 }

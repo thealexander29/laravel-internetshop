@@ -7,13 +7,12 @@ use App\Services\BaseService;
 use App\Services\Category\CategoryService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class MenuService extends BaseService implements MenuServiceInterface
 {
-    const REDIS_KEY = 'menus';
+    private const REDIS_KEY = 'menu';
     private ?Menu $menu = null;
     private MenuDataService $menuDataService;
 
@@ -125,18 +124,11 @@ class MenuService extends BaseService implements MenuServiceInterface
         Cache::forget($this->getChildrenCacheKey($id));
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(Menu $menu): array
     {
         return [
-            ['service' => $this],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => $this, 'model'  => $model->parent],
-            ['service' => $this, 'models' => $model->activeChildren],
+            ['service' => $this, 'model'  => $menu->parent],
+            ['service' => $this, 'models' => $menu->children],
         ];
     }
 

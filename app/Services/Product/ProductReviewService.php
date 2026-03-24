@@ -6,14 +6,13 @@ use App\Models\Product;
 use App\Models\ProductReview;
 use App\Services\BaseService;
 use Exception;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ProductReviewService extends BaseService implements ProductReviewServiceInterface
 {
-    const REDIS_KEY = 'product_reviews';
+    private const REDIS_KEY = 'product_review';
     private ?ProductReview $productReview = null;
     private ?Product $product = null;
 
@@ -78,17 +77,10 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         Cache::forget($this->getProductCacheKey($productId, $userId));
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(ProductReview $productReview): array
     {
         return [
-            ['service' => new ProductService()],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => new ProductService(), 'model' => $model->product],
+            ['service' => new ProductService(), 'model' => $productReview->product],
         ];
     }
 

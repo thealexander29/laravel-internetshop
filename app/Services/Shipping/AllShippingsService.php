@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class AllShippingsService extends BaseService implements AllShippingsServiceInterface
 {
-    const REDIS_KEY = 'shippings';
+    private const REDIS_KEY = 'shipping';
     private array $shippingServices;
 
     public function __construct(?OrderService $orderService = null)

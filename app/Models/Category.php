@@ -81,7 +81,7 @@ class Category extends Model
     public function getActiveProducts(): Collection
     {
         $service = $this->getEmptyService();
-        return $service->getActiveProductsByCategory($this);
+        return $service->getActiveProducts($this);
     }
 
     public function getAllActiveProducts(): Collection
@@ -114,11 +114,5 @@ class Category extends Model
     public function banners(): HasMany
     {
         return $this->hasMany(Banner::class);
-    }
-
-    public function getBanners(): Collection
-    {
-        $service = $this->getEmptyService();
-        return $service->getBannersByCategory($this);
     }
 }

@@ -10,15 +10,15 @@ use Illuminate\Support\Facades\Storage;
 
 class BaseService implements BaseServiceInterface
 {
-    const REDIS_KEY = 'base';
-    const BASE_CONFIG_NAME = 'base';
-    const DEFAULT_STORAGE_DISK = 'public';
-    const DEFAULT_PAGE = 1;
-    const DEFAULT_PAGE_SIZE = 10;
-    const DEFAULT_SORT = 'id-asc';
-    const DEFAULT_TTL = 60 * 60 * 24;
-    const DEFAULT_ACTIVE_FIELD = 'active';
-    const DEFAULT_ACTIVE_VALUE = 1;
+    private const REDIS_KEY = 'base';
+    private const BASE_CONFIG_NAME = 'base';
+    private const DEFAULT_STORAGE_DISK = 'public';
+    private const DEFAULT_PAGE = 1;
+    private const DEFAULT_PAGE_SIZE = 10;
+    private const DEFAULT_SORT = 'id-asc';
+    private const DEFAULT_TTL = 60 * 60 * 24;
+    private const DEFAULT_ACTIVE_FIELD = 'active';
+    private const DEFAULT_ACTIVE_VALUE = 1;
 
     private array $config = [];
 
@@ -183,41 +183,7 @@ class BaseService implements BaseServiceInterface
         return $this->getConfig()['default_ttl'] ?? self::DEFAULT_TTL;
     }
 
-    protected function getRelations(Model $model): array
-    {
-        return [
-            'index' => $this->getIndexRelations(),
-            'show'  => $this->getShowRelations($model),
-        ];
-    }
-
-    protected function getIndexRelations(): array
-    {
-        return [];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [];
-    }
-
     protected function refreshRelations(array $relations): void
-    {
-        $this->refreshIndexRelations($relations['index'] ?? []);
-        $this->refreshShowRelations($relations['show'] ?? []);
-    }
-
-    protected function refreshIndexRelations(array $relations): void
-    {
-        foreach ($relations as $relation) {
-            $service = $relation['service'] ?? null;
-            if ($service && method_exists($service, 'refreshIndex')) {
-                $service->refreshIndex();
-            }
-        }
-    }
-
-    protected function refreshShowRelations(array $relations): void
     {
         foreach ($relations as $relation) {
             if (empty($relation['models']) === false) {

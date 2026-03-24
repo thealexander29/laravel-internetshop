@@ -3,7 +3,10 @@
 namespace Tests\Feature\Banner;
 
 use App\Models\Banner;
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class DeleteTest extends TestCase
 {
@@ -45,5 +48,29 @@ class DeleteTest extends TestCase
     {
         $response = $this->actingAsAdmin()->delete($this->getDeleteUri(10));
         $response->assertNotFound();
+    }
+
+    public function test_a_banner_index_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory(2)->create();
+        Product::factory(2)->create();
+        Banner::factory(3)->create(['type' => 'main', 'active' => true]);
+        $dataApi = [
+            'types' => ['main'],
+        ];
+        $keysCacheKey = $this->getKeysCacheKey();
+        $indexCacheKey = $this->getIndexCacheKey($dataApi);
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($keysCacheKey));
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $banner = Banner::find(2);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($banner->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
     }
 }

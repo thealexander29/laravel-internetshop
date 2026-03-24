@@ -6,6 +6,7 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class DeleteTest extends TestCase
 {
@@ -76,5 +77,57 @@ class DeleteTest extends TestCase
     {
         $response = $this->actingAsAdmin()->delete($this->getDeleteUri(10));
         $response->assertNotFound();
+    }
+
+    public function test_a_category_index_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory(3)->create(['active' => true]);
+        Category::factory(3)->create(['parent_id' => 1, 'active' => true]);
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->getJson($this->getApiIndexUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $category = Category::find(5);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($category->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_category_show_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create(['active' => true]);
+        $showByCodeCacheKey = $this->getShowByCodeCacheKey($category->code);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $responseApi = $this->getJson($this->getApiShowUri($category->code));
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($category->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+    }
+
+    public function test_a_category_relation_to_the_children_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        $parent = Category::factory()->create(['parent_id' => null]);
+        $anotherParent = Category::factory()->create(['parent_id' => null]);
+        Category::factory()->create(['parent_id' => $parent->id]);
+        Category::factory()->create(['parent_id' => $anotherParent->id]);
+        $category = Category::factory()->create([
+            'parent_id' => $parent->id,
+        ]);
+        $parent->getActiveChildren();
+        $anotherParent->getActiveChildren();
+        $childrenCacheKey = $this->getChildrenCacheKey($parent->id);
+        $anotherChildrenCacheKey = $this->getChildrenCacheKey($anotherParent->id);
+        $this->assertTrue(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($category->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
     }
 }

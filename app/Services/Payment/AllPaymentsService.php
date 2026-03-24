@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class AllPaymentsService extends BaseService implements AllPaymentsServiceInterface
 {
-    const REDIS_KEY = 'payments';
+    private const REDIS_KEY = 'payment';
     private array $paymentServices;
 
     public function __construct(?OrderService $orderService = null)

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class SubscriptionTypeService extends BaseService implements SubscriptionTypeServiceInterface
 {
-    const REDIS_KEY = 'subscription_types';
+    private const REDIS_KEY = 'subscription_type';
     private ?SubscriptionType $subscriptionType = null;
 
     public function __construct(?SubscriptionType $subscriptionType = null)

@@ -18,18 +18,17 @@ use App\Models\Tag;
 use App\Services\Banner\BannerService;
 use App\Services\BaseService;
 use App\Services\Category\CategoryService;
+use App\Services\Group\GroupService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class ProductService extends BaseService implements ProductServiceInterface
 {
-    const REDIS_KEY = 'products';
+    private const REDIS_KEY = 'product';
     private const CONFIG_NAME = 'product';
     private const TABS_LIMIT = 10;
 
@@ -230,20 +229,12 @@ class ProductService extends BaseService implements ProductServiceInterface
         Cache::forget($this->getShowBySkuCacheKey($sku));
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(Product $product): array
     {
         return [
-            ['service' => new CategoryService()],
-            ['service' => new BannerService()],
-            ['service' => new ProductReviewService()],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => new CategoryService(), 'model'  => $model->category],
-            ['service' => $this,                 'models' => $model->group?->products],
+            ['service' => new BannerService(),   'models' => $product->banners],
+            ['service' => new CategoryService(), 'model'  => $product->category],
+            ['service' => new GroupService(),    'model'  => $product->group],
         ];
     }
 
@@ -728,17 +719,6 @@ class ProductService extends BaseService implements ProductServiceInterface
             $this->getDefaultTtl(),
             function () use ($product) {
                 return $product->activeProductReviews;
-            }
-        );
-    }
-
-    public function getBanners(Product $product): Collection
-    {
-        return Cache::remember(
-            $this->getBannersCacheKey($product->id),
-            $this->getDefaultTtl(),
-            function () use ($product) {
-                return $product->banners;
             }
         );
     }

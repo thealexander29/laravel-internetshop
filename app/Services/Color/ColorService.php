@@ -6,7 +6,6 @@ use App\Models\Color;
 use App\Services\BaseService;
 use App\Services\Product\ProductService;
 use Exception;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class ColorService extends BaseService implements ColorServiceInterface
@@ -30,17 +29,10 @@ class ColorService extends BaseService implements ColorServiceInterface
         $this->color = $color;
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(Color $color): array
     {
         return [
-            ['service' => new ProductService()],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => new ProductService(), 'models' => $model->products],
+            ['service' => new ProductService(), 'models' => $color->products],
         ];
     }
 

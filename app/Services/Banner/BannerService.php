@@ -10,13 +10,12 @@ use App\Services\Category\CategoryService;
 use App\Services\Product\ProductService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class BannerService extends BaseService implements BannerServiceInterface
 {
-    const REDIS_KEY = 'banners';
+    private const REDIS_KEY = 'banner';
     private ?Banner $banner = null;
     private BannerDataService $bannerDataService;
 
@@ -135,19 +134,11 @@ class BannerService extends BaseService implements BannerServiceInterface
         Cache::forget($this->getCategoryCacheKey($id));
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(Banner $banner): array
     {
         return [
-            ['service' => new ProductService()],
-            ['service' => new CategoryService()],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => new ProductService(),  'model'  => $model->product],
-            ['service' => new CategoryService(), 'model'  => $model->category],
+            ['service' => new ProductService(),  'model' => $banner->product],
+            ['service' => new CategoryService(), 'model' => $banner->category],
         ];
     }
 

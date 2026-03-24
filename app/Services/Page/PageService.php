@@ -6,13 +6,12 @@ use App\Models\Page;
 use App\Services\BaseService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class PageService extends BaseService implements PageServiceInterface
 {
-    const REDIS_KEY = 'pages';
+    private const REDIS_KEY = 'page';
     private ?Page $page = null;
     private PageDataService $pageDataService;
 
@@ -120,18 +119,11 @@ class PageService extends BaseService implements PageServiceInterface
         Cache::forget($this->getShowByCodeCacheKey($code));
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(Page $page): array
     {
         return [
-            ['service' => $this],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => $this, 'model'  => $model->parent],
-            ['service' => $this, 'models' => $model->activeChildren],
+            ['service' => $this, 'model'  => $page->parent],
+            ['service' => $this, 'models' => $page->children],
         ];
     }
 

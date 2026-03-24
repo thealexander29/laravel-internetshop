@@ -23,8 +23,6 @@ interface CategoryServiceInterface
 
     public function getActiveProducts(Category $category): Collection;
 
-    public function getBanners(Category $category): Collection;
-
     public function getParent(Category $category): ?Category;
 
     public function getActiveChildren(Category $category): Collection;

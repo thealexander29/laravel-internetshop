@@ -8,13 +8,12 @@ use App\Services\BaseService;
 use App\Services\Product\ProductService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class CategoryService extends BaseService implements CategoryServiceInterface
 {
-    const REDIS_KEY = 'categories';
+    private const REDIS_KEY = 'category';
     private ?Category $category = null;
     private CategoryDataService $categoryDataService;
 
@@ -149,21 +148,13 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         Cache::forget($this->getShowByCodeCacheKey($code));
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(Category $category): array
     {
         return [
-            ['service' => $this],
-            ['service' => new ProductService()],
-            ['service' => new BannerService()],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => new ProductService(), 'models' => $model->products],
-            ['service' => $this,                'model'  => $model->parent],
-            ['service' => $this,                'models' => $model->activeChildren],
+            ['service' => new BannerService(),  'models' => $category->banners],
+            ['service' => new ProductService(), 'models' => $category->products],
+            ['service' => $this,                'model'  => $category->parent],
+            ['service' => $this,                'models' => $category->children],
         ];
     }
 
@@ -391,17 +382,6 @@ class CategoryService extends BaseService implements CategoryServiceInterface
             $this->getDefaultTtl(),
             function () use ($category) {
                 return $category->activeProducts;
-            }
-        );
-    }
-
-    public function getBanners(Category $category): Collection
-    {
-        return Cache::remember(
-            $this->getBannersCacheKey($category->id),
-            $this->getDefaultTtl(),
-            function () use ($category) {
-                return $category->banners;
             }
         );
     }

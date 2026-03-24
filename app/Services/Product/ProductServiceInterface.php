@@ -49,6 +49,4 @@ interface ProductServiceInterface
     public function getProductImages(Product $product): Collection;
 
     public function getActiveProductReviews(Product $product): Collection;
-
-    public function getBanners(Product $product): Collection;
 }

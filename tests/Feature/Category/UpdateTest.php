@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Category;
 
+use App\Models\Banner;
 use App\Models\Category;
+use App\Models\Product;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class UpdateTest extends TestCase
@@ -301,5 +304,193 @@ class UpdateTest extends TestCase
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
         $response->assertNotFound();
+    }
+
+    public function test_a_category_index_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory(3)->create(['active' => true]);
+        Category::factory(3)->create(['parent_id' => 1, 'active' => true]);
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->getJson($this->getApiIndexUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $category = Category::find(2);
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_category_show_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create(['active' => true]);
+        $showByCodeCacheKey = $this->getShowByCodeCacheKey($category->code);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $responseApi = $this->getJson($this->getApiShowUri($category->code));
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $data = [
+            'category_id' => $category->id,
+            'title'       => 'Test category',
+            'code'        => $category->code,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+    }
+
+    public function test_a_category_show_can_be_refreshed_after_update_code(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create(['active' => true, 'code' => 'test_category_before']);
+        $showByCodeCacheKey = $this->getShowByCodeCacheKey($category->code);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $responseApi = $this->getJson($this->getApiShowUri($category->code));
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $data = [
+            'category_id' => $category->id,
+            'title'       => 'Test category',
+            'code'        => 'test_category_after',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+    }
+
+    public function test_a_category_relation_to_the_product_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(2)->create();
+        $category = Category::factory()->create();
+        $anotherCategory = Category::factory()->create();
+        $product = Product::factory()->create(['category_id' => $category->id]);
+        $anotherProduct = Product::factory()->create(['category_id' => $anotherCategory->id]);
+        $product->getCategory();
+        $anotherProduct->getCategory();
+        $categoryProductsCacheKey = $this->getProductCategoryCacheKey($product->id);
+        $anotherCategoryProductsCacheKey = $this->getProductCategoryCacheKey($anotherProduct->id);
+        $this->assertTrue(Cache::has($categoryProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($categoryProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+    }
+
+    public function test_a_category_relation_to_the_banner_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Banner::factory(2)->create();
+        $category = Category::factory()->create();
+        $anotherCategory = Category::factory()->create();
+        $banner = Banner::factory()->create(['category_id' => $category->id]);
+        $anotherBanner = Banner::factory()->create(['category_id' => $anotherCategory->id]);
+        $banner->getCategory();
+        $anotherBanner->getCategory();
+        $bannerCategoryCacheKey = $this->getBannerCategoryCacheKey($banner->id);
+        $anotherBannerCategoryCacheKey = $this->getBannerCategoryCacheKey($anotherBanner->id);
+        $this->assertTrue(Cache::has($bannerCategoryCacheKey));
+        $this->assertTrue(Cache::has($anotherBannerCategoryCacheKey));
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($bannerCategoryCacheKey));
+        $this->assertTrue(Cache::has($anotherBannerCategoryCacheKey));
+    }
+
+    public function test_a_category_relation_to_the_parent_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create(['parent_id' => null]);
+        $anotherCategory = Category::factory()->create(['parent_id' => null]);
+        $child = Category::factory()->create(['parent_id' => $category->id]);
+        $anotherChild = Category::factory()->create(['parent_id' => $anotherCategory->id]);
+        $child->getParent();
+        $anotherChild->getParent();
+        $parentCacheKey = $this->getParentCacheKey($child->id);
+        $anotherParentCacheKey = $this->getParentCacheKey($anotherChild->id);
+        $this->assertTrue(Cache::has($parentCacheKey));
+        $this->assertTrue(Cache::has($anotherParentCacheKey));
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($parentCacheKey));
+        $this->assertTrue(Cache::has($anotherParentCacheKey));
+    }
+
+    public function test_a_category_relation_to_the_children_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $parent = Category::factory()->create(['parent_id' => null]);
+        $anotherParent = Category::factory()->create(['parent_id' => null]);
+        Category::factory()->create(['parent_id' => $parent->id]);
+        Category::factory()->create(['parent_id' => $anotherParent->id]);
+        $category = Category::factory()->create([
+            'parent_id' => $parent->id,
+        ]);
+        $parent->getActiveChildren();
+        $anotherParent->getActiveChildren();
+        $childrenCacheKey = $this->getChildrenCacheKey($parent->id);
+        $anotherChildrenCacheKey = $this->getChildrenCacheKey($anotherParent->id);
+        $this->assertTrue(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
+        $data = [
+            'title' => 'Test category',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
+    }
+
+    public function test_a_category_relation_to_the_children_can_be_refreshed_after_update_relation(): void
+    {
+        $this->withoutExceptionHandling();
+        $parentBefore = Category::factory()->create(['parent_id' => null]);
+        $parentAfter = Category::factory()->create(['parent_id' => null]);
+        $anotherParent = Category::factory()->create(['parent_id' => null]);
+        Category::factory()->create(['parent_id' => $parentBefore->id]);
+        Category::factory()->create(['parent_id' => $parentAfter->id]);
+        Category::factory()->create(['parent_id' => $anotherParent->id]);
+        $category = Category::factory()->create([
+            'parent_id' => $parentBefore->id,
+        ]);
+        $parentBefore->getActiveChildren();
+        $parentAfter->getActiveChildren();
+        $anotherParent->getActiveChildren();
+        $childrenBeforeCacheKey = $this->getChildrenCacheKey($parentBefore->id);
+        $childrenAfterCacheKey = $this->getChildrenCacheKey($parentAfter->id);
+        $anotherChildrenCacheKey = $this->getChildrenCacheKey($anotherParent->id);
+        $this->assertTrue(Cache::has($childrenBeforeCacheKey));
+        $this->assertTrue(Cache::has($childrenAfterCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
+        $data = [
+            'title'     => 'Test category',
+            'code'      => 'test_code',
+            'parent_id' => $parentAfter->id,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($childrenBeforeCacheKey));
+        $this->assertFalse(Cache::has($childrenAfterCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
     }
 }

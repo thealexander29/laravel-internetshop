@@ -6,11 +6,10 @@ use Tests\Feature\API\TestCase as ApiTestCase;
 
 class TestCase extends ApiTestCase
 {
-    protected const DATABASE = 'categories';
     protected const INDEX_URI = '/api/categories';
     protected const SHOW_URI_TEMPLATE = '/api/categories/{code}';
-    protected const INDEX_CACHE_KEY = 'categories:index';
-    protected const SHOW_CACHE_KEY_TEMPLATE = 'categories:show_by_code:{code}';
+    protected const INDEX_CACHE_KEY = 'category:index';
+    protected const SHOW_CACHE_KEY_TEMPLATE = 'category:show_by_code:{code}';
 
     protected function getIndexUri(): string
     {

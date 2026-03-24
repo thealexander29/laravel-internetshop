@@ -7,13 +7,12 @@ use App\Services\BaseService;
 use App\Services\Product\ProductService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class GroupService extends BaseService implements GroupServiceInterface
 {
-    const REDIS_KEY = 'groups';
+    private const REDIS_KEY = 'group';
     private ?Group $group = null;
 
     public function __construct(?Group $group = null)
@@ -48,17 +47,10 @@ class GroupService extends BaseService implements GroupServiceInterface
         Cache::forget($this->getProductsCacheKey($id));
     }
 
-    protected function getIndexRelations(): array
+    private function getRelations(Group $group): array
     {
         return [
-            ['service' => new ProductService()],
-        ];
-    }
-
-    protected function getShowRelations(Model $model): array
-    {
-        return [
-            ['service' => new ProductService(), 'models' => $model->products],
+            ['service' => new ProductService(), 'models' => $group->products],
         ];
     }
 
