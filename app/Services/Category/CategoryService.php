@@ -93,6 +93,11 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         return self::REDIS_KEY . ":index";
     }
 
+    private function getCatalogCacheKey(): string
+    {
+        return self::REDIS_KEY . ":catalog";
+    }
+
     private function getShowByIdCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":show_by_id:{$id}";
@@ -126,6 +131,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     protected function refreshIndex(): void
     {
         Cache::forget($this->getIndexCacheKey());
+        Cache::forget($this->getCatalogCacheKey());
     }
 
     protected function refreshShow(Category $category): void
@@ -329,7 +335,14 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         return $mainCategoryIds;
     }
 
-    public function getSecondLevelCategories(): Collection
+    public function getCatalogMenus(): Collection
+    {
+        return Cache::remember($this->getCatalogCacheKey(), $this->getDefaultTtl(), function () {
+            return $this->loadCatalogMenus();
+        });
+    }
+
+    protected function loadCatalogMenus(): Collection
     {
         $mainCategoryIds = $this->getMainCategoryIds();
         list($sort, $order) = $this->getDefaultSort();

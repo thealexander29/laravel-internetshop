@@ -95,6 +95,22 @@ class DeleteTest extends TestCase
         $this->assertFalse(Cache::has($indexCacheKey));
     }
 
+    public function test_a_category_catalog_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory(3)->create(['active' => true]);
+        Category::factory(3)->create(['parent_id' => 1, 'active' => true]);
+        $catalogCacheKey = $this->getCatalogCacheKey();
+        $this->assertFalse(Cache::has($catalogCacheKey));
+        $responseApi = $this->postJson($this->getApiCatalogUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($catalogCacheKey));
+        $category = Category::find(5);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($category->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($catalogCacheKey));
+    }
+
     public function test_a_category_show_can_be_refreshed_after_delete(): void
     {
         $this->withoutExceptionHandling();

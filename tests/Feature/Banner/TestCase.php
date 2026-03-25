@@ -55,13 +55,6 @@ class TestCase extends BaseTestCase
         return str_replace('{id}', $id, self::DELETE_URI_TEMPLATE);
     }
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $baseService = new BaseService();
-        Storage::fake($baseService->getStorageDisk());
-    }
-
     protected function getApiIndexUri(): string
     {
         return self::API_INDEX_URI;
@@ -75,5 +68,12 @@ class TestCase extends BaseTestCase
     protected function getIndexCacheKey(array $data): string
     {
         return str_replace('{data}', md5(json_encode($data)), self::INDEX_CACHE_KEY_TEMPLATE);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $baseService = new BaseService();
+        Storage::fake($baseService->getStorageDisk());
     }
 }

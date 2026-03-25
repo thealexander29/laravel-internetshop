@@ -92,11 +92,6 @@ class MenuService extends BaseService implements MenuServiceInterface
         return $this->getDataCacheKey($data, 'index');
     }
 
-    private function getCatalogCacheKey(): string
-    {
-        return self::REDIS_KEY . ":catalog";
-    }
-
     private function getParentCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":parent:{$id}";
@@ -110,7 +105,6 @@ class MenuService extends BaseService implements MenuServiceInterface
     protected function refreshIndex(): void
     {
         $this->unregisterDataCacheKey();
-        Cache::forget($this->getCatalogCacheKey());
     }
 
     protected function refreshShow(Menu $menu): void
@@ -219,14 +213,6 @@ class MenuService extends BaseService implements MenuServiceInterface
         return Menu::query()->orderBy($sort, $order)->whereNull('parent_id')->where([
             $this->getIsActiveCondition(),
         ])->whereIn('type', $types)->get();
-    }
-
-    public function getCatalogMenus(): Collection
-    {
-        return Cache::remember($this->getCatalogCacheKey(), $this->getDefaultTtl(), function () {
-            $categoryService = new CategoryService();
-            return $categoryService->getSecondLevelCategories();
-        });
     }
 
     public function getParent(Menu $menu): ?Menu

@@ -10,10 +10,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class IndexController extends BaseController
 {
-    public function __invoke(IndexRequest $request): AnonymousResourceCollection
+    public function __invoke(IndexRequest $request, MenuService $menuService): AnonymousResourceCollection
     {
         $data = $request->validated();
-        $menuService = new MenuService();
         $menus = $menuService->getMainMenus($data);
         return TreeMenuResource::collection($menus);
     }

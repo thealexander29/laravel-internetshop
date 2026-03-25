@@ -4,6 +4,7 @@ namespace Tests\Feature\API;
 
 use App\Models\Banner;
 use App\Models\Category;
+use App\Models\Menu;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Collection;
 use Tests\TestCase as BaseTestCase;
@@ -29,6 +30,50 @@ class TestCase extends BaseTestCase
     protected function makeJsonBanners(Collection $banners): array
     {
         return $banners->map(fn (Banner $banner) => $this->makeJsonBanner($banner))->toArray();
+    }
+
+    protected function makeJsonCatalog(?Category $category): ?array
+    {
+        return $category ? [
+            'id'     => $category->id,
+            'title'  => $category->title,
+            'url'    => $category->url,
+            'code'   => $category->code,
+            'type'   => Menu::TYPE_CATALOG,
+            'active' => $category->active,
+            'entity' => 'category',
+        ] : null;
+    }
+
+    protected function makeJsonCatalogs(Collection $categories): array
+    {
+        return $categories->map(fn (Category $category) => $this->makeJsonCatalog($category))->toArray();
+    }
+
+    protected function makeJsonTreeCatalog(?Category $category): ?array
+    {
+        return $category ? array_merge(
+            $this->makeJsonCatalog($category),
+            [
+                'parent'   => $this->makeJsonCatalog($category->getParent()),
+                'children' => $this->makeJsonChildrenCatalogs($category->getActiveChildren()),
+            ]
+        ) : null;
+    }
+
+    protected function makeJsonTreeCatalogs(Collection $categories): array
+    {
+        return $categories->map(fn (Category $category) => $this->makeJsonTreeCatalog($category))->toArray();
+    }
+
+    protected function makeJsonChildrenCatalogs(Collection $menus): array
+    {
+        return $menus->map(fn (Category $category) => array_merge(
+            $this->makeJsonCatalog($category),
+            [
+                'children' => $this->makeJsonChildrenCatalogs($category->getActiveChildren()),
+            ]
+        ))->toArray();
     }
 
     protected function makeJsonCategory(?Category $category): ?array
@@ -70,6 +115,50 @@ class TestCase extends BaseTestCase
             $this->makeJsonCategory($category),
             [
                 'children' => $this->makeJsonChildrenCategories($category->getActiveChildren()),
+            ]
+        ))->toArray();
+    }
+
+    protected function makeJsonMenu(?Menu $menu): ?array
+    {
+        return $menu ? [
+            'id'     => $menu->id,
+            'title'  => $menu->title,
+            'url'    => $menu->url,
+            'code'   => $menu->code,
+            'type'   => $menu->type,
+            'active' => $menu->active,
+            'entity' => 'menu',
+        ] : null;
+    }
+
+    protected function makeJsonMenus(Collection $menus): array
+    {
+        return $menus->map(fn (Menu $menu) => $this->makeJsonMenu($menu))->toArray();
+    }
+
+    protected function makeJsonTreeMenu(?Menu $menu): ?array
+    {
+        return $menu ? array_merge(
+            $this->makeJsonMenu($menu),
+            [
+                'parent'   => $this->makeJsonMenu($menu->getParent()),
+                'children' => $this->makeJsonChildrenMenus($menu->getActiveChildren()),
+            ]
+        ) : null;
+    }
+
+    protected function makeJsonTreeMenus(Collection $menus): array
+    {
+        return $menus->map(fn (Menu $menu) => $this->makeJsonTreeMenu($menu))->toArray();
+    }
+
+    protected function makeJsonChildrenMenus(Collection $menus): array
+    {
+        return $menus->map(fn (Menu $menu) => array_merge(
+            $this->makeJsonMenu($menu),
+            [
+                'children' => $this->makeJsonChildrenMenus($menu->getActiveChildren()),
             ]
         ))->toArray();
     }

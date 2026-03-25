@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Menu;
 
+use App\Models\Category;
 use App\Models\Menu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class StoreTest extends TestCase
 {
@@ -220,5 +222,53 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('parent_id');
         $response->assertInvalid('parent_id');
         $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_menu_index_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Menu::factory(3)->create(['type' => 'header', 'active' => true]);
+        Menu::factory(3)->create(['type' => 'header', 'parent_id' => 1, 'active' => true]);
+        $dataApi = [
+            'types' => ['header'],
+        ];
+        $indexCacheKey = $this->getIndexCacheKey($dataApi);
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'title' => 'Test menu',
+            'url'   => '/test_url',
+            'type'  => 'test_type',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_menu_relation_to_the_children_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        $parent = Menu::factory()->create(['parent_id' => null]);
+        $anotherParent = Menu::factory()->create(['parent_id' => null]);
+        Menu::factory()->create(['parent_id' => $parent->id]);
+        Menu::factory()->create(['parent_id' => $anotherParent->id]);
+        $parent->getActiveChildren();
+        $anotherParent->getActiveChildren();
+        $childrenCacheKey = $this->getChildrenCacheKey($parent->id);
+        $anotherChildrenCacheKey = $this->getChildrenCacheKey($anotherParent->id);
+        $this->assertTrue(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
+        $data = [
+            'title'     => 'Test menu',
+            'url'       => '/test_url',
+            'type'      => 'test_type',
+            'parent_id' => $parent->id,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
     }
 }

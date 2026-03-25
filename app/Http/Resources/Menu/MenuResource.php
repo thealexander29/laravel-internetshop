@@ -20,22 +20,9 @@ class MenuResource extends JsonResource
             'title'  => $this->title,
             'url'    => $this->url,
             'code'   => $this->code,
-            'type'   => $this->getType(),
+            'type'   => $this->type,
             'active' => $this->active,
-            'entity' => $this->getEntity(),
+            'entity' => 'menu',
         ];
-    }
-
-    protected function getEntity(): string
-    {
-        return strtolower(str_replace('App\Models\\', '', get_class($this->resource)));
-    }
-
-    protected function getType(): string
-    {
-        return match (get_class($this->resource)) {
-            'App\Models\Category' => Menu::TYPE_CATALOG,
-            default               => $this->type,
-        };
     }
 }

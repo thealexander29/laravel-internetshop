@@ -15,8 +15,6 @@ interface MenuServiceInterface
 
     public function getMainMenus(array $data): Collection;
 
-    public function getCatalogMenus(): Collection;
-
     public function getParent(Menu $menu): ?Menu;
 
     public function getActiveChildren(Menu $menu): Collection;

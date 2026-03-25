@@ -17,8 +17,10 @@ class TestCase extends BaseTestCase
     protected const UPDATE_URI_TEMPLATE = '/admin/categories/{id}';
     protected const DELETE_URI_TEMPLATE = '/admin/categories/{id}';
     protected const API_INDEX_URI = '/api/categories';
+    protected const API_CATALOG_URI = '/api/menus/catalog';
     protected const API_SHOW_URI_TEMPLATE = '/api/categories/{code}';
     protected const INDEX_CACHE_KEY = 'category:index';
+    protected const CATALOG_CACHE_KEY = 'category:catalog';
     protected const SHOW_BY_ID_CACHE_KEY_TEMPLATE = 'category:show_by_id:{id}';
     protected const SHOW_BY_CODE_CACHE_KEY_TEMPLATE = 'category:show_by_code:{code}';
     protected const PRODUCT_CATEGORY_CACHE_KEY_TEMPLATE = 'product:category:{id}';
@@ -66,6 +68,11 @@ class TestCase extends BaseTestCase
         return self::API_INDEX_URI;
     }
 
+    protected function getApiCatalogUri(): string
+    {
+        return self::API_CATALOG_URI;
+    }
+
     protected function getApiShowUri(string $code): string
     {
         return str_replace('{code}', $code, self::API_SHOW_URI_TEMPLATE);
@@ -74,6 +81,11 @@ class TestCase extends BaseTestCase
     protected function getIndexCacheKey(): string
     {
         return self::INDEX_CACHE_KEY;
+    }
+
+    protected function getCatalogCacheKey(): string
+    {
+        return self::CATALOG_CACHE_KEY;
     }
 
     protected function getShowByIdCacheKey(int $id): string

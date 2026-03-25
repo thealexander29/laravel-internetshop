@@ -15,7 +15,7 @@ interface CategoryServiceInterface
 
     public function getMainCategories(): Collection;
 
-    public function getSecondLevelCategories(): Collection;
+    public function getCatalogMenus(): Collection;
 
     public function getCategoryById(int $id): ?Category;
 
