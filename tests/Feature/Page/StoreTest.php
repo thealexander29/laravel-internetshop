@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class StoreTest extends TestCase
@@ -184,5 +185,29 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('content');
         $response->assertInvalid('content');
         $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_page_relation_to_the_children_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        $parent = Page::factory()->create(['parent_id' => null]);
+        $anotherParent = Page::factory()->create(['parent_id' => null]);
+        Page::factory()->create(['parent_id' => $parent->id]);
+        Page::factory()->create(['parent_id' => $anotherParent->id]);
+        $parent->getActiveChildren();
+        $anotherParent->getActiveChildren();
+        $childrenCacheKey = $this->getChildrenCacheKey($parent->id);
+        $anotherChildrenCacheKey = $this->getChildrenCacheKey($anotherParent->id);
+        $this->assertTrue(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
+        $data = [
+            'title'     => 'Test page',
+            'code'      => 'test_page',
+            'parent_id' => $parent->id,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($childrenCacheKey));
+        $this->assertTrue(Cache::has($anotherChildrenCacheKey));
     }
 }

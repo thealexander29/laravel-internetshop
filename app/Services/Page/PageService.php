@@ -81,11 +81,6 @@ class PageService extends BaseService implements PageServiceInterface
         return $this->pageDataService;
     }
 
-    private function getShowByIdCacheKey(int $id): string
-    {
-        return self::REDIS_KEY . ":show_by_id:{$id}";
-    }
-
     private function getShowByCodeCacheKey(string $code): string
     {
         return self::REDIS_KEY . ":show_by_code:{$code}";
@@ -109,7 +104,6 @@ class PageService extends BaseService implements PageServiceInterface
 
     private function refreshShowById(int $id): void
     {
-        Cache::forget($this->getShowByIdCacheKey($id));
         Cache::forget($this->getParentCacheKey($id));
         Cache::forget($this->getChildrenCacheKey($id));
     }
@@ -245,22 +239,6 @@ class PageService extends BaseService implements PageServiceInterface
         if ($page->background_image) {
             $this->deleteImageFromStorage($page->background_image);
         }
-    }
-
-    public function getPageById(int $id): ?Page
-    {
-        return Cache::remember(
-            $this->getShowByIdCacheKey($id),
-            $this->getDefaultTtl(),
-            function () use ($id) {
-                return $this->loadPageById($id);
-            }
-        );
-    }
-
-    private function loadPageById(int $id): ?Page
-    {
-        return Page::query()->find($id);
     }
 
     public function getPageByCode(string $code): Page

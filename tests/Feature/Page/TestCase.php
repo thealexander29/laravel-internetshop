@@ -16,6 +16,10 @@ class TestCase extends BaseTestCase
     protected const SHOW_URI_TEMPLATE = '/admin/pages/{id}';
     protected const UPDATE_URI_TEMPLATE = '/admin/pages/{id}';
     protected const DELETE_URI_TEMPLATE = '/admin/pages/{id}';
+    protected const API_SHOW_URI_TEMPLATE = '/api/pages/{code}';
+    protected const SHOW_BY_CODE_CACHE_KEY_TEMPLATE = 'page:show_by_code:{code}';
+    protected const PARENT_CACHE_KEY_TEMPLATE = 'page:parent:{id}';
+    protected const CHILDREN_CACHE_KEY_TEMPLATE = 'page:children:{id}';
 
     protected function getIndexUri(): string
     {
@@ -50,6 +54,26 @@ class TestCase extends BaseTestCase
     protected function getDeleteUri(int|string $id): string
     {
         return str_replace('{id}', $id, self::DELETE_URI_TEMPLATE);
+    }
+
+    protected function getApiShowUri(string $code): string
+    {
+        return str_replace('{code}', $code, self::API_SHOW_URI_TEMPLATE);
+    }
+
+    protected function getShowByCodeCacheKey(string $code): string
+    {
+        return str_replace('{code}', $code, self::SHOW_BY_CODE_CACHE_KEY_TEMPLATE);
+    }
+
+    protected function getParentCacheKey(int $id): string
+    {
+        return str_replace('{id}', $id, self::PARENT_CACHE_KEY_TEMPLATE);
+    }
+
+    protected function getChildrenCacheKey(int $id): string
+    {
+        return str_replace('{id}', $id, self::CHILDREN_CACHE_KEY_TEMPLATE);
     }
 
     protected function setUp(): void

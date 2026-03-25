@@ -8,9 +8,8 @@ use App\Services\Page\PageService;
 
 class ShowController extends BaseController
 {
-    public function __invoke(string $code): PageResource
+    public function __invoke(string $code, PageService $pageService): PageResource
     {
-        $pageService = new PageService();
         $page = $pageService->getPageByCode($code);
         return new PageResource($page);
     }

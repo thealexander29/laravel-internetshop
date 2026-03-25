@@ -13,8 +13,6 @@ interface PageServiceInterface
 
     public function deletePage(): bool;
 
-    public function getPageById(int $id): ?Page;
-
     public function getPageByCode(string $code): Page;
 
     public function getParent(Page $page): ?Page;
