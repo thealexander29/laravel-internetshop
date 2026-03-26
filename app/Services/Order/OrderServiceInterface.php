@@ -36,13 +36,13 @@ interface OrderServiceInterface
 
     public function updateOrder(): bool;
 
-    public function getSubTotal(): float;
+    public function getSubTotal(bool $withCalculate = false): float;
 
-    public function getDiscount(): float;
+    public function getDiscount(bool $withCalculate = false): float;
 
-    public function getDelivery(): float;
+    public function getDelivery(bool $withCalculate = false): float;
 
-    public function getTotal(): float;
+    public function getTotal(bool $withCalculate = false): float;
 
     public function canEdit(): bool;
 

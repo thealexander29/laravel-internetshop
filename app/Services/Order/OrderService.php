@@ -266,10 +266,10 @@ class OrderService extends BaseService implements OrderServiceInterface
                 'user_id'     => $orderDataService->getUserId(),
                 'shipping_id' => $orderDataService->getShippingId(),
                 'payment_id'  => $orderDataService->getPaymentId(),
-                'sub_total'   => $this->getSubTotal(),
-                'discount'    => $this->getDiscount(),
-                'delivery'    => $this->getDelivery(),
-                'total'       => $this->getTotal(),
+                'sub_total'   => $this->getSubTotal(true),
+                'discount'    => $this->getDiscount(true),
+                'delivery'    => $this->getDelivery(true),
+                'total'       => $this->getTotal(true),
             ]);
             if (empty($order)) {
                 throw new Exception('Не удалось выполнить store');
@@ -333,6 +333,10 @@ class OrderService extends BaseService implements OrderServiceInterface
             if ($order->update([
                 'shipping_id' => $orderDataService->getShippingId(),
                 'payment_id'  => $orderDataService->getPaymentId(),
+                'sub_total'   => $this->getSubTotal(true),
+                'discount'    => $this->getDiscount(true),
+                'delivery'    => $this->getDelivery(true),
+                'total'       => $this->getTotal(true),
             ]) === false) {
                 throw new Exception('Не удалось выполнить update');
             }
@@ -358,40 +362,48 @@ class OrderService extends BaseService implements OrderServiceInterface
         ]);
     }
 
-    public function getSubTotal(): float
+    public function getSubTotal(bool $withCalculate = false): float
     {
-        $order = $this->getOrder();
-        if ($order) {
-            return $order->sub_total ?? 0;
+        if ($withCalculate === false) {
+            $order = $this->getOrder();
+            if ($order) {
+                return $order->sub_total ?? 0;
+            }
         }
         return $this->getCartService()->getSubTotal();
     }
 
-    public function getDiscount(): float
+    public function getDiscount(bool $withCalculate = false): float
     {
-        $order = $this->getOrder();
-        if ($order) {
-            return $order->discount ?? 0;
+        if ($withCalculate === false) {
+            $order = $this->getOrder();
+            if ($order) {
+                return $order->discount ?? 0;
+            }
         }
         return $this->getCartService()->getDiscount();
     }
 
-    public function getDelivery(): float
+    public function getDelivery(bool $withCalculate = false): float
     {
-        $order = $this->getOrder();
-        if ($order) {
-            return $order->delivery ?? 0;
+        if ($withCalculate === false) {
+            $order = $this->getOrder();
+            if ($order) {
+                return $order->delivery ?? 0;
+            }
         }
         return $this->getShippingService()?->getCost() ?? 0;
     }
 
-    public function getTotal(): float
+    public function getTotal(bool $withCalculate = false): float
     {
-        $order = $this->getOrder();
-        if ($order) {
-            return $order->total ?? 0;
+        if ($withCalculate === false) {
+            $order = $this->getOrder();
+            if ($order) {
+                return $order->total ?? 0;
+            }
         }
-        return $this->getCartService()->getTotal() + $this->getDelivery();
+        return $this->getCartService()->getTotal() + $this->getDelivery($withCalculate);
     }
 
     public function canEdit(): bool
