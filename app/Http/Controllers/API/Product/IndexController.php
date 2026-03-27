@@ -10,10 +10,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class IndexController extends BaseController
 {
-    public function __invoke(IndexRequest $request): AnonymousResourceCollection
+    public function __invoke(IndexRequest $request, ProductService $productService): AnonymousResourceCollection
     {
         $data = $request->validated();
-        $productService = new ProductService();
         $products = $productService->getProducts($data);
         return IndexProductResource::collection($products);
     }

@@ -13,7 +13,7 @@ class ColorFactory extends Factory
     {
         return [
             'title'     => $this->faker->word,
-            'rgb_value' => $this->faker->hexColor,
+            'rgb_value' => str_replace('#', '', $this->faker->hexColor),
         ];
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature\Color;
 
 use App\Models\Color;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class StoreTest extends TestCase
 {
@@ -113,5 +114,23 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('rgb_value');
         $response->assertInvalid('rgb_value');
         $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_color_index_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Color::factory(3)->create();
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiProductFilterListUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'title'     => 'Test color',
+            'rgb_value' => 'fff',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($indexCacheKey));
     }
 }

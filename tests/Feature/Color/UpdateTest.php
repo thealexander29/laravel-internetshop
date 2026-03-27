@@ -3,7 +3,9 @@
 namespace Tests\Feature\Color;
 
 use App\Models\Color;
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class UpdateTest extends TestCase
 {
@@ -134,5 +136,50 @@ class UpdateTest extends TestCase
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
         $response->assertNotFound();
+    }
+
+    public function test_a_color_index_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Color::factory(3)->create();
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiProductFilterListUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $color = Color::find(2);
+        $data = [
+            'title'     => 'Test color',
+            'rgb_value' => 'fff',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($color->id), $data);
+        $response->assertRedirect($this->getShowUri($color->id));
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_color_relation_to_the_product_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(2)->create();
+        $color = Color::factory()->create();
+        $anotherColor = Color::factory()->create();
+        $product = Product::factory()->create();
+        $product->colors()->attach([$color->id]);
+        $anotherProduct = Product::factory()->create();
+        $anotherProduct->colors()->attach([$anotherColor->id]);
+        $product->getColors();
+        $anotherProduct->getColors();
+        $productColorsCacheKey = $this->getProductColorsCacheKey($product->id);
+        $anotherProductColorsCacheKey = $this->getProductColorsCacheKey($anotherProduct->id);
+        $this->assertTrue(Cache::has($productColorsCacheKey));
+        $this->assertTrue(Cache::has($anotherProductColorsCacheKey));
+        $data = [
+            'title'     => 'Test color',
+            'rgb_value' => 'fff',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($color->id), $data);
+        $response->assertRedirect($this->getShowUri($color->id));
+        $this->assertFalse(Cache::has($productColorsCacheKey));
+        $this->assertTrue(Cache::has($anotherProductColorsCacheKey));
     }
 }

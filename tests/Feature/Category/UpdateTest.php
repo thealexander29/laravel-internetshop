@@ -346,7 +346,29 @@ class UpdateTest extends TestCase
         $this->assertFalse(Cache::has($catalogCacheKey));
     }
 
-    public function test_a_category_show_can_be_refreshed_after_update(): void
+    public function test_a_category_show_by_id_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create(['active' => true]);
+        $showByIdCacheKey = $this->getShowByIdCacheKey($category->id);
+        $this->assertFalse(Cache::has($showByIdCacheKey));
+        $data = [
+            'category_id' => $category->id,
+        ];
+        $responseApi = $this->postJson($this->getApiProductFilterListUri(), $data);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showByIdCacheKey));
+        $data = [
+            'category_id' => $category->id,
+            'title'       => 'Test category',
+            'code'        => $category->code,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
+        $response->assertRedirect($this->getShowUri($category->id));
+        $this->assertFalse(Cache::has($showByIdCacheKey));
+    }
+
+    public function test_a_category_show_by_code_can_be_refreshed_after_update(): void
     {
         $this->withoutExceptionHandling();
         $category = Category::factory()->create(['active' => true]);
@@ -365,7 +387,7 @@ class UpdateTest extends TestCase
         $this->assertFalse(Cache::has($showByCodeCacheKey));
     }
 
-    public function test_a_category_show_can_be_refreshed_after_update_code(): void
+    public function test_a_category_show_by_code_can_be_refreshed_after_update_code(): void
     {
         $this->withoutExceptionHandling();
         $category = Category::factory()->create(['active' => true, 'code' => 'test_category_before']);
@@ -394,18 +416,18 @@ class UpdateTest extends TestCase
         $anotherProduct = Product::factory()->create(['category_id' => $anotherCategory->id]);
         $product->getCategory();
         $anotherProduct->getCategory();
-        $categoryProductsCacheKey = $this->getProductCategoryCacheKey($product->id);
-        $anotherCategoryProductsCacheKey = $this->getProductCategoryCacheKey($anotherProduct->id);
-        $this->assertTrue(Cache::has($categoryProductsCacheKey));
-        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+        $productCategoryCacheKey = $this->getProductCategoryCacheKey($product->id);
+        $anotherProductCategoryCacheKey = $this->getProductCategoryCacheKey($anotherProduct->id);
+        $this->assertTrue(Cache::has($productCategoryCacheKey));
+        $this->assertTrue(Cache::has($anotherProductCategoryCacheKey));
         $data = [
             'title' => 'Test category',
             'code'  => 'test_code',
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri($category->id), $data);
         $response->assertRedirect($this->getShowUri($category->id));
-        $this->assertFalse(Cache::has($categoryProductsCacheKey));
-        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+        $this->assertFalse(Cache::has($productCategoryCacheKey));
+        $this->assertTrue(Cache::has($anotherProductCategoryCacheKey));
     }
 
     public function test_a_category_relation_to_the_banner_can_be_refreshed_after_update(): void

@@ -3,10 +3,6 @@
 namespace App\Services\Product;
 
 use App\Http\Filters\API\ProductFilter;
-use App\Http\Resources\Category\CategoryResource;
-use App\Http\Resources\Color\ColorResource;
-use App\Http\Resources\Product\IndexProductResource;
-use App\Http\Resources\Tag\TagResource;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\ColorProduct;
@@ -18,7 +14,9 @@ use App\Models\Tag;
 use App\Services\Banner\BannerService;
 use App\Services\BaseService;
 use App\Services\Category\CategoryService;
+use App\Services\Color\ColorService;
 use App\Services\Group\GroupService;
+use App\Services\Tag\TagService;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -146,9 +144,9 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $this->getDataCacheKey($data, 'index');
     }
 
-    private function getFilterCacheKey(array $data): string
+    private function getPricesCacheKey(): string
     {
-        return $this->getDataCacheKey($data, 'filter');
+        return self::REDIS_KEY . ":prices";
     }
 
     private function getTabCacheKey(array $data): string
@@ -204,6 +202,7 @@ class ProductService extends BaseService implements ProductServiceInterface
     protected function refreshIndex(): void
     {
         $this->unregisterDataCacheKey();
+        Cache::forget($this->getPricesCacheKey());
     }
 
     protected function refreshShow(Product $product): void
@@ -508,31 +507,23 @@ class ProductService extends BaseService implements ProductServiceInterface
 
     public function getFilterData(array $data): array
     {
-        return Cache::remember($this->getFilterCacheKey($data), $this->getDefaultTtl(), function () use ($data) {
-            return $this->loadFilterData($data);
-        });
-    }
-
-    protected function loadFilterData(array $data): array
-    {
         $categoryId = (int)($data['category_id'] ?? 0);
         if ($categoryId > 0) {
             return $this->getFilterCategoryData($categoryId);
         }
-        $maxPrice = Product::query()->orderBy('price', 'DESC')->first()?->price;
-        $minPrice = Product::query()->orderBy('price', 'ASC')->first()?->price;
+        $categoryService = new CategoryService();
+        $mainCategories = $categoryService->getMainCategories();
+        $tagService = new TagService();
+        $colorService = new ColorService();
         return [
-            'categories' => Category::all(),
-            'colors'     => Color::all(),
-            'tags'       => Tag::all(),
-            'price'      => [
-                'max' => $maxPrice ?? $this->getDefaultMaxPrice(),
-                'min' => $minPrice ?? $this->getDefaultMinPrice(),
-            ],
+            'categories' => $mainCategories,
+            'colors'     => $colorService->getColors(),
+            'tags'       => $tagService->getTags(),
+            'price'      => $this->getPrices(),
         ];
     }
 
-    private function getFilterCategoryData(int $categoryId): array
+    protected function getFilterCategoryData(int $categoryId): array
     {
         $categoryService = new CategoryService();
         $category = $categoryService->getCategoryById($categoryId);
@@ -541,12 +532,10 @@ class ProductService extends BaseService implements ProductServiceInterface
         }
         $products = $category->getAllActiveProducts();
         $prices = $this->getProductAttributeValues($products, 'price');
-        $colors = $this->getProductEntityValues($products, 'getColors');
-        $tags = $this->getProductEntityValues($products, 'getTags');
         return [
-            'categories' => CategoryResource::collection($category->getActiveChildren()),
-            'colors'     => ColorResource::collection($colors),
-            'tags'       => TagResource::collection($tags),
+            'categories' => $category->getActiveChildren(),
+            'colors'     => $this->getProductEntityValues($products, 'getColors'),
+            'tags'       => $this->getProductEntityValues($products, 'getTags'),
             'price'      => [
                 'max' => $prices ? max($prices) : $this->getDefaultMaxPrice(),
                 'min' => $prices ? min($prices) : $this->getDefaultMinPrice(),
@@ -573,6 +562,31 @@ class ProductService extends BaseService implements ProductServiceInterface
         return $collection;
     }
 
+    protected function getPrices(): array
+    {
+        return Cache::remember($this->getPricesCacheKey(), $this->getDefaultTtl(), function () {
+            return $this->loadPrices();
+        });
+    }
+
+    protected function loadPrices(): array
+    {
+        $maxPrice = Product::query()
+            ->where([['price', '>', 0], $this->getIsActiveCondition()])
+            ->orderBy('price', 'DESC')
+            ->first()
+            ?->price;
+        $minPrice = Product::query()
+            ->where([['price', '>', 0], $this->getIsActiveCondition()])
+            ->orderBy('price', 'ASC')
+            ->first()
+            ?->price;
+        return [
+            'max' => $maxPrice ?? $this->getDefaultMaxPrice(),
+            'min' => $minPrice ?? $this->getDefaultMinPrice(),
+        ];
+    }
+
     public function getSortData(): array
     {
         return $this->getConfig()['sort_data'] ?? [];
@@ -592,11 +606,14 @@ class ProductService extends BaseService implements ProductServiceInterface
         $tabsLimit = $this->getTabsLimit();
         list($sort, $order) = $this->getDefaultSort();
         foreach ($tabs as $tabName) {
+            if (empty(Product::ENABLED_TABS[$tabName])) {
+                continue;
+            }
             $filter = app()->make(ProductFilter::class, ['queryParams' => [
                 $tabName => 1,
             ]]);
             $products = Product::query()->orderBy($sort, $order)->filter($filter)->limit($tabsLimit)->get();
-            $productTabs[$tabName] = IndexProductResource::collection($products);
+            $productTabs[$tabName] = $products;
         }
         return $productTabs;
     }

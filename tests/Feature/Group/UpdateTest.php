@@ -3,7 +3,9 @@
 namespace Tests\Feature\Group;
 
 use App\Models\Group;
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class UpdateTest extends TestCase
 {
@@ -89,5 +91,28 @@ class UpdateTest extends TestCase
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
         $response->assertNotFound();
+    }
+
+    public function test_a_group_relation_to_the_product_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(2)->create();
+        $group = Group::factory()->create();
+        $anotherGroup = Group::factory()->create();
+        $product = Product::factory()->create(['group_id' => $group->id]);
+        $anotherProduct = Product::factory()->create(['group_id' => $anotherGroup->id]);
+        $product->getGroup();
+        $anotherProduct->getGroup();
+        $productGroupCacheKey = $this->getProductGroupCacheKey($product->id);
+        $anotherProductGroupCacheKey = $this->getProductGroupCacheKey($anotherProduct->id);
+        $this->assertTrue(Cache::has($productGroupCacheKey));
+        $this->assertTrue(Cache::has($anotherProductGroupCacheKey));
+        $data = [
+            'title' => 'Test group',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($group->id), $data);
+        $response->assertRedirect($this->getShowUri($group->id));
+        $this->assertFalse(Cache::has($productGroupCacheKey));
+        $this->assertTrue(Cache::has($anotherProductGroupCacheKey));
     }
 }

@@ -218,14 +218,18 @@ class IndexTest extends TestCase
             $mock->shouldAllowMockingProtectedMethods();
             $mock->shouldReceive('loadMainMenus')->once()->andReturn($mainMenus);
         });
-        $cacheKey = $this->getIndexCacheKey($data);
-        $this->assertEmpty(Cache::get($cacheKey));
+        $keysCacheKey = $this->getKeysCacheKey();
+        $indexCacheKey = $this->getIndexCacheKey($data);
+        $this->assertEmpty(Cache::get($keysCacheKey));
+        $this->assertEmpty(Cache::get($indexCacheKey));
         $response = $this->postJson($this->getIndexUri(), $data);
         $response->assertOk();
-        $this->assertEquals($mainMenus, Cache::get($cacheKey));
+        $this->assertNotEmpty(Cache::get($keysCacheKey));
+        $this->assertEquals($mainMenus, Cache::get($indexCacheKey));
         $response2 = $this->postJson($this->getIndexUri(), $data);
         $response2->assertOk();
         $this->travel(1)->day();
-        $this->assertEmpty(Cache::get($cacheKey));
+        $this->assertEmpty(Cache::get($keysCacheKey));
+        $this->assertEmpty(Cache::get($indexCacheKey));
     }
 }

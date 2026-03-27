@@ -3,6 +3,7 @@
 namespace App\Services\Color;
 
 use App\Models\Color;
+use Illuminate\Database\Eloquent\Collection;
 
 interface ColorServiceInterface
 {
@@ -11,4 +12,6 @@ interface ColorServiceInterface
     public function updateColor(array $data): bool;
 
     public function deleteColor(): bool;
+
+    public function getColors(): Collection;
 }

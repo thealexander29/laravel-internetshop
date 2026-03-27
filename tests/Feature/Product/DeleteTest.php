@@ -3,12 +3,15 @@
 namespace Tests\Feature\Product;
 
 use App\Models\Banner;
+use App\Models\Category;
 use App\Models\Color;
+use App\Models\Group;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class DeleteTest extends TestCase
 {
@@ -106,5 +109,120 @@ class DeleteTest extends TestCase
     {
         $response = $this->actingAsAdmin()->delete($this->getDeleteUri(10));
         $response->assertNotFound();
+    }
+
+    public function test_a_product_index_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $dataApi = [];
+        $keysCacheKey = $this->getKeysCacheKey();
+        $indexCacheKey = $this->getIndexCacheKey($dataApi);
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($keysCacheKey));
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $product = Product::find(2);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_product_show_by_sku_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create(['active' => true]);
+        $showByCodeCacheKey = $this->getShowBySkuCacheKey($product->sku);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $responseApi = $this->getJson($this->getApiShowUri($product->sku));
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+    }
+
+    public function test_a_product_prices_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $pricesCacheKey = $this->getPricesCacheKey();
+        $this->assertFalse(Cache::has($pricesCacheKey));
+        $responseApi = $this->postJson($this->getApiFilterListUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($pricesCacheKey));
+        $product = Product::find(2);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($pricesCacheKey));
+    }
+
+    public function test_a_product_tabs_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $dataApi = [
+            'tabs' => ['new'],
+        ];
+        $keysCacheKey = $this->getKeysCacheKey();
+        $tabCacheKey = $this->getTabCacheKey($dataApi);
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($tabCacheKey));
+        $responseApi = $this->postJson($this->getApiTabsUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($keysCacheKey));
+        $this->assertTrue(Cache::has($tabCacheKey));
+        $product = Product::find(2);
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($tabCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_category_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create();
+        $anotherCategory = Category::factory()->create();
+        Product::factory()->create(['category_id' => $category->id]);
+        Product::factory()->create(['category_id' => $anotherCategory->id]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+        ]);
+        $category->getActiveProducts();
+        $anotherCategory->getActiveProducts();
+        $categoryProductsBeforeCacheKey = $this->getCategoryProductsCacheKey($category->id);
+        $anotherCategoryProductsCacheKey = $this->getCategoryProductsCacheKey($anotherCategory->id);
+        $this->assertTrue(Cache::has($categoryProductsBeforeCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($categoryProductsBeforeCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_group_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        $group = Group::factory()->create();
+        $anotherGroup = Group::factory()->create();
+        Product::factory()->create(['group_id' => $group->id]);
+        Product::factory()->create(['group_id' => $anotherGroup->id]);
+        $product = Product::factory()->create([
+            'group_id' => $group->id,
+        ]);
+        $group->getActiveProducts();
+        $anotherGroup->getActiveProducts();
+        $groupProductsBeforeCacheKey = $this->getGroupProductsCacheKey($group->id);
+        $anotherGroupProductsCacheKey = $this->getGroupProductsCacheKey($anotherGroup->id);
+        $this->assertTrue(Cache::has($groupProductsBeforeCacheKey));
+        $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($groupProductsBeforeCacheKey));
+        $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
     }
 }

@@ -8,7 +8,6 @@ use App\Models\Product;
 use App\Services\Banner\BannerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Mockery;
 use Mockery\MockInterface;
 
 class IndexTest extends TestCase
@@ -158,8 +157,8 @@ class IndexTest extends TestCase
     public function test_a_banner_index_can_be_cached(): void
     {
         $this->withoutExceptionHandling();
-        Category::factory(2)->create();
-        Product::factory(2)->create();
+        Category::factory(2)->create(['active' => true]);
+        Product::factory(2)->create(['active' => true]);
         Banner::factory(5)->create(['active' => true]);
         $banners = Banner::query()->orderBy('sort')->where('active', true)->get();
         $data = [
@@ -169,14 +168,18 @@ class IndexTest extends TestCase
             $mock->shouldAllowMockingProtectedMethods();
             $mock->shouldReceive('loadBanners')->once()->andReturn($banners);
         });
-        $cacheKey = $this->getIndexCacheKey($data);
-        $this->assertEmpty(Cache::get($cacheKey));
+        $keysCacheKey = $this->getKeysCacheKey();
+        $indexCacheKey = $this->getIndexCacheKey($data);
+        $this->assertEmpty(Cache::get($keysCacheKey));
+        $this->assertEmpty(Cache::get($indexCacheKey));
         $response = $this->postJson($this->getIndexUri(), $data);
         $response->assertOk();
-        $this->assertEquals($banners, Cache::get($cacheKey));
+        $this->assertNotEmpty(Cache::get($keysCacheKey));
+        $this->assertEquals($banners, Cache::get($indexCacheKey));
         $response2 = $this->postJson($this->getIndexUri(), $data);
         $response2->assertOk();
         $this->travel(1)->day();
-        $this->assertEmpty(Cache::get($cacheKey));
+        $this->assertEmpty(Cache::get($keysCacheKey));
+        $this->assertEmpty(Cache::get($indexCacheKey));
     }
 }

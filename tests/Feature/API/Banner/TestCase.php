@@ -9,11 +9,17 @@ use Tests\Feature\API\TestCase as ApiTestCase;
 class TestCase extends ApiTestCase
 {
     protected const INDEX_URI = '/api/banners';
+    protected const KEYS_CACHE_KEY = 'banner:keys';
     protected const INDEX_CACHE_KEY_TEMPLATE = 'banner:index:{data}';
 
     protected function getIndexUri(): string
     {
         return self::INDEX_URI;
+    }
+
+    protected function getKeysCacheKey(): string
+    {
+        return self::KEYS_CACHE_KEY;
     }
 
     protected function getIndexCacheKey(array $data): string

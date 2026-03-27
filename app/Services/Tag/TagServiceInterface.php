@@ -3,6 +3,7 @@
 namespace App\Services\Tag;
 
 use App\Models\Tag;
+use Illuminate\Database\Eloquent\Collection;
 
 interface TagServiceInterface
 {
@@ -11,4 +12,6 @@ interface TagServiceInterface
     public function updateTag(array $data): bool;
 
     public function deleteTag(): bool;
+
+    public function getTags(): Collection;
 }

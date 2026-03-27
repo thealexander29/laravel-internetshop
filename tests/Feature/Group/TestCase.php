@@ -14,6 +14,7 @@ class TestCase extends BaseTestCase
     protected const SHOW_URI_TEMPLATE = '/admin/groups/{id}';
     protected const UPDATE_URI_TEMPLATE = '/admin/groups/{id}';
     protected const DELETE_URI_TEMPLATE = '/admin/groups/{id}';
+    protected const PRODUCT_GROUP_CACHE_KEY_TEMPLATE = 'product:group:{id}';
 
     protected function getIndexUri(): string
     {
@@ -48,5 +49,10 @@ class TestCase extends BaseTestCase
     protected function getDeleteUri(int|string $id): string
     {
         return str_replace('{id}', $id, self::DELETE_URI_TEMPLATE);
+    }
+
+    protected function getProductGroupCacheKey(int $id): string
+    {
+        return str_replace('{id}', $id, self::PRODUCT_GROUP_CACHE_KEY_TEMPLATE);
     }
 }

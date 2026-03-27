@@ -11,6 +11,7 @@ class TestCase extends ApiTestCase
 {
     protected const INDEX_URI = '/api/menus';
     protected const CATALOG_URI = '/api/menus/catalog';
+    protected const KEYS_CACHE_KEY = 'menu:keys';
     protected const INDEX_CACHE_KEY_TEMPLATE = 'menu:index:{data}';
     protected const CATALOG_CACHE_KEY = 'category:catalog';
 
@@ -22,6 +23,11 @@ class TestCase extends ApiTestCase
     protected function getCatalogUri(): string
     {
         return self::CATALOG_URI;
+    }
+
+    protected function getKeysCacheKey(): string
+    {
+        return self::KEYS_CACHE_KEY;
     }
 
     protected function getIndexCacheKey(array $data): string

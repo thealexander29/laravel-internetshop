@@ -8,9 +8,8 @@ use App\Services\Product\ProductService;
 
 class ShowController extends BaseController
 {
-    public function __invoke(string $sku): ShowProductResource
+    public function __invoke(string $sku, ProductService $productService): ShowProductResource
     {
-        $productService = new ProductService();
         $product = $productService->getProductBySku($sku);
         return new ShowProductResource($product);
     }

@@ -14,6 +14,9 @@ class TestCase extends BaseTestCase
     protected const SHOW_URI_TEMPLATE = '/admin/tags/{id}';
     protected const UPDATE_URI_TEMPLATE = '/admin/tags/{id}';
     protected const DELETE_URI_TEMPLATE = '/admin/tags/{id}';
+    protected const API_PRODUCT_FILTER_LIST_URI = '/api/products/filters';
+    protected const INDEX_CACHE_KEY = 'tag:index';
+    protected const PRODUCT_TAGS_CACHE_KEY_TEMPLATE = 'product:tags:{id}';
 
     protected function getIndexUri(): string
     {
@@ -48,5 +51,20 @@ class TestCase extends BaseTestCase
     protected function getDeleteUri(int|string $id): string
     {
         return str_replace('{id}', $id, self::DELETE_URI_TEMPLATE);
+    }
+
+    protected function getApiProductFilterListUri(): string
+    {
+        return self::API_PRODUCT_FILTER_LIST_URI;
+    }
+
+    protected function getIndexCacheKey(): string
+    {
+        return self::INDEX_CACHE_KEY;
+    }
+
+    protected function getProductTagsCacheKey(int $id): string
+    {
+        return str_replace('{id}', $id, self::PRODUCT_TAGS_CACHE_KEY_TEMPLATE);
     }
 }

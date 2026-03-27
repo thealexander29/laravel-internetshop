@@ -35,6 +35,14 @@ class Product extends Model
         'created_at',
         'updated_at',
     ];
+    public const TAB_NEW = 'new';
+    public const TAB_HIT = 'hit';
+    public const TAB_SALE = 'sale';
+    public const ENABLED_TABS = [
+        self::TAB_NEW => self::TAB_NEW,
+        self::TAB_HIT => self::TAB_HIT,
+        self::TAB_SALE => self::TAB_SALE,
+    ];
     protected $table = 'products';
     protected $guarded = false;
     private ?ProductService $productService = null;

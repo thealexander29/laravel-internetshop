@@ -11,7 +11,6 @@ class DeleteController extends Controller
 {
     public function __invoke(Color $color): RedirectResponse
     {
-        $color->delete();
         $colorService = new ColorService($color);
         $colorService->deleteColor();
         return redirect()->route('color.index');

@@ -55,7 +55,13 @@ class ProductFilter extends AbstractFilter
         $categoryService = new CategoryService();
         foreach ($values as $value) {
             $categoryId = (int)$value;
+            if (empty($categoryId)) {
+                continue;
+            }
             $category = $categoryService->getCategoryById($categoryId);
+            if (empty($category)) {
+                continue;
+            }
             $allValues = array_merge($allValues, $category->getAllActiveIds());
         }
         return array_unique($allValues);
@@ -89,7 +95,7 @@ class ProductFilter extends AbstractFilter
     protected function sale(Builder $builder, bool $value): void
     {
         if ($value) {
-            $builder->where('old_price', '>', 'price');
+            $builder->whereColumn('old_price', '>', 'price');
         }
     }
 

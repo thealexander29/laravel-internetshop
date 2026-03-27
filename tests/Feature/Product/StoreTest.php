@@ -10,6 +10,7 @@ use App\Models\Tag;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class StoreTest extends TestCase
@@ -516,5 +517,129 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('product_images');
         $response->assertInvalid('product_images');
         $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_product_index_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $dataApi = [];
+        $keysCacheKey = $this->getKeysCacheKey();
+        $indexCacheKey = $this->getIndexCacheKey($dataApi);
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($keysCacheKey));
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_product_prices_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $pricesCacheKey = $this->getPricesCacheKey();
+        $this->assertFalse(Cache::has($pricesCacheKey));
+        $responseApi = $this->postJson($this->getApiFilterListUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($pricesCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($pricesCacheKey));
+    }
+
+    public function test_a_product_tabs_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $dataApi = [
+            'tabs' => ['new'],
+        ];
+        $keysCacheKey = $this->getKeysCacheKey();
+        $tabCacheKey = $this->getTabCacheKey($dataApi);
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($tabCacheKey));
+        $responseApi = $this->postJson($this->getApiTabsUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($keysCacheKey));
+        $this->assertTrue(Cache::has($tabCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($tabCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_category_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create();
+        $anotherCategory = Category::factory()->create();
+        Product::factory()->create(['category_id' => $category->id]);
+        Product::factory()->create(['category_id' => $anotherCategory->id]);
+        $category->getActiveProducts();
+        $anotherCategory->getActiveProducts();
+        $categoryProductsCacheKey = $this->getCategoryProductsCacheKey($category->id);
+        $anotherCategoryProductsCacheKey = $this->getCategoryProductsCacheKey($anotherCategory->id);
+        $this->assertTrue(Cache::has($categoryProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+            'category_id' => $category->id,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($categoryProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_group_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        $group = Group::factory()->create();
+        $anotherGroup = Group::factory()->create();
+        Product::factory()->create(['group_id' => $group->id]);
+        Product::factory()->create(['group_id' => $anotherGroup->id]);
+        $group->getActiveProducts();
+        $anotherGroup->getActiveProducts();
+        $groupProductsCacheKey = $this->getGroupProductsCacheKey($group->id);
+        $anotherGroupProductsCacheKey = $this->getGroupProductsCacheKey($anotherGroup->id);
+        $this->assertTrue(Cache::has($groupProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+            'group_id'    => $group->id,
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($groupProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
     }
 }

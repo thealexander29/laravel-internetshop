@@ -6,10 +6,13 @@ use App\Models\Color;
 use App\Services\BaseService;
 use App\Services\Product\ProductService;
 use Exception;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ColorService extends BaseService implements ColorServiceInterface
 {
+    private const REDIS_KEY = 'color';
     private ?Color $color = null;
 
     public function __construct(?Color $color = null)
@@ -27,6 +30,16 @@ class ColorService extends BaseService implements ColorServiceInterface
     private function setColor(Color $color): void
     {
         $this->color = $color;
+    }
+
+    private function getIndexCacheKey(): string
+    {
+        return self::REDIS_KEY . ":index";
+    }
+
+    protected function refreshIndex(): void
+    {
+        Cache::forget($this->getIndexCacheKey());
     }
 
     private function getRelations(Color $color): array
@@ -49,6 +62,7 @@ class ColorService extends BaseService implements ColorServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
         $relationsAfter = $this->getRelations($color);
         $this->refreshRelations($relationsAfter);
         return $color;
@@ -68,6 +82,7 @@ class ColorService extends BaseService implements ColorServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
         $this->refreshRelations($relationsBefore);
         $color = $color->fresh();
         $relationsAfter = $this->getRelations($color);
@@ -89,7 +104,20 @@ class ColorService extends BaseService implements ColorServiceInterface
             DB::rollBack();
             return false;
         }
+        $this->refreshIndex();
         $this->refreshRelations($relationsBefore);
         return true;
+    }
+
+    public function getColors(): Collection
+    {
+        return Cache::remember($this->getIndexCacheKey(), $this->getDefaultTtl(), function () {
+            return $this->loadColors();
+        });
+    }
+
+    protected function loadColors(): Collection
+    {
+        return Color::all();
     }
 }

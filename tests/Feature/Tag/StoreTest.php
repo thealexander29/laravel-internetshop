@@ -4,6 +4,7 @@ namespace Tests\Feature\Tag;
 
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class StoreTest extends TestCase
 {
@@ -70,5 +71,22 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('title');
         $response->assertInvalid('title');
         $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_tag_index_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Tag::factory(3)->create();
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiProductFilterListUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'title' => 'Test tag',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($indexCacheKey));
     }
 }

@@ -19,6 +19,7 @@ class TestCase extends BaseTestCase
     protected const API_INDEX_URI = '/api/categories';
     protected const API_CATALOG_URI = '/api/menus/catalog';
     protected const API_SHOW_URI_TEMPLATE = '/api/categories/{code}';
+    protected const API_PRODUCT_FILTER_LIST_URI = '/api/products/filters';
     protected const INDEX_CACHE_KEY = 'category:index';
     protected const CATALOG_CACHE_KEY = 'category:catalog';
     protected const SHOW_BY_ID_CACHE_KEY_TEMPLATE = 'category:show_by_id:{id}';
@@ -76,6 +77,11 @@ class TestCase extends BaseTestCase
     protected function getApiShowUri(string $code): string
     {
         return str_replace('{code}', $code, self::API_SHOW_URI_TEMPLATE);
+    }
+
+    protected function getApiProductFilterListUri(): string
+    {
+        return self::API_PRODUCT_FILTER_LIST_URI;
     }
 
     protected function getIndexCacheKey(): string

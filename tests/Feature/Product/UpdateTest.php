@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Product;
 
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Group;
@@ -11,6 +12,7 @@ use App\Models\Tag;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 
 class UpdateTest extends TestCase
@@ -655,5 +657,274 @@ class UpdateTest extends TestCase
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
         $response->assertNotFound();
+    }
+
+    public function test_a_product_index_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $dataApi = [];
+        $keysCacheKey = $this->getKeysCacheKey();
+        $indexCacheKey = $this->getIndexCacheKey($dataApi);
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($keysCacheKey));
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $product = Product::find(2);
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_product_show_by_sku_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create(['active' => true]);
+        $showByCodeCacheKey = $this->getShowBySkuCacheKey($product->sku);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $responseApi = $this->getJson($this->getApiShowUri($product->sku));
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $data = [
+            'product_id'  => $product->id,
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => $product->sku,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+    }
+
+    public function test_a_product_show_by_sku_can_be_refreshed_after_update_sku(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create(['active' => true, 'sku' => 'test_product_before']);
+        $showByCodeCacheKey = $this->getShowBySkuCacheKey($product->sku);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $responseApi = $this->getJson($this->getApiShowUri($product->sku));
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $data = [
+            'product_id'  => $product->id,
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product_after',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+    }
+
+    public function test_a_product_prices_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $pricesCacheKey = $this->getPricesCacheKey();
+        $this->assertFalse(Cache::has($pricesCacheKey));
+        $responseApi = $this->postJson($this->getApiFilterListUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($pricesCacheKey));
+        $product = Product::find(2);
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($pricesCacheKey));
+    }
+
+    public function test_a_product_tabs_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        $dataApi = [
+            'tabs' => ['new'],
+        ];
+        $keysCacheKey = $this->getKeysCacheKey();
+        $tabCacheKey = $this->getTabCacheKey($dataApi);
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($tabCacheKey));
+        $responseApi = $this->postJson($this->getApiTabsUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($keysCacheKey));
+        $this->assertTrue(Cache::has($tabCacheKey));
+        $product = Product::find(2);
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($keysCacheKey));
+        $this->assertFalse(Cache::has($tabCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_category_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create();
+        $anotherCategory = Category::factory()->create();
+        Product::factory()->create(['category_id' => $category->id]);
+        Product::factory()->create(['category_id' => $anotherCategory->id]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+        ]);
+        $category->getActiveProducts();
+        $anotherCategory->getActiveProducts();
+        $categoryProductsCacheKey = $this->getCategoryProductsCacheKey($category->id);
+        $anotherCategoryProductsCacheKey = $this->getCategoryProductsCacheKey($anotherCategory->id);
+        $this->assertTrue(Cache::has($categoryProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($categoryProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_category_can_be_refreshed_after_update_relation(): void
+    {
+        $this->withoutExceptionHandling();
+        $categoryBefore = Category::factory()->create();
+        $categoryAfter = Category::factory()->create();
+        $anotherCategory = Category::factory()->create();
+        Product::factory()->create(['category_id' => $categoryBefore->id]);
+        Product::factory()->create(['category_id' => $categoryAfter->id]);
+        Product::factory()->create(['category_id' => $anotherCategory->id]);
+        $product = Product::factory()->create([
+            'category_id' => $categoryBefore->id,
+        ]);
+        $categoryBefore->getActiveProducts();
+        $categoryAfter->getActiveProducts();
+        $anotherCategory->getActiveProducts();
+        $categoryBeforeProductsCacheKey = $this->getCategoryProductsCacheKey($categoryBefore->id);
+        $categoryAfterProductsCacheKey = $this->getCategoryProductsCacheKey($categoryAfter->id);
+        $anotherCategoryProductsCacheKey = $this->getCategoryProductsCacheKey($anotherCategory->id);
+        $this->assertTrue(Cache::has($categoryBeforeProductsCacheKey));
+        $this->assertTrue(Cache::has($categoryAfterProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+            'category_id' => $categoryAfter->id,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($categoryBeforeProductsCacheKey));
+        $this->assertFalse(Cache::has($categoryAfterProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherCategoryProductsCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_group_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $group = Group::factory()->create();
+        $anotherGroup = Group::factory()->create();
+        Product::factory()->create(['group_id' => $group->id]);
+        Product::factory()->create(['group_id' => $anotherGroup->id]);
+        $product = Product::factory()->create([
+            'group_id' => $group->id,
+        ]);
+        $group->getActiveProducts();
+        $anotherGroup->getActiveProducts();
+        $groupProductsCacheKey = $this->getGroupProductsCacheKey($group->id);
+        $anotherGroupProductsCacheKey = $this->getGroupProductsCacheKey($anotherGroup->id);
+        $this->assertTrue(Cache::has($groupProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($groupProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_group_can_be_refreshed_after_update_relation(): void
+    {
+        $this->withoutExceptionHandling();
+        $groupBefore = Group::factory()->create();
+        $groupAfter = Group::factory()->create();
+        $anotherGroup = Group::factory()->create();
+        Product::factory()->create(['group_id' => $groupBefore->id]);
+        Product::factory()->create(['group_id' => $groupAfter->id]);
+        Product::factory()->create(['group_id' => $anotherGroup->id]);
+        $product = Product::factory()->create([
+            'group_id' => $groupBefore->id,
+        ]);
+        $groupBefore->getActiveProducts();
+        $groupAfter->getActiveProducts();
+        $anotherGroup->getActiveProducts();
+        $groupBeforeProductsCacheKey = $this->getGroupProductsCacheKey($groupBefore->id);
+        $groupAfterProductsCacheKey = $this->getGroupProductsCacheKey($groupAfter->id);
+        $anotherGroupProductsCacheKey = $this->getGroupProductsCacheKey($anotherGroup->id);
+        $this->assertTrue(Cache::has($groupBeforeProductsCacheKey));
+        $this->assertTrue(Cache::has($groupAfterProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+            'group_id'    => $groupAfter->id,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($groupBeforeProductsCacheKey));
+        $this->assertFalse(Cache::has($groupAfterProductsCacheKey));
+        $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_banner_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        Banner::factory(2)->create();
+        $product = Product::factory()->create();
+        $anotherProduct = Product::factory()->create();
+        $banner = Banner::factory()->create(['product_id' => $product->id]);
+        $anotherBanner = Banner::factory()->create(['product_id' => $anotherProduct->id]);
+        $banner->getProduct();
+        $anotherBanner->getProduct();
+        $bannerProductCacheKey = $this->getBannerProductCacheKey($banner->id);
+        $anotherBannerProductCacheKey = $this->getBannerProductCacheKey($anotherBanner->id);
+        $this->assertTrue(Cache::has($bannerProductCacheKey));
+        $this->assertTrue(Cache::has($anotherBannerProductCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($bannerProductCacheKey));
+        $this->assertTrue(Cache::has($anotherBannerProductCacheKey));
     }
 }

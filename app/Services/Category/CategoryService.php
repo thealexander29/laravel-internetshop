@@ -362,7 +362,7 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         );
     }
 
-    private function loadCategoryById(int $id): ?Category
+    protected function loadCategoryById(int $id): ?Category
     {
         return Category::query()->where([
             $this->getIsActiveCondition(),
