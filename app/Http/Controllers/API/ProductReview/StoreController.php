@@ -10,8 +10,10 @@ use Illuminate\Http\JsonResponse;
 
 class StoreController extends BaseController
 {
-    public function __invoke(StoreRequest $request): JsonResponse|ProductReviewResource
-    {
+    public function __invoke(
+        StoreRequest $request,
+        ProductReviewService $productReviewService
+    ): JsonResponse|ProductReviewResource {
         $data = $request->validated();
         $productReviewService = new ProductReviewService();
         $productReview = $productReviewService->storeOrUpdateUserReview($data);

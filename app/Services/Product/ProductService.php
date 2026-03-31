@@ -231,9 +231,10 @@ class ProductService extends BaseService implements ProductServiceInterface
     private function getRelations(Product $product): array
     {
         return [
-            ['service' => new BannerService(),   'models' => $product->banners],
-            ['service' => new CategoryService(), 'model'  => $product->category],
-            ['service' => new GroupService(),    'model'  => $product->group],
+            ['service' => new BannerService(),        'models' => $product->banners],
+            ['service' => new CategoryService(),      'model'  => $product->category],
+            ['service' => new GroupService(),         'model'  => $product->group],
+            ['service' => new ProductReviewService(), 'models' => $product->productReviews],
         ];
     }
 

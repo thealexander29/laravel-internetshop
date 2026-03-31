@@ -42,6 +42,15 @@ class TestCase extends BaseTestCase
         ] : null;
     }
 
+    protected function makeJsonIndexProduct(?Product $product): ?array
+    {
+        return $product ? array_merge($this->makeJsonProduct($product), [
+            'category'        => $this->makeJsonCategory($product->getCategory()),
+            'count_reviews'   => count($product->getActiveProductReviews()),
+            'average_rating'  => $product->getAverageRating(),
+        ]) : null;
+    }
+
     protected function makeJsonShowProduct(?Product $product): ?array
     {
         return $product ? array_merge($this->makeJsonProduct($product), [
@@ -50,7 +59,7 @@ class TestCase extends BaseTestCase
             'group_products'  => [],
             'tags'            => [],
             'reviews'         => [],
-            'count_reviews'   => 0,
+            'count_reviews'   => count($product->getActiveProductReviews()),
             'average_rating'  => $product->getAverageRating(),
         ]) : null;
     }

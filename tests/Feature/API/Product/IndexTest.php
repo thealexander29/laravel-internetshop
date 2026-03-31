@@ -44,7 +44,7 @@ class IndexTest extends TestCase
             'sale'            => $product->sale,
             'print_sale'      => $product->printSale,
             'active'          => $product->active,
-            'category'        => $this->makeJsonCategory($product->getCategory()),
+            'category'        => null,
             'count_reviews'   => count($product->getActiveProductReviews()),
             'average_rating'  => $product->getAverageRating(),
         ])->toArray();

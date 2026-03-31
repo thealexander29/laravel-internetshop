@@ -225,4 +225,30 @@ class DeleteTest extends TestCase
         $this->assertFalse(Cache::has($groupProductsBeforeCacheKey));
         $this->assertTrue(Cache::has($anotherGroupProductsCacheKey));
     }
+
+    public function test_a_product_relation_to_the_product_review_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        User::factory()->create();
+        $product = Product::factory()->create();
+        $anotherProduct = Product::factory()->create();
+        $productReview = ProductReview::factory()->create(['product_id' => $product->id]);
+        $anotherProductReview = ProductReview::factory()->create(['product_id' => $anotherProduct->id]);
+        $productReview->getProduct();
+        $anotherProductReview->getProduct();
+        $productReviewProductCacheKey = $this->getProductReviewProductCacheKey(
+            $productReview->product_id,
+            $productReview->user_id
+        );
+        $anotherProductReviewProductCacheKey = $this->getProductReviewProductCacheKey(
+            $anotherProductReview->product_id,
+            $anotherProductReview->user_id
+        );
+        $this->assertTrue(Cache::has($productReviewProductCacheKey));
+        $this->assertTrue(Cache::has($anotherProductReviewProductCacheKey));
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($product->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($productReviewProductCacheKey));
+        $this->assertTrue(Cache::has($anotherProductReviewProductCacheKey));
+    }
 }

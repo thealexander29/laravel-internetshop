@@ -4,6 +4,7 @@ namespace App\Services\Product;
 
 use App\Models\Product;
 use App\Models\ProductReview;
+use App\Models\User;
 use App\Services\BaseService;
 use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -91,7 +92,7 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         });
     }
 
-    private function loadReviews(): LengthAwarePaginator
+    protected function loadReviews(): LengthAwarePaginator
     {
         $page = $this->getDefaultPage();
         $pageSize = $this->getDefaultPageSize();
@@ -186,7 +187,11 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
     public function storeOrUpdateUserReview(array $data): ProductReview|false
     {
         $productReview = $this->findUserReview($data);
-        return $productReview ? $this->updateUserReview($data) : $this->storeUserReview($data);
+        if (empty($productReview)) {
+            return $this->storeUserReview($data);
+        }
+        $this->setProductReview($productReview);
+        return $this->updateUserReview($data);
     }
 
     private function findUserReview(array $data): ?ProductReview
@@ -222,23 +227,19 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
         ]);
     }
 
-    public function getUserReview(int $userId, ?int $productId = null): ?ProductReview
+    public function getProductReviewByProductAndUser(Product $product, User $user): ?ProductReview
     {
-        if ($productId === null) {
-            $productId = $this->getProduct()->id;
-        }
-        $cacheKey = $this->getShowCacheKey($productId, $userId);
-        return Cache::remember($cacheKey, $this->getDefaultTtl(), function () use ($userId) {
-            return $this->loadUserReview($userId);
+        $cacheKey = $this->getShowCacheKey($product->id, $user->id);
+        return Cache::remember($cacheKey, $this->getDefaultTtl(), function () use ($product, $user) {
+            return $this->loadProductReviewByProductAndUser($product, $user);
         });
     }
 
-    private function loadUserReview(int $userId): ?ProductReview
+    protected function loadProductReviewByProductAndUser(Product $product, User $user): ?ProductReview
     {
-        $product = $this->getProduct();
         return ProductReview::query()->where([
             'product_id' => $product->id,
-            'user_id'    => $userId,
+            'user_id'    => $user->id,
         ])->first();
     }
 

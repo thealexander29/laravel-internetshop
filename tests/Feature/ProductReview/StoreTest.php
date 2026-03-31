@@ -4,7 +4,9 @@ namespace Tests\Feature\ProductReview;
 
 use App\Models\Product;
 use App\Models\ProductReview;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class StoreTest extends TestCase
 {
@@ -312,5 +314,55 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('active');
         $response->assertInvalid('active');
         $this->assertDatabaseCount(self::DATABASE, 0);
+    }
+
+    public function test_a_product_review_index_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        Product::factory(3)->create(['active' => true]);
+        User::factory(3)->create();
+        ProductReview::factory(3)->create(['active' => true]);
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->getJson($this->getApiIndexUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'product_id' => 1,
+            'user_name'  => 'Test user name',
+            'rating'     => 5,
+            'title'      => 'Test product review',
+            'review'     => 'Test product review review',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_product_review_relation_to_the_product_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        User::factory()->create();
+        $product = Product::factory()->create();
+        $anotherProduct = Product::factory()->create();
+        ProductReview::factory()->create(['product_id' => $product->id, 'active' => true]);
+        ProductReview::factory()->create(['product_id' => $anotherProduct->id, 'active' => true]);
+        $product->getActiveProductReviews();
+        $anotherProduct->getActiveProductReviews();
+        $productReviewsCacheKey = $this->getProductReviewsCacheKey($product->id);
+        $anotherProductReviewsCacheKey = $this->getProductReviewsCacheKey($anotherProduct->id);
+        $this->assertTrue(Cache::has($productReviewsCacheKey));
+        $this->assertTrue(Cache::has($anotherProductReviewsCacheKey));
+        $data = [
+            'product_id' => $product->id,
+            'user_name'  => 'Test user name',
+            'rating'     => 5,
+            'title'      => 'Test product review',
+            'review'     => 'Test product review review',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($productReviewsCacheKey));
+        $this->assertTrue(Cache::has($anotherProductReviewsCacheKey));
     }
 }

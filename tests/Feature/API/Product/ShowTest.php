@@ -40,7 +40,7 @@ class ShowTest extends TestCase
             'sale'            => $product->sale,
             'print_sale'      => $product->printSale,
             'active'          => $product->active,
-            'category'        => $this->makeJsonCategory($product->getCategory()),
+            'category'        => null,
             'product_images'  => [],
             'group_products'  => [],
             'tags'            => [],

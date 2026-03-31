@@ -32,6 +32,7 @@ class TestCase extends BaseTestCase
     protected const COLOR_PRODUCTS_CACHE_KEY_TEMPLATE = 'color:products:{id}';
     protected const GROUP_PRODUCTS_CACHE_KEY_TEMPLATE = 'group:products:{id}';
     protected const BANNER_PRODUCT_CACHE_KEY_TEMPLATE = 'banner:product:{id}';
+    protected const PRODUCT_REVIEW_PRODUCT_CACHE_KEY_TEMPLATE = 'product_review:product:{product_id}:{user_id}';
 
     protected function getIndexUri(): string
     {
@@ -146,6 +147,15 @@ class TestCase extends BaseTestCase
     protected function getBannerProductCacheKey(int $id): string
     {
         return str_replace('{id}', $id, self::BANNER_PRODUCT_CACHE_KEY_TEMPLATE);
+    }
+
+    protected function getProductReviewProductCacheKey(int $productId, int $userId): string
+    {
+        return str_replace(
+            ['{product_id}', '{user_id}'],
+            [$productId, $userId],
+            self::PRODUCT_REVIEW_PRODUCT_CACHE_KEY_TEMPLATE
+        );
     }
 
     protected function setUp(): void

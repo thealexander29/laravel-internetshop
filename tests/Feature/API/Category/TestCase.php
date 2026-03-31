@@ -3,7 +3,6 @@
 namespace Tests\Feature\API\Category;
 
 use App\Models\Category;
-use App\Models\Menu;
 use Illuminate\Database\Eloquent\Collection;
 use Tests\Feature\API\TestCase as ApiTestCase;
 

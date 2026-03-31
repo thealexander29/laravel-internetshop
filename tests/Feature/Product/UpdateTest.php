@@ -8,7 +8,9 @@ use App\Models\Color;
 use App\Models\Group;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Models\ProductReview;
 use App\Models\Tag;
+use App\Models\User;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Testing\File;
@@ -926,5 +928,37 @@ class UpdateTest extends TestCase
         $response->assertRedirect($this->getShowUri($product->id));
         $this->assertFalse(Cache::has($bannerProductCacheKey));
         $this->assertTrue(Cache::has($anotherBannerProductCacheKey));
+    }
+
+    public function test_a_product_relation_to_the_product_review_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        User::factory()->create();
+        $product = Product::factory()->create();
+        $anotherProduct = Product::factory()->create();
+        $productReview = ProductReview::factory()->create(['product_id' => $product->id]);
+        $anotherProductReview = ProductReview::factory()->create(['product_id' => $anotherProduct->id]);
+        $productReview->getProduct();
+        $anotherProductReview->getProduct();
+        $productReviewProductCacheKey = $this->getProductReviewProductCacheKey(
+            $productReview->product_id,
+            $productReview->user_id
+        );
+        $anotherProductReviewProductCacheKey = $this->getProductReviewProductCacheKey(
+            $anotherProductReview->product_id,
+            $anotherProductReview->user_id
+        );
+        $this->assertTrue(Cache::has($productReviewProductCacheKey));
+        $this->assertTrue(Cache::has($anotherProductReviewProductCacheKey));
+        $data = [
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => 'test_product',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($productReviewProductCacheKey));
+        $this->assertTrue(Cache::has($anotherProductReviewProductCacheKey));
     }
 }

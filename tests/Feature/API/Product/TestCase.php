@@ -134,15 +134,6 @@ class TestCase extends ApiTestCase
         return $products->map(fn (Product $product) => $this->makeJsonIndexProduct($product))->toArray();
     }
 
-    protected function makeJsonIndexProduct(?Product $product): ?array
-    {
-        return $product ? array_merge($this->makeJsonProduct($product), [
-            'category'        => $this->makeJsonCategory($product->getCategory()),
-            'count_reviews'   => count($product->getActiveProductReviews()),
-            'average_rating'  => $product->getAverageRating(),
-        ]) : null;
-    }
-
     protected function makeJsonShowProduct(?Product $product): ?array
     {
         if (empty($product)) {
