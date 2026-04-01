@@ -3,7 +3,9 @@
 namespace Tests\Feature\Payment;
 
 use App\Models\Payment;
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class UpdateTest extends TestCase
 {
@@ -143,5 +145,69 @@ class UpdateTest extends TestCase
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri(10), $data);
         $response->assertNotFound();
+    }
+
+    public function test_a_shipping_index_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $dataApi = [
+            'cart'        => [
+                ['id' => $product->id, 'qty' => 1],
+            ],
+            'shipping_id' => $shipping->id,
+            'payment_id'  => $payment->id,
+        ];
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiCartIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'title' => 'Test payment',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($indexCacheKey));
+    }
+
+    public function test_a_shipping_show_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $dataApi = [
+            'cart'        => [
+                ['id' => $product->id, 'qty' => 1],
+            ],
+            'shipping_id' => $shipping->id,
+            'payment_id'  => $payment->id,
+        ];
+        $showCacheKey = $this->getShowCacheKey($payment->id);
+        $this->assertFalse(Cache::has($showCacheKey));
+        $responseApi = $this->postJson($this->getApiCartIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showCacheKey));
+        $data = [
+            'title' => 'Test payment',
+            'code'  => 'test_code',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($showCacheKey));
     }
 }

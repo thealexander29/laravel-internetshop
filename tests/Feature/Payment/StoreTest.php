@@ -3,7 +3,9 @@
 namespace Tests\Feature\Payment;
 
 use App\Models\Payment;
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class StoreTest extends TestCase
 {
@@ -117,5 +119,37 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('code');
         $response->assertInvalid('code');
         $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
+    public function test_a_payment_index_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $dataApi = [
+            'cart'        => [
+                ['id' => $product->id, 'qty' => 1],
+            ],
+            'shipping_id' => $shipping->id,
+            'payment_id'  => $payment->id,
+        ];
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->postJson($this->getApiCartIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'title' => 'Test payment',
+            'code'  => 'test_payment',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($indexCacheKey));
     }
 }

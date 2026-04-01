@@ -65,6 +65,10 @@ abstract class AbstractShippingService implements ShippingServiceInterface
 
     public function isValid(): bool
     {
+        $cart = $this->getOrderService()->getCartService()->getCart();
+        if (empty($cart)) {
+            return false;
+        }
         return true;
     }
 }

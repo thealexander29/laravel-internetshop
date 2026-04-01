@@ -54,6 +54,10 @@ abstract class AbstractPaymentService implements PaymentServiceInterface
 
     public function isValid(): bool
     {
+        $cart = $this->getOrderService()->getCartService()->getCart();
+        if (empty($cart)) {
+            return false;
+        }
         $shippingCode = $this->getOrderService()->getShippingService()?->getCode();
         if (empty($shippingCode)) {
             return false;

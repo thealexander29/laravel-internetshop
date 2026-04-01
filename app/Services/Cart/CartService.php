@@ -59,6 +59,9 @@ class CartService implements CartServiceInterface
                 continue;
             }
             $quantity = min($quantity, $product->count);
+            if ($quantity <= 0) {
+                continue;
+            }
             $cart[] = $this->prepareCartItem($product, $quantity);
         }
         $this->cart = $cart;
@@ -68,7 +71,7 @@ class CartService implements CartServiceInterface
     {
         $cartItems = [];
         foreach ($data as $item) {
-            if (empty($item['id']) || empty($item['qty'])) {
+            if (is_array($item) === false || empty($item['id']) || empty($item['qty'])) {
                 continue;
             }
             $productId = (int)$item['id'];

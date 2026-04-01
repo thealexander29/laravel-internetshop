@@ -19,8 +19,6 @@ class CartResource extends JsonResource
     public function toArray(Request $request): array
     {
         /** @var OrderService $this */
-        /** @var OrderDataService $orderDataService */
-        $orderDataService = $this->getOrderDataService();
         $subTotal = $this->getSubTotal();
         $discount = $this->getDiscount();
         $delivery = $this->getDelivery();
@@ -28,9 +26,9 @@ class CartResource extends JsonResource
         return [
             'cart'         => $this->getCartService()->getCart(),
             'shippings'    => ShippingResource::collection($this->getValidShippings()),
-            'shipping'     => $orderDataService->getShippingId(),
+            'shipping'     => $this->getShippingService()?->getShipping()->id,
             'payments'     => PaymentResource::collection($this->getValidPayments()),
-            'payment'      => $orderDataService->getPaymentId(),
+            'payment'      => $this->getPaymentService()?->getPayment()->id,
             'need_address' => $this->getShippingService()?->needAddress() ?? false,
             'totals'       => [
                 'sub_total' => $subTotal,

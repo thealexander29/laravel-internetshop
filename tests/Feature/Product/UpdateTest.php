@@ -687,6 +687,41 @@ class UpdateTest extends TestCase
         $this->assertFalse(Cache::has($indexCacheKey));
     }
 
+    public function test_a_product_show_by_id_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $dataApi = [
+            'cart'        => [
+                ['id' => $product->id, 'qty' => 1],
+            ],
+            'shipping_id' => $shipping->id,
+            'payment_id'  => $payment->id,
+        ];
+        $showByIdCacheKey = $this->getShowByIdCacheKey($product->id);
+        $this->assertFalse(Cache::has($showByIdCacheKey));
+        $responseApi = $this->postJson($this->getApiCartIndexUri(), $dataApi);
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($showByIdCacheKey));
+        $data = [
+            'product_id'  => $product->id,
+            'title'       => 'Test product',
+            'description' => 'Test product description',
+            'content'     => 'Test product content',
+            'sku'         => $product->sku,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($product->id), $data);
+        $response->assertRedirect($this->getShowUri($product->id));
+        $this->assertFalse(Cache::has($showByIdCacheKey));
+    }
+
     public function test_a_product_show_by_sku_can_be_refreshed_after_update(): void
     {
         $this->withoutExceptionHandling();

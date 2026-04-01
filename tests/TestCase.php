@@ -118,8 +118,8 @@ abstract class TestCase extends BaseTestCase
         return Shipping::query()->firstOrcreate([
             'code' => 'pickup',
         ], [
-            'name' => 'Test Pickup',
-            'code' => 'pickup',
+            'title' => 'Test Pickup',
+            'code'  => 'pickup',
         ]);
     }
 
@@ -128,8 +128,8 @@ abstract class TestCase extends BaseTestCase
         return Shipping::query()->firstOrcreate([
             'code' => 'courier',
         ], [
-            'name' => 'Test Courier',
-            'code' => 'courier',
+            'title' => 'Test Courier',
+            'code'  => 'courier',
         ]);
     }
 
@@ -138,9 +138,17 @@ abstract class TestCase extends BaseTestCase
         return Shipping::query()->firstOrcreate([
             'code' => 'click',
         ], [
-            'name' => 'Test Click',
-            'code' => 'click',
+            'title' => 'Test Click',
+            'code'  => 'click',
         ]);
+    }
+
+    protected function makeShippings(): Collection
+    {
+        $this->makePickupShipping();
+        $this->makeCourierShipping();
+        $this->makeClickShipping();
+        return Shipping::all();
     }
 
     protected function makeRandomShipping(): Shipping
@@ -158,8 +166,8 @@ abstract class TestCase extends BaseTestCase
         return Payment::query()->firstOrcreate([
             'code' => 'cod',
         ], [
-            'name' => 'Test Cash on delivery',
-            'code' => 'cod',
+            'title' => 'Test Cash on delivery',
+            'code'  => 'cod',
         ]);
     }
 
@@ -168,9 +176,16 @@ abstract class TestCase extends BaseTestCase
         return Payment::query()->firstOrcreate([
             'code' => 'balance',
         ], [
-            'name' => 'Test Balance',
-            'code' => 'balance',
+            'title' => 'Test Balance',
+            'code'  => 'balance',
         ]);
+    }
+
+    protected function makePayments(): Collection
+    {
+        $this->makeCodPayment();
+        $this->makeBalancePayment();
+        return Payment::all();
     }
 
     protected function makeRandomPayment(): Payment

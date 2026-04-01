@@ -14,6 +14,9 @@ class TestCase extends BaseTestCase
     protected const SHOW_URI_TEMPLATE = '/admin/payments/{id}';
     protected const UPDATE_URI_TEMPLATE = '/admin/payments/{id}';
     protected const DELETE_URI_TEMPLATE = '/admin/payments/{id}';
+    protected const API_CART_INDEX_URI = '/api/cart';
+    protected const INDEX_CACHE_KEY = 'payment:index';
+    protected const SHOW_CACHE_KEY_TEMPLATE = 'payment:show:{id}';
 
     protected function getIndexUri(): string
     {
@@ -48,5 +51,20 @@ class TestCase extends BaseTestCase
     protected function getDeleteUri(int|string $id): string
     {
         return str_replace('{id}', $id, self::DELETE_URI_TEMPLATE);
+    }
+
+    protected function getApiCartIndexUri(): string
+    {
+        return self::API_CART_INDEX_URI;
+    }
+
+    protected function getIndexCacheKey(): string
+    {
+        return self::INDEX_CACHE_KEY;
+    }
+
+    protected function getShowCacheKey(int $id): string
+    {
+        return str_replace('{id}', $id, self::SHOW_CACHE_KEY_TEMPLATE);
     }
 }

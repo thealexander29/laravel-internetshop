@@ -121,8 +121,9 @@ class OrderService extends BaseService implements OrderServiceInterface
         if (empty($shipping)) {
             return;
         }
-        $this->shippingService = $allShippingsService->getShippingServiceByCode($shipping->code);
-        if ($this->shippingService) {
+        $shippingService = $allShippingsService->getShippingServiceByCode($shipping->code);
+        if ($shippingService && $shippingService->isValid()) {
+            $this->shippingService = $shippingService;
             $this->shippingService->setShipping($shipping);
         }
     }
@@ -138,8 +139,9 @@ class OrderService extends BaseService implements OrderServiceInterface
         if (empty($payment)) {
             return;
         }
-        $this->paymentService = $allPayments->getPaymentServiceByCode($payment->code);
-        if ($this->paymentService) {
+        $paymentService = $allPayments->getPaymentServiceByCode($payment->code);
+        if ($paymentService && $paymentService->isValid()) {
+            $this->paymentService = $paymentService;
             $this->paymentService->setPayment($payment);
         }
     }

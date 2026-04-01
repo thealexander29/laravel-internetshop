@@ -21,6 +21,7 @@ class TestCase extends BaseTestCase
     protected const API_FILTER_LIST_URI = '/api/products/filters';
     protected const API_TABS_URI = '/api/products/tabs';
     protected const API_SORT_LIST_URI = '/api/products/sorts';
+    protected const API_CART_INDEX_URI = '/api/cart';
     protected const KEYS_CACHE_KEY = 'product:keys';
     protected const INDEX_CACHE_KEY_TEMPLATE = 'product:index:{data}';
     protected const SHOW_BY_ID_CACHE_KEY_TEMPLATE = 'product:show_by_id:{id}';
@@ -92,6 +93,11 @@ class TestCase extends BaseTestCase
     protected function getApiSortListUri(): string
     {
         return self::API_SORT_LIST_URI;
+    }
+
+    protected function getApiCartIndexUri(): string
+    {
+        return self::API_CART_INDEX_URI;
     }
 
     protected function getKeysCacheKey(): string
