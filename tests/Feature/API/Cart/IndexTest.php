@@ -2,15 +2,12 @@
 
 namespace Tests\Feature\API\Cart;
 
-use App\Http\Resources\Payment\PaymentResource;
-use App\Http\Resources\Shipping\ShippingResource;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Shipping;
 use App\Services\BaseService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Mockery\MockInterface;
 
 class IndexTest extends TestCase
 {
@@ -26,9 +23,6 @@ class IndexTest extends TestCase
             'active'    => true,
         ]);
         $product = Product::find($createdProduct->id);
-        $cart = [
-            ['id' => $product->id, 'qty' => 1],
-        ];
         $baseService = new BaseService();
         $subTotal = max($product->old_price, $product->price);
         $discount = $product->old_price - $product->price;
@@ -89,7 +83,9 @@ class IndexTest extends TestCase
             ],
         ];
         $data = [
-            'cart' => $cart,
+            'cart' => [
+                ['id' => $product->id, 'qty' => 1],
+            ],
         ];
         $response = $this->postJson($this->getIndexUri(), $data);
         $response->assertOk();
