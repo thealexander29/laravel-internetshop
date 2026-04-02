@@ -265,13 +265,15 @@ class OrderService extends BaseService implements OrderServiceInterface
             DB::beginTransaction();
             $orderDataService = $this->getOrderDataService();
             $order = Order::query()->create([
-                'user_id'     => $orderDataService->getUserId(),
-                'shipping_id' => $orderDataService->getShippingId(),
-                'payment_id'  => $orderDataService->getPaymentId(),
-                'sub_total'   => $this->getSubTotal(true),
-                'discount'    => $this->getDiscount(true),
-                'delivery'    => $this->getDelivery(true),
-                'total'       => $this->getTotal(true),
+                'user_id'        => $orderDataService->getUserId(),
+                'shipping_id'    => $orderDataService->getShippingId(),
+                'payment_id'     => $orderDataService->getPaymentId(),
+                'sub_total'      => $this->getSubTotal(true),
+                'discount'       => $this->getDiscount(true),
+                'delivery'       => $this->getDelivery(true),
+                'total'          => $this->getTotal(true),
+                'status'         => $this->getOrderStatusService()->getDefaultStatus(),
+                'payment_status' => $this->getPaymentStatusService()->getDefaultStatus(),
             ]);
             if (empty($order)) {
                 throw new Exception('Не удалось выполнить store');

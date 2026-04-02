@@ -1,6 +1,6 @@
 <?php
 
-namespace API\Product;
+namespace Tests\Feature\API\Product;
 
 use App\Models\Color;
 use App\Models\Product;
@@ -8,7 +8,6 @@ use App\Models\Category;
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Tests\Feature\API\Product\TestCase;
 
 class FilterListTest extends TestCase
 {

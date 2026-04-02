@@ -1,6 +1,6 @@
 <?php
 
-namespace API\Product;
+namespace Tests\Feature\API\Product;
 
 use App\Models\Category;
 use App\Models\Color;
@@ -12,7 +12,6 @@ use App\Services\Product\ProductService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Mockery\MockInterface;
-use Tests\Feature\API\Product\TestCase;
 
 class ShowTest extends TestCase
 {

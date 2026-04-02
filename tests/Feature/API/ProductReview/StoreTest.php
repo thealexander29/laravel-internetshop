@@ -1,13 +1,13 @@
 <?php
 
-namespace API\ProductReview;
+namespace Tests\Feature\API\ProductReview;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Tests\Feature\API\ProductReview\TestCase;
 
 class StoreTest extends TestCase
 {
@@ -16,7 +16,8 @@ class StoreTest extends TestCase
     public function test_a_product_review_can_be_stored(): void
     {
         $this->withoutExceptionHandling();
-        $product = Product::factory()->create();
+        $createdProduct = Product::factory()->create();
+        $product = Product::find($createdProduct->id);
         $user = User::factory()->create();
         $data = [
             'product_id' => $product->id,
@@ -34,6 +35,38 @@ class StoreTest extends TestCase
         $this->assertEquals($data['rating'], $productReview->rating);
         $this->assertEquals($data['title'], $productReview->title);
         $this->assertEquals($data['review'], $productReview->review);
+        $response->assertExactJson([
+            'data' => [
+                'id'         => $productReview->id,
+                'product_id' => $productReview->product_id,
+                'product'    => [
+                    'id'              => $product->id,
+                    'title'           => $product->title,
+                    'description'     => $product->description,
+                    'content'         => $product->content,
+                    'sku'             => $product->sku,
+                    'image_url'       => $product->imageUrl,
+                    'price'           => $product->price,
+                    'print_price'     => $product->printPrice,
+                    'old_price'       => $product->old_price,
+                    'print_old_price' => $product->printOldPrice,
+                    'count'           => $product->count,
+                    'new'             => $product->new,
+                    'hit'             => $product->hit,
+                    'sale'            => $product->sale,
+                    'print_sale'      => $product->printSale,
+                    'active'          => $product->active,
+                    'category'        => null,
+                    'count_reviews'   => count($product->getActiveProductReviews()),
+                    'average_rating'  => $product->getAverageRating(),
+                ],
+                'user_name'  => $productReview->user_name,
+                'rating'     => $productReview->rating,
+                'title'      => $productReview->title,
+                'review'     => $productReview->review,
+                'date_added' => date('d.m.Y', strtotime($productReview->created_at)),
+            ],
+        ]);
     }
 
     public function test_a_product_review_can_be_stored_by_guest(): void
@@ -70,6 +103,29 @@ class StoreTest extends TestCase
         $this->assertDatabaseCount(self::DATABASE, 0);
     }
 
+    public function test_a_product_review_with_relations_can_be_stored(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory()->create();
+        $createdProduct = Product::factory()->create();
+        $product = Product::find($createdProduct->id);
+        $user = User::factory()->create();
+        $data = [
+            'product_id' => $product->id,
+            'user_name'  => 'Test user name',
+            'rating'     => 5,
+            'title'      => 'Test product review',
+            'review'     => 'Test product review review',
+        ];
+        $response = $this->actingAs($user)->postJson($this->getStoreUri(), $data);
+        $response->assertCreated();
+        $this->assertDatabaseCount(self::DATABASE, 1);
+        $productReview = ProductReview::query()->first();
+        $response->assertExactJson([
+            'data' => $this->makeJsonProductReview($productReview),
+        ]);
+    }
+
     public function test_a_product_review_can_be_updated(): void
     {
         $this->withoutExceptionHandling();
@@ -99,6 +155,9 @@ class StoreTest extends TestCase
         $this->assertEquals($data['title'], $updatedProductReview->title);
         $this->assertEquals($data['review'], $updatedProductReview->review);
         $this->assertEquals(0, $updatedProductReview->active);
+        $response->assertExactJson([
+            'data' => $this->makeJsonProductReview($updatedProductReview),
+        ]);
     }
 
     public function test_a_product_review_with_empty_data_cannot_be_stored(): void

@@ -19,7 +19,7 @@ class IndexTest extends TestCase
         call_user_func(new \App\Http\Controllers\Console\Mail\SendController());
     }
 
-    public function test_a_mail_can_be_sended(): void
+    public function test_a_mail_can_be_sent(): void
     {
         $this->withoutExceptionHandling();
         $subscriptionType = SubscriptionType::factory()->create();
@@ -45,7 +45,7 @@ class IndexTest extends TestCase
         }
     }
 
-    public function test_a_mail_with_not_available_value_of_send_at_cannot_be_sended(): void
+    public function test_a_mail_with_not_available_value_of_send_at_cannot_be_sent(): void
     {
         $this->withoutExceptionHandling();
         $subscriptionType = SubscriptionType::factory()->create();
@@ -66,7 +66,7 @@ class IndexTest extends TestCase
         FacadeMail::assertNothingSent();
     }
 
-    public function test_a_mail_with_not_available_value_of_sent_at_cannot_be_sended(): void
+    public function test_a_mail_with_not_available_value_of_sent_at_cannot_be_sent(): void
     {
         $subscriptionType = SubscriptionType::factory()->create();
         Subscription::factory(2)->create([

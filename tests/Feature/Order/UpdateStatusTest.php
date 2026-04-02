@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Order;
 
+use App\Mail\Order\UpdateStatusMail;
 use App\Models\Order;
 use App\Models\OrderContact;
 use App\Models\OrderProduct;
@@ -10,6 +11,7 @@ use App\Models\Product;
 use App\Models\Shipping;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 
 class UpdateStatusTest extends TestCase
 {
@@ -18,6 +20,7 @@ class UpdateStatusTest extends TestCase
     public function test_an_order_can_set_next_status_by_admin(): void
     {
         $this->withoutExceptionHandling();
+        Mail::fake();
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
         $payment = Payment::factory()->create(['code' => 'cod']);
@@ -41,6 +44,10 @@ class UpdateStatusTest extends TestCase
         $updatedOrder = Order::query()->find($order->id);
         $this->assertEquals($order->id, $updatedOrder->id);
         $this->assertEquals('in_process', $updatedOrder->status);
+        Mail::assertSent(function (UpdateStatusMail $updateStatusMail) use ($updatedOrder) {
+            return $updateStatusMail->hasTo($updatedOrder->contact->email)
+                && $updateStatusMail->hasSubject('Изменение статуса заказа');
+        });
     }
 
     public function test_an_order_cannot_set_next_status_by_guest(): void
@@ -106,6 +113,7 @@ class UpdateStatusTest extends TestCase
     public function test_an_order_can_set_completed_status_by_admin(): void
     {
         $this->withoutExceptionHandling();
+        Mail::fake();
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
         $payment = Payment::factory()->create(['code' => 'cod']);
@@ -130,6 +138,10 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals($order->id, $updatedOrder->id);
         $this->assertEquals('completed', $updatedOrder->status);
         $this->assertEquals('paid', $updatedOrder->payment_status);
+        Mail::assertSent(function (UpdateStatusMail $updateStatusMail) use ($updatedOrder) {
+            return $updateStatusMail->hasTo($updatedOrder->contact->email)
+                && $updateStatusMail->hasSubject('Изменение статуса заказа');
+        });
     }
 
     public function test_an_order_cannot_set_completed_status_by_guest(): void
@@ -196,6 +208,7 @@ class UpdateStatusTest extends TestCase
     public function test_an_order_can_reset_status_by_admin(): void
     {
         $this->withoutExceptionHandling();
+        Mail::fake();
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
         $payment = Payment::factory()->create(['code' => 'cod']);
@@ -220,6 +233,10 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals($order->id, $updatedOrder->id);
         $this->assertEquals('created', $updatedOrder->status);
         $this->assertEquals('not_paid', $updatedOrder->payment_status);
+        Mail::assertSent(function (UpdateStatusMail $updateStatusMail) use ($updatedOrder) {
+            return $updateStatusMail->hasTo($updatedOrder->contact->email)
+                && $updateStatusMail->hasSubject('Изменение статуса заказа');
+        });
     }
 
     public function test_an_order_cannot_reset_status_by_guest(): void
@@ -257,6 +274,7 @@ class UpdateStatusTest extends TestCase
     public function test_an_order_can_set_canceled_status_by_admin(): void
     {
         $this->withoutExceptionHandling();
+        Mail::fake();
         User::factory()->create();
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
         $payment = Payment::factory()->create(['code' => 'cod']);
@@ -281,6 +299,10 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals($order->id, $updatedOrder->id);
         $this->assertEquals('canceled', $updatedOrder->status);
         $this->assertEquals('not_paid', $updatedOrder->payment_status);
+        Mail::assertSent(function (UpdateStatusMail $updateStatusMail) use ($updatedOrder) {
+            return $updateStatusMail->hasTo($updatedOrder->contact->email)
+                && $updateStatusMail->hasSubject('Изменение статуса заказа');
+        });
     }
 
     public function test_an_order_cannot_set_canceled_status_by_guest(): void

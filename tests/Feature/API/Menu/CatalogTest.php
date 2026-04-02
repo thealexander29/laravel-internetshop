@@ -1,6 +1,6 @@
 <?php
 
-namespace API\Menu;
+namespace Tests\Feature\API\Menu;
 
 use App\Models\Category;
 use App\Models\Menu;
@@ -8,7 +8,6 @@ use App\Services\Category\CategoryService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Mockery\MockInterface;
-use Tests\Feature\API\Menu\TestCase;
 
 class CatalogTest extends TestCase
 {

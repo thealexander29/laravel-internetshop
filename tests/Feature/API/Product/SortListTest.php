@@ -1,10 +1,9 @@
 <?php
 
-namespace API\Product;
+namespace Tests\Feature\API\Product;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
-use Tests\Feature\API\Product\TestCase;
 
 class SortListTest extends TestCase
 {

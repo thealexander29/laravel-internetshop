@@ -105,7 +105,7 @@ class IndexTest extends TestCase
         ]);
         $product2 = Product::factory()->create([
             'price'     => 200,
-            'old_price' => 2500,
+            'old_price' => 250,
             'count'     => 5,
             'active'    => true,
         ]);
@@ -295,7 +295,7 @@ class IndexTest extends TestCase
         ]);
     }
 
-    public function test_a_cart_index_with_pickup_shipping_can_be_viewed(): void
+    public function test_a_cart_index_with_shipping_is_pickup_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create([
@@ -319,7 +319,7 @@ class IndexTest extends TestCase
         $response->assertJsonFragment(['delivery' => 0]);
     }
 
-    public function test_a_cart_index_with_courier_shipping_can_be_viewed(): void
+    public function test_a_cart_index_with_shipping_is_courier_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create([
@@ -343,7 +343,7 @@ class IndexTest extends TestCase
         $response->assertJsonFragment(['delivery' => 100]);
     }
 
-    public function test_a_cart_index_with_courier_shipping_and_expensive_cart_item_can_be_viewed(): void
+    public function test_a_cart_index_with_shipping_is_courier_and_expensive_cart_item_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create([
@@ -367,7 +367,7 @@ class IndexTest extends TestCase
         $response->assertJsonFragment(['delivery' => 0]);
     }
 
-    public function test_a_cart_index_with_click_shipping_can_be_viewed(): void
+    public function test_a_cart_index_with_shipping_is_click_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create([
@@ -391,7 +391,7 @@ class IndexTest extends TestCase
         $response->assertJsonFragment(['delivery' => 100]);
     }
 
-    public function test_a_cart_index_with_click_shipping_and_expensive_cart_item_can_be_viewed(): void
+    public function test_a_cart_index_with_shipping_is_click_and_expensive_cart_item_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create([
@@ -485,7 +485,7 @@ class IndexTest extends TestCase
         ]);
     }
 
-    public function test_a_cart_index_with_cod_payment_can_be_viewed(): void
+    public function test_a_cart_index_with_payment_is_cod_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create([
@@ -510,7 +510,7 @@ class IndexTest extends TestCase
         $response->assertJsonFragment(['payment' => $payment->id]);
     }
 
-    public function test_a_cart_index_with_not_valid_cod_payment_can_be_viewed(): void
+    public function test_a_cart_index_with_not_valid_payment_is_cod_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create([
@@ -535,7 +535,7 @@ class IndexTest extends TestCase
         $response->assertJsonFragment(['payment' => null]);
     }
 
-    public function test_a_cart_index_with_balance_payment_can_be_viewed(): void
+    public function test_a_cart_index_with_payment_is_balance_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create([

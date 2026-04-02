@@ -28,7 +28,7 @@ class StoreRequest extends FormRequest
             'contact_name'       => 'required|string',
             'contact_surname'    => 'nullable|string',
             'contact_patronymic' => 'nullable|string',
-            'contact_email'      => 'required|string',
+            'contact_email'      => 'required|string|email',
             'contact_address'    => 'nullable|string',
         ];
     }

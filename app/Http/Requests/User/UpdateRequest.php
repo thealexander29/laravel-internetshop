@@ -26,6 +26,7 @@ class UpdateRequest extends FormRequest
             'name'       => 'required|string',
             'email'      => [
                 'required',
+                'string',
                 'email',
                 Rule::unique('users')->ignore($this->user_id),
             ],

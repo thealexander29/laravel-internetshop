@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Order;
 
+use App\Mail\Order\UpdateStatusMail;
 use App\Models\Order;
 use App\Models\OrderContact;
 use App\Models\OrderProduct;
@@ -10,6 +11,7 @@ use App\Models\Product;
 use App\Models\Shipping;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 
 class UpdatePaymentStatusTest extends TestCase
 {
@@ -164,6 +166,7 @@ class UpdatePaymentStatusTest extends TestCase
     public function test_an_order_with_payment_is_balance_and_status_is_waiting_for_payment_can_paid(): void
     {
         $this->withoutExceptionHandling();
+        Mail::fake();
         $balance = 1000;
         $total = 200;
         $user = User::factory()->create(['balance' => $balance]);
@@ -195,6 +198,10 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals('ready_to_issue', $updatedOrder->status);
         $this->assertEquals('paid', $updatedOrder->payment_status);
         $this->assertEquals($balance - $total, $updatedUser->balance);
+        Mail::assertSent(function (UpdateStatusMail $updateStatusMail) use ($updatedOrder) {
+            return $updateStatusMail->hasTo($updatedOrder->contact->email)
+                && $updateStatusMail->hasSubject('Изменение статуса заказа');
+        });
     }
 
     public function test_an_order_with_invalid_type_of_id_cannot_paid(): void

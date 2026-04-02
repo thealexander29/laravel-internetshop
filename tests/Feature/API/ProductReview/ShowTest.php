@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\API\ProductReview;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Models\User;
@@ -85,6 +86,25 @@ class ShowTest extends TestCase
         ]);
         $response = $this->actingAs($user)->getJson($this->getShowUri($productReview->product_id));
         $response->assertForbidden();
+    }
+
+    public function test_a_product_review_show_with_relations_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        Category::factory()->create();
+        $product = Product::factory()->create();
+        $user = User::factory()->create();
+        ProductReview::factory()->create([
+            'product_id' => $product->id,
+            'user_id'    => $user->id,
+            'active'     => true,
+        ]);
+        $productReview = ProductReview::query()->find(1);
+        $response = $this->actingAs($user)->getJson($this->getShowUri($productReview->product_id));
+        $response->assertOk();
+        $response->assertExactJson([
+            'data' => $this->makeJsonProductReview($productReview),
+        ]);
     }
 
     public function test_a_product_review_show_with_invalid_type_of_product_id_cannot_be_viewed(): void

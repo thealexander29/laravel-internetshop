@@ -28,6 +28,7 @@ class UpdateRequest extends FormRequest
             'patronymic'   => 'nullable|string',
             'email'        => [
                 'required',
+                'string',
                 'email',
                 Rule::unique('users')->ignore(auth()->user()->id),
             ],
