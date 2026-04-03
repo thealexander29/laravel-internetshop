@@ -173,11 +173,11 @@ class UserService extends BaseService implements UserServiceInterface
         $subscriptionTypeService = new SubscriptionTypeService();
         foreach ($subscriptions as $subscription) {
             $subscriptionType = $subscriptionTypeService->getSubscriptionTypeBySubscription($subscription);
-            $code = $subscriptionType?->code;
-            if (empty($code)) {
+            $subscriptionTypeCode = $subscriptionType?->code;
+            if (empty($subscriptionTypeCode)) {
                 continue;
             }
-            $userSubscriptions[$code] = $subscription;
+            $userSubscriptions[$subscriptionTypeCode] = $subscription->code;
         }
         return collect($userSubscriptions);
     }

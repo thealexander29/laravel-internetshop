@@ -330,7 +330,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('password');
     }
 
-    public function test_a_user_with_invalid_type_of_surname_cannot_be_stored(): void
+    public function test_a_user_with_invalid_type_of_surname_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         $data = [
@@ -344,7 +344,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('surname');
     }
 
-    public function test_a_user_with_invalid_type_of_patronymic_cannot_be_stored(): void
+    public function test_a_user_with_invalid_type_of_patronymic_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         $data = [
@@ -358,7 +358,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('patronymic');
     }
 
-    public function test_a_user_with_invalid_type_of_age_cannot_be_stored(): void
+    public function test_a_user_with_invalid_type_of_age_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         $data = [
@@ -372,7 +372,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('age');
     }
 
-    public function test_a_user_with_invalid_type_of_address_cannot_be_stored(): void
+    public function test_a_user_with_invalid_type_of_address_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         $data = [
@@ -386,7 +386,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('address');
     }
 
-    public function test_a_user_with_invalid_type_of_gender_cannot_be_stored(): void
+    public function test_a_user_with_invalid_type_of_gender_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         $data = [
@@ -400,7 +400,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('gender');
     }
 
-    public function test_a_user_with_invalid_type_of_role_cannot_be_stored(): void
+    public function test_a_user_with_invalid_type_of_role_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         $data = [
@@ -414,7 +414,7 @@ class UpdateTest extends TestCase
         $response->assertInvalid('role');
     }
 
-    public function test_a_user_with_invalid_type_of_balance_cannot_be_stored(): void
+    public function test_a_user_with_invalid_type_of_balance_cannot_be_updated(): void
     {
         $user = User::factory()->create();
         $data = [
@@ -426,5 +426,25 @@ class UpdateTest extends TestCase
         $response = $this->actingAsSuperAdmin()->patch($this->getUpdateUri($user->id), $data);
         $response->assertRedirectBackWithErrors('balance');
         $response->assertInvalid('balance');
+    }
+
+    public function test_a_user_with_invalid_type_of_id_cannot_be_updated(): void
+    {
+        $data = [
+            'name'  => 'Test name',
+            'email' => 'test_email@test.ru',
+        ];
+        $response = $this->actingAsSuperAdmin()->patch($this->getUpdateUri('test'), $data);
+        $response->assertNotFound();
+    }
+
+    public function test_a_user_with_invalid_value_of_id_cannot_be_updated(): void
+    {
+        $data = [
+            'name'  => 'Test name',
+            'email' => 'test_email@test.ru',
+        ];
+        $response = $this->actingAsSuperAdmin()->patch($this->getUpdateUri(10), $data);
+        $response->assertNotFound();
     }
 }

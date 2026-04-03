@@ -2,9 +2,7 @@
 
 namespace App\Http\Resources\User;
 
-use App\Models\Subscription;
 use App\Models\User;
-use App\Services\SubscriptionType\SubscriptionTypeService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,7 +15,6 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $subscriptionTypeService = new SubscriptionTypeService();
         return [
             'id'                 => $this->id,
             'name'               => $this->name,

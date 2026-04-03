@@ -3,7 +3,9 @@
 namespace Tests\Feature\SubscriptionType;
 
 use App\Models\SubscriptionType;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 
 class StoreTest extends TestCase
 {
@@ -117,5 +119,24 @@ class StoreTest extends TestCase
         $response->assertRedirectBackWithErrors('code');
         $response->assertInvalid('code');
         $this->assertDatabaseCount(self::DATABASE, 1);
+    }
+
+    public function test_a_subscription_type_index_can_be_refreshed_after_store(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        SubscriptionType::factory(3)->create();
+        $indexCacheKey = $this->getIndexCacheKey();
+        $this->assertFalse(Cache::has($indexCacheKey));
+        $responseApi = $this->actingAs($user)->getJson($this->getApiPersonalUri());
+        $responseApi->assertOk();
+        $this->assertTrue(Cache::has($indexCacheKey));
+        $data = [
+            'title' => 'Test subscription type',
+            'code'  => 'test_subscription_type',
+        ];
+        $response = $this->actingAsAdmin()->post($this->getStoreUri(), $data);
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($indexCacheKey));
     }
 }

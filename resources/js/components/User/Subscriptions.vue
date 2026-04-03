@@ -8,7 +8,7 @@
         <h5>
           <span>{{ subscriptionTitle }}</span>:
           <template v-if="this.subscriptions[subscriptionKey]">
-            <a @click.prevent="unsubscribe(this.subscriptions[subscriptionKey].code)"
+            <a @click.prevent="unsubscribe(this.subscriptions[subscriptionKey])"
                href=""
                class="subscribe-link"
             >
