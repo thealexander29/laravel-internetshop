@@ -196,9 +196,15 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
 
     private function findUserReview(array $data): ?ProductReview
     {
-        $productReviewId = (int)($data['product_review_id'] ?? 0);
-        $query = ProductReview::query();
-        return $query->find($productReviewId) ?? $query->where([
+        $productReviewId = $data['product_review_id'] ?? null;
+        $productReviewById = null;
+        if ($productReviewId !== null && $productReviewId > 0) {
+            $productReviewById = ProductReview::query()->where([
+                'id'      => $productReviewId,
+                'user_id' => auth()->user()->id,
+            ])->first();
+        }
+        return $productReviewById ?? ProductReview::query()->where([
             'product_id' => (int)$data['product_id'],
             'user_id'    => auth()->user()->id,
         ])->first();

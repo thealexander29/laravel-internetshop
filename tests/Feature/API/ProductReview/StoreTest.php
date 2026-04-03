@@ -13,7 +13,7 @@ class StoreTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_product_review_can_be_stored(): void
+    public function test_a_product_review_can_be_stored_by_auth_user(): void
     {
         $this->withoutExceptionHandling();
         $createdProduct = Product::factory()->create();
@@ -126,13 +126,14 @@ class StoreTest extends TestCase
         ]);
     }
 
-    public function test_a_product_review_can_be_updated(): void
+    public function test_a_product_review_can_be_updated_by_auth_user(): void
     {
         $this->withoutExceptionHandling();
         $product = Product::factory()->create();
         $anotherProduct = Product::factory()->create();
         $user = User::factory()->create();
         $productReview = ProductReview::factory()->create([
+            'user_id'    => $user->id,
             'product_id' => $product->id,
             'active'     => true,
         ]);
@@ -158,6 +159,30 @@ class StoreTest extends TestCase
         $response->assertExactJson([
             'data' => $this->makeJsonProductReview($updatedProductReview),
         ]);
+    }
+
+    public function test_a_product_review_with_product_review_id_can_be_stored_by_another_user(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create();
+        $anotherProduct = Product::factory()->create();
+        $user = User::factory()->create();
+        $anotherUser = User::factory()->create();
+        $productReview = ProductReview::factory()->create([
+            'user_id'    => $user->id,
+            'product_id' => $product->id,
+            'active'     => true,
+        ]);
+        $data = [
+            'product_review_id' => $productReview->id,
+            'product_id'        => $anotherProduct->id,
+            'user_name'         => 'Test user name',
+            'rating'            => 5,
+            'title'             => 'Test product review',
+            'review'            => 'Test product review review',
+        ];
+        $response = $this->actingAs($anotherUser)->postJson($this->getStoreUri(), $data);
+        $response->assertCreated();
     }
 
     public function test_a_product_review_with_empty_data_cannot_be_stored(): void
@@ -420,16 +445,21 @@ class StoreTest extends TestCase
     public function test_a_product_review_index_can_be_refreshed_after_store(): void
     {
         $this->withoutExceptionHandling();
-        Product::factory(3)->create(['active' => true]);
+        $product = Product::factory()->create(['active' => true]);
         $user = User::factory()->create();
-        ProductReview::factory(3)->create(['active' => true]);
+        $anotherUser = User::factory()->create();
+        ProductReview::factory()->create([
+            'user_id'    => $anotherUser->id,
+            'product_id' => $product->id,
+            'active'     => true,
+        ]);
         $indexCacheKey = $this->getIndexCacheKey();
         $this->assertFalse(Cache::has($indexCacheKey));
         $response = $this->getJson($this->getIndexUri());
         $response->assertOk();
         $this->assertTrue(Cache::has($indexCacheKey));
         $data = [
-            'product_id' => 1,
+            'product_id' => $product->id,
             'user_name'  => 'Test user name',
             'rating'     => 5,
             'title'      => 'Test product review',

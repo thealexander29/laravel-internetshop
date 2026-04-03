@@ -17,7 +17,7 @@ class StoreTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_an_order_can_be_stored(): void
+    public function test_an_order_can_be_stored_by_auth_user(): void
     {
         $this->withoutExceptionHandling();
         $user = User::factory()->create();

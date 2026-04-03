@@ -4,9 +4,11 @@ namespace App\Services\Shipping;
 
 class ClickShippingService extends AbstractShippingService
 {
+    public const CODE = 'click';
+
     public function getCode(): string
     {
-        return 'click';
+        return self::CODE;
     }
 
     public function getCost(): float

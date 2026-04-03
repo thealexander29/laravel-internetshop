@@ -6,6 +6,7 @@ use App\Mail\Order\UpdateStatusMail;
 use App\Models\Order;
 use App\Services\Payment\AbstractPaymentService;
 use App\Services\Shipping\AbstractShippingService;
+use App\Services\Shipping\ClickShippingService;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -218,11 +219,16 @@ class OrderStatusService implements OrderStatusServiceInterface
 
     public function canUserClick(): bool
     {
-        if ($this->isOrderByAuthUser() === false || $this->canNext() === false) {
+        if ($this->canClick() === false || $this->isOrderByAuthUser() === false || $this->canNext() === false) {
             return false;
         }
         $statusInfo = $this->getStatusInfo();
         return empty($statusInfo['need_click']) === false;
+    }
+
+    private function canClick(): bool
+    {
+        return $this->getShippingService()?->getCode() === ClickShippingService::CODE;
     }
 
     private function sendUpdateStatusMail(): void

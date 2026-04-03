@@ -4,9 +4,11 @@ namespace App\Services\Shipping;
 
 class CourierShippingService extends AbstractShippingService
 {
+    public const CODE = 'courier';
+
     public function getCode(): string
     {
-        return 'courier';
+        return self::CODE;
     }
 
     public function getCost(): float

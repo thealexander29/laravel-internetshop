@@ -6,9 +6,11 @@ use Exception;
 
 class BalancePaymentService extends AbstractPaymentService
 {
+    public const CODE = 'balance';
+
     public function getCode(): string
     {
-        return 'balance';
+        return self::CODE;
     }
 
     public function canPay(): bool
