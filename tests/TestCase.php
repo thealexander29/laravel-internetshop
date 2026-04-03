@@ -2,11 +2,7 @@
 
 namespace Tests;
 
-use App\Models\Order;
-use App\Models\OrderContact;
-use App\Models\OrderProduct;
 use App\Models\Payment;
-use App\Models\Product;
 use App\Models\Shipping;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
