@@ -187,15 +187,6 @@ class TestCase extends ApiTestCase
         return $cartTotal;
     }
 
-    protected function getDelivery(Shipping $shipping, float $cartTotal): float
-    {
-        return match ($shipping->code) {
-            'courier' => $cartTotal < 5000 ? 100 : 0,
-            'click'   => max(100, $cartTotal * 5 / 100),
-            default   => 0,
-        };
-    }
-
     protected function makeJsonEmptyCart(): array
     {
         $baseService = new BaseService();

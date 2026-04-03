@@ -20,7 +20,9 @@ class UpdatePaymentStatusTest extends TestCase
     public function test_an_order_can_paid_by_auth_user(): void
     {
         $this->withoutExceptionHandling();
-        $user = User::factory()->create();
+        $balance = 1000;
+        $total = 200;
+        $user = User::factory()->create(['balance' => $balance]);
         $shipping = Shipping::factory()->create(['code' => 'pickup']);
         $payment = Payment::factory()->create(['code' => 'balance']);
         $order = Order::factory()->create([
@@ -29,6 +31,7 @@ class UpdatePaymentStatusTest extends TestCase
             'payment_id'     => $payment->id,
             'status'         => 'created',
             'payment_status' => 'not_paid',
+            'total'          => $total,
         ]);
         $products = Product::factory()->count(2)->create();
         $productIds = $products->pluck('id')->toArray();
@@ -42,8 +45,11 @@ class UpdatePaymentStatusTest extends TestCase
         $response = $this->actingAs($user)->patch($this->getUpdatePaymentStatusPayUri($order->id));
         $response->assertOk();
         $updatedOrder = Order::query()->find($order->id);
+        $updatedUser = User::query()->find($user->id);
         $this->assertEquals($order->id, $updatedOrder->id);
+        $this->assertEquals($user->id, $updatedUser->id);
         $this->assertEquals('paid', $updatedOrder->payment_status);
+        $this->assertEquals($balance - $total, $updatedUser->balance);
     }
 
     public function test_an_order_cannot_paid_by_guest(): void
@@ -141,41 +147,6 @@ class UpdatePaymentStatusTest extends TestCase
         $updatedOrder = Order::query()->find($order->id);
         $this->assertEquals($order->id, $updatedOrder->id);
         $this->assertEquals($order->payment_status, $updatedOrder->payment_status);
-    }
-
-    public function test_an_order_with_payment_is_balance_can_paid(): void
-    {
-        $this->withoutExceptionHandling();
-        $balance = 1000;
-        $total = 200;
-        $user = User::factory()->create(['balance' => $balance]);
-        $shipping = Shipping::factory()->create(['code' => 'pickup']);
-        $payment = Payment::factory()->create(['code' => 'balance']);
-        $order = Order::factory()->create([
-            'user_id'        => $user->id,
-            'shipping_id'    => $shipping->id,
-            'payment_id'     => $payment->id,
-            'status'         => 'created',
-            'payment_status' => 'not_paid',
-            'total'          => $total,
-        ]);
-        $products = Product::factory()->count(2)->create();
-        $productIds = $products->pluck('id')->toArray();
-        foreach ($productIds as $productId) {
-            OrderProduct::factory()->create([
-                'order_id'   => $order->id,
-                'product_id' => $productId,
-            ]);
-        }
-        OrderContact::factory()->create(['order_id' => $order->id]);
-        $response = $this->actingAs($user)->patch($this->getUpdatePaymentStatusPayUri($order->id));
-        $response->assertOk();
-        $updatedOrder = Order::query()->find($order->id);
-        $updatedUser = User::query()->find($user->id);
-        $this->assertEquals($order->id, $updatedOrder->id);
-        $this->assertEquals($user->id, $updatedUser->id);
-        $this->assertEquals('paid', $updatedOrder->payment_status);
-        $this->assertEquals($balance - $total, $updatedUser->balance);
     }
 
     public function test_an_order_with_payment_is_balance_and_total_is_expensive_cannot_paid(): void

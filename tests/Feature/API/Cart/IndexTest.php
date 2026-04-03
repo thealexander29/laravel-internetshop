@@ -664,7 +664,7 @@ class IndexTest extends TestCase
         ]);
         $product2 = Product::factory()->create([
             'price'     => 200,
-            'old_price' => 2500,
+            'old_price' => 250,
             'count'     => 5,
             'active'    => true,
         ]);

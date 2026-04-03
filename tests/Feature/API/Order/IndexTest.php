@@ -2,10 +2,9 @@
 
 namespace Tests\Feature\API\Order;
 
-use App\Models\Payment;
+use App\Models\Order;
 use App\Models\Product;
-use App\Models\Shipping;
-use App\Services\BaseService;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 
@@ -13,9 +12,10 @@ class IndexTest extends TestCase
 {
     use RefreshDatabase;
 
-    /*public function test_an_order_index_can_be_viewed(): void
+    public function test_an_order_index_can_be_viewed_by_auth_user(): void
     {
         $this->withoutExceptionHandling();
+        $user = User::factory()->create();
         $createdProduct = Product::factory()->create([
             'price'     => 100,
             'old_price' => 120,
@@ -23,281 +23,72 @@ class IndexTest extends TestCase
             'active'    => true,
         ]);
         $product = Product::find($createdProduct->id);
-        $baseService = new BaseService();
-        $subTotal = max($product->old_price, $product->price);
-        $discount = $product->old_price - $product->price;
-        $total = $product->price;
-        $jsonCart = [
-            'cart'         => [
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $order = $this->makeOrder([
+            'cart'     => [['id' => $product->id, 'qty' => 1]],
+            'user'     => $user,
+            'shipping' => $shipping,
+            'payment'  => $payment,
+        ]);
+        $response = $this->actingAs($user)->getJson($this->getIndexUri());
+        $response->assertOk();
+        $orderProduct = $order->products->first();
+        $jsonOrderProduct = [
+            'product'   => [
+                'id'              => $product->id,
+                'title'           => $product->title,
+                'description'     => $product->description,
+                'content'         => $product->content,
+                'sku'             => $product->sku,
+                'image_url'       => $product->imageUrl,
+                'price'           => $product->price,
+                'print_price'     => $product->printPrice,
+                'old_price'       => $product->old_price,
+                'print_old_price' => $product->printOldPrice,
+                'count'           => $product->count,
+                'new'             => $product->new,
+                'hit'             => $product->hit,
+                'sale'            => $product->sale,
+                'print_sale'      => $product->printSale,
+                'active'          => $product->active,
+            ],
+            'title'     => $orderProduct->title,
+            'sku'       => $orderProduct->sku,
+            'image_url' => $orderProduct->imageUrl,
+            'price'     => $orderProduct->price,
+            'old_price' => $orderProduct->old_price,
+            'quantity'  => $orderProduct->quantity,
+            'sub_total' => $orderProduct->sub_total,
+            'discount'  => $orderProduct->discount,
+            'total'     => $orderProduct->total,
+        ];
+        $response->assertExactJson([
+            'data' => [
                 [
-                    'product' => [
-                        'id'              => $product->id,
-                        'title'           => $product->title,
-                        'description'     => $product->description,
-                        'content'         => $product->content,
-                        'sku'             => $product->sku,
-                        'image_url'       => $product->imageUrl,
-                        'price'           => $product->price,
-                        'print_price'     => $product->printPrice,
-                        'old_price'       => $product->old_price,
-                        'print_old_price' => $product->printOldPrice,
-                        'count'           => $product->count,
-                        'new'             => $product->new,
-                        'hit'             => $product->hit,
-                        'sale'            => $product->sale,
-                        'print_sale'      => $product->printSale,
-                        'active'          => $product->active,
-                        'category'        => null,
-                        'product_images'  => [],
-                        'group_products'  => [],
-                        'tags'            => [],
-                        'reviews'         => [],
-                        'count_reviews'   => 0,
-                        'average_rating'  => $product->getAverageRating(),
-                    ],
-                    'quantity'        => 1,
-                    'sub_total'       => $subTotal,
-                    'discount'        => $discount,
-                    'total'           => $total,
-                    'print_sub_total' => $baseService->getPrintPrice($subTotal),
-                    'print_discount'  => "-{$baseService->getPrintPrice($discount)}",
-                    'print_total'     => $baseService->getPrintPrice($total),
+                    'id'             => $order->id,
+                    'user_id'        => $order->user_id,
+                    'shipping_title' => $order->shippingTitle,
+                    'payment_title'  => $order->paymentTitle,
+                    'order_status'   => $order->statusTitle,
+                    'payment_status' => $order->paymentStatusTitle,
+                    'sub_total'      => $order->sub_total,
+                    'discount'       => $order->discount,
+                    'delivery'       => $order->delivery,
+                    'total'          => $order->total,
+                    'products'       => [$jsonOrderProduct],
+                    'can_click'      => $order->canUserClick,
+                    'can_cancel'     => $order->canUserCancel,
+                    'can_pay'        => $order->canUserPay,
+                    'date_added'     => date('d.m.Y H:i', strtotime($order->created_at)),
                 ],
             ],
-            'shippings'    => [],
-            'shipping'     => null,
-            'payments'     => [],
-            'payment'      => null,
-            'need_address' => false,
-            'totals'       => [
-                'sub_total' => $subTotal,
-                'discount'  => $discount,
-                'delivery'  => 0,
-                'total'     => $total,
-            ],
-            'print_totals' => [
-                'sub_total' => $baseService->getPrintPrice($subTotal),
-                'discount'  => $baseService->getPrintPrice($discount),
-                'delivery'  => $baseService->getPrintPrice(0),
-                'total'     => $baseService->getPrintPrice($total),
-            ],
-        ];
-        $data = [
-            'cart' => [
-                ['id' => $product->id, 'qty' => 1],
-            ],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $jsonCart,
         ]);
     }
 
-    public function test_an_order_index_with_full_data_can_be_viewed(): void
+    public function test_an_order_index_cannot_be_viewed_by_guest(): void
     {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
-            'price'     => 100,
-            'old_price' => 120,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $product2 = Product::factory()->create([
-            'price'     => 200,
-            'old_price' => 2500,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $product3 = Product::factory()->create([
-            'price'     => 300,
-            'old_price' => 300,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $shippings = $this->makeShippings();
-        $payments = $this->makePayments();
-        $shipping = $shippings->where('code', 'pickup')->first();
-        $payment = $payments->where('code', 'cod')->first();
-        $cart = [
-            ['id' => $product->id,  'qty' => 1],
-            ['id' => $product2->id, 'qty' => 2],
-            ['id' => $product3->id, 'qty' => 3],
-        ];
-        $data = [
-            'cart'        => $cart,
-            'shipping_id' => $shipping->id,
-            'payment_id'  => $payment->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-    }
-
-    public function test_an_order_index_with_empty_data_cannot_be_viewed(): void
-    {
-        $response = $this->postJson($this->getIndexUri());
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors([
-            'cart',
-        ]);
-    }
-
-    public function test_an_order_index_with_empty_cart_cannot_be_viewed(): void
-    {
-        $data = [
-            'cart' => [],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors([
-            'cart',
-        ]);
-    }
-
-    public function test_an_order_index_with_invalid_type_of_cart_cannot_be_viewed(): void
-    {
-        $data = [
-            'cart' => 'test_cart',
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors([
-            'cart',
-        ]);
-    }
-
-    public function test_an_order_index_with_not_available_cart_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $data = [
-            'cart' => ['test_cart'],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonEmptyCart(),
-        ]);
-    }
-
-    public function test_an_order_index_with_empty_cart_item_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $data = [
-            'cart' => [['id' => 10, 'qty' => 1]],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonEmptyCart(),
-        ]);
-    }
-
-    public function test_an_order_index_with_empty_quantity_of_cart_item_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create(['count' => 5, 'active' => false]);
-        $data = [
-            'cart' => [['id' => $product->id, 'qty' => 0]],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonEmptyCart(),
-        ]);
-    }
-
-    public function test_an_order_index_with_not_active_cart_item_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create(['count' => 5, 'active' => false]);
-        $data = [
-            'cart' => [['id' => $product->id, 'qty' => 1]],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonEmptyCart(),
-        ]);
-    }
-
-    public function test_an_order_index_with_not_available_cart_item_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create(['count' => 0, 'active' => true]);
-        $data = [
-            'cart' => [['id' => $product->id, 'qty' => 1]],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonEmptyCart(),
-        ]);
-    }
-
-    public function test_an_order_index_with_not_enough_available_cart_item_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create(['count' => 2, 'active' => true]);
-        $data = [
-            'cart' => [['id' => $product->id, 'qty' => 3]],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['quantity' => 2]);
-    }
-
-    public function test_an_order_index_with_enough_available_cart_item_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create(['count' => 3, 'active' => true]);
-        $data = [
-            'cart' => [['id' => $product->id, 'qty' => 2]],
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['quantity' => 2]);
-    }
-
-    public function test_an_order_index_with_invalid_type_of_shipping_id_cannot_be_viewed(): void
-    {
-        $product = Product::factory()->create(['active' => true]);
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => 'test_shipping',
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors([
-            'shipping_id',
-        ]);
-    }
-
-    public function test_an_order_index_with_invalid_value_of_shipping_id_cannot_be_viewed(): void
-    {
-        $product = Product::factory()->create(['active' => true]);
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => 10,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors([
-            'shipping_id',
-        ]);
-    }
-
-    public function test_an_order_index_with_pickup_shipping_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
         $product = Product::factory()->create([
             'price'     => 100,
             'old_price' => 120,
@@ -305,189 +96,150 @@ class IndexTest extends TestCase
             'active'    => true,
         ]);
         $shipping = $this->makePickupShipping();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
+        $payment = $this->makeCodPayment();
+        $this->makeOrder([
+            'cart'     => [['id' => $product->id, 'qty' => 1]],
+            'user'     => $user,
+            'shipping' => $shipping,
+            'payment'  => $payment,
         ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['need_address' => false]);
-        $response->assertJsonFragment(['delivery' => 0]);
+        $response = $this->getJson($this->getIndexUri());
+        $response->assertUnauthorized();
     }
 
-    public function test_an_order_index_with_courier_shipping_can_be_viewed(): void
+    public function test_an_order_index_cannot_be_viewed_by_not_verified_user(): void
+    {
+        $user = User::factory()->create([
+            'email_verified_at' => null,
+        ]);
+        $product = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $this->makeOrder([
+            'cart'     => [['id' => $product->id, 'qty' => 1]],
+            'user'     => $user,
+            'shipping' => $shipping,
+            'payment'  => $payment,
+        ]);
+        $response = $this->actingAs($user)->getJson($this->getIndexUri());
+        $response->assertForbidden();
+    }
+
+    public function test_an_order_index_with_empty_orders_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->getJson($this->getIndexUri());
+        $response->assertOk();
+        $response->assertExactJson([
+            'data' => [],
+        ]);
+    }
+
+    public function test_an_order_index_with_empty_orders_for_auth_user_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $anotherUser = User::factory()->create();
         $product = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $this->makeOrder([
+            'cart'     => [['id' => $product->id, 'qty' => 1]],
+            'user'     => $anotherUser,
+            'shipping' => $shipping,
+            'payment'  => $payment,
+        ]);
+        $response = $this->actingAs($user)->getJson($this->getIndexUri());
+        $response->assertOk();
+        $response->assertExactJson([
+            'data' => [],
+        ]);
+    }
+
+    public function test_an_order_index_with_different_orders_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $anotherUser = User::factory()->create();
+        $createdProduct1 = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $createdProduct2 = Product::factory()->create([
             'price'     => 200,
             'old_price' => 250,
             'count'     => 5,
             'active'    => true,
         ]);
-        $shipping = $this->makeCourierShipping();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['need_address' => true]);
-        $response->assertJsonFragment(['delivery' => 100]);
-    }
-
-    public function test_an_order_index_with_courier_shipping_and_expensive_cart_item_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
-            'price'     => 5000,
-            'old_price' => 5000,
+        $createdProduct3 = Product::factory()->create([
+            'price'     => 300,
+            'old_price' => 300,
             'count'     => 5,
             'active'    => true,
         ]);
-        $shipping = $this->makeCourierShipping();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
+        $product1 = Product::find($createdProduct1->id);
+        $product2 = Product::find($createdProduct2->id);
+        $product3 = Product::find($createdProduct3->id);
+        $cartItem1 = ['id' => $product1->id, 'qty' => 1];
+        $cartItem2 = ['id' => $product2->id, 'qty' => 2];
+        $cartItem3 = ['id' => $product3->id, 'qty' => 3];
+        $shippingPickup = $this->makePickupShipping();
+        $shippingCourier = $this->makeCourierShipping();
+        $shippingClick = $this->makeClickShipping();
+        $paymentCod = $this->makeCodPayment();
+        $paymentBalance = $this->makeBalancePayment();
+        $this->makeOrders([
+            'cart'     => [$cartItem1],
+            'user'     => $user,
+            'shipping' => $shippingPickup,
+            'payment'  => $paymentCod,
+        ], 2);
+        $this->makeOrder([
+            'cart'     => [$cartItem3],
+            'user'     => $anotherUser,
+            'shipping' => $shippingPickup,
+            'payment'  => $paymentCod,
+        ]);
+        $this->makeOrders([
+            'cart'     => [$cartItem2, $cartItem3],
+            'user'     => $user,
+            'shipping' => $shippingCourier,
+            'payment'  => $paymentBalance,
+        ], 2);
+        $this->makeOrder([
+            'cart'     => [$cartItem1, $cartItem2, $cartItem3],
+            'user'     => $user,
+            'shipping' => $shippingClick,
+            'payment'  => $paymentBalance,
+        ]);
+        $orders = Order::query()
+            ->where('user_id', $user->id)
+            ->orderBy('id', 'desc')
+            ->get();
+        $response = $this->actingAs($user)->getJson($this->getIndexUri());
         $response->assertOk();
         $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
+            'data' => $this->makeJsonOrders($orders),
         ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['need_address' => true]);
-        $response->assertJsonFragment(['delivery' => 0]);
     }
 
-    public function test_an_order_index_with_click_shipping_can_be_viewed(): void
+    public function test_an_order_index_with_sort_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
-            'price'     => 100,
-            'old_price' => 120,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $shipping = $this->makeClickShipping();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['need_address' => true]);
-        $response->assertJsonFragment(['delivery' => 100]);
-    }
-
-    public function test_an_order_index_with_click_shipping_and_expensive_cart_item_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
-            'price'     => 5000,
-            'old_price' => 5000,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $shipping = $this->makeClickShipping();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['need_address' => true]);
-        $response->assertJsonFragment(['delivery' => 250]);
-    }
-
-    public function test_an_order_index_with_not_available_shipping_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
-            'price'     => 100,
-            'old_price' => 120,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $shipping = Shipping::factory()->create(['code' => 'test_shipping']);
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['shipping' => null]);
-        $response->assertJsonFragment(['need_address' => false]);
-        $response->assertJsonFragment(['delivery' => 0]);
-    }
-
-    public function test_an_order_index_with_not_valid_shipping_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $shipping = $this->makePickupShipping();
-        $data = [
-            'cart'        => [['id' => 10, 'qty' => 0]],
-            'shipping_id' => $shipping->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['shipping' => null]);
-        $response->assertJsonFragment(['need_address' => false]);
-        $response->assertJsonFragment(['delivery' => 0]);
-    }
-
-    public function test_an_order_index_with_invalid_type_of_payment_id_cannot_be_viewed(): void
-    {
-        $product = Product::factory()->create(['active' => true]);
-        $data = [
-            'cart'       => [['id' => $product->id, 'qty' => 1]],
-            'payment_id' => 'test_payment',
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors([
-            'payment_id',
-        ]);
-    }
-
-    public function test_an_order_index_with_invalid_value_of_payment_id_cannot_be_viewed(): void
-    {
-        $product = Product::factory()->create(['active' => true]);
-        $data = [
-            'cart'       => [['id' => $product->id, 'qty' => 1]],
-            'payment_id' => 10,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertUnprocessable();
-        $response->assertJsonValidationErrors([
-            'payment_id',
-        ]);
-    }
-
-    public function test_an_order_index_with_cod_payment_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
         $product = Product::factory()->create([
             'price'     => 100,
             'old_price' => 120,
@@ -496,166 +248,244 @@ class IndexTest extends TestCase
         ]);
         $shipping = $this->makePickupShipping();
         $payment = $this->makeCodPayment();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-            'payment_id'  => $payment->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
+        $this->makeOrders([
+            'cart'     => [['id' => $product->id, 'qty' => 1]],
+            'user'     => $user,
+            'shipping' => $shipping,
+            'payment'  => $payment,
+        ], 3);
+        $response = $this->actingAs($user)->getJson($this->getIndexUri());
         $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
+        $response->assertJson([
+            'data' => [
+                ['id' => 3],
+                ['id' => 2],
+                ['id' => 1],
+            ],
         ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['payment' => $payment->id]);
     }
 
-    public function test_an_order_index_with_not_valid_cod_payment_can_be_viewed(): void
+    public function test_an_order_index_with_status_is_in_process_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
+        $user = User::factory()->create();
+        $createdProduct = Product::factory()->create([
             'price'     => 100,
             'old_price' => 120,
             'count'     => 5,
             'active'    => true,
         ]);
-        $shipping = $this->makeClickShipping();
+        $product = Product::find($createdProduct->id);
+        $shipping = $this->makePickupShipping();
         $payment = $this->makeCodPayment();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-            'payment_id'  => $payment->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
+        $orders = $this->makeOrders([
+            'cart'           => [['id' => $product->id, 'qty' => 1]],
+            'user'           => $user,
+            'shipping'       => $shipping,
+            'payment'        => $payment,
+            'status'         => 'in_process',
+            'payment_status' => 'not_paid',
+        ]);
+        $response = $this->actingAs($user)->get($this->getIndexUri());
         $response->assertOk();
         $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
+            'data' => $this->makeJsonOrders($orders),
         ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['payment' => null]);
+        $response->assertJsonFragment(['can_click' => false]);
+        $response->assertJsonFragment(['can_cancel' => true]);
+        $response->assertJsonFragment(['can_pay' => false]);
     }
 
-    public function test_an_order_index_with_balance_payment_can_be_viewed(): void
+    public function test_an_order_index_with_status_is_completed_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
+        $user = User::factory()->create();
+        $createdProduct = Product::factory()->create([
             'price'     => 100,
             'old_price' => 120,
             'count'     => 5,
             'active'    => true,
         ]);
+        $product = Product::find($createdProduct->id);
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $orders = $this->makeOrders([
+            'cart'           => [['id' => $product->id, 'qty' => 1]],
+            'user'           => $user,
+            'shipping'       => $shipping,
+            'payment'        => $payment,
+            'status'         => 'completed',
+            'payment_status' => 'paid',
+        ]);
+        $response = $this->actingAs($user)->get($this->getIndexUri());
+        $response->assertOk();
+        $response->assertExactJson([
+            'data' => $this->makeJsonOrders($orders),
+        ]);
+        $response->assertJsonFragment(['can_click' => false]);
+        $response->assertJsonFragment(['can_cancel' => false]);
+        $response->assertJsonFragment(['can_pay' => false]);
+    }
+
+    public function test_an_order_index_with_status_is_canceled_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $createdProduct = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $product = Product::find($createdProduct->id);
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $orders = $this->makeOrders([
+            'cart'           => [['id' => $product->id, 'qty' => 1]],
+            'user'           => $user,
+            'shipping'       => $shipping,
+            'payment'        => $payment,
+            'status'         => 'canceled',
+            'payment_status' => 'not_paid',
+        ]);
+        $response = $this->actingAs($user)->get($this->getIndexUri());
+        $response->assertOk();
+        $response->assertExactJson([
+            'data' => $this->makeJsonOrders($orders),
+        ]);
+        $response->assertJsonFragment(['can_click' => false]);
+        $response->assertJsonFragment(['can_cancel' => false]);
+        $response->assertJsonFragment(['can_pay' => false]);
+    }
+
+    public function test_an_order_index_with_shipping_is_click_and_status_is_ready_to_issue_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $createdProduct = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $product = Product::find($createdProduct->id);
+        $shipping = $this->makeClickShipping();
+        $payment = $this->makeBalancePayment();
+        $orders = $this->makeOrders([
+            'cart'           => [['id' => $product->id, 'qty' => 1]],
+            'user'           => $user,
+            'shipping'       => $shipping,
+            'payment'        => $payment,
+            'status'         => 'ready_to_issue',
+            'payment_status' => 'paid',
+        ]);
+        $response = $this->actingAs($user)->get($this->getIndexUri());
+        $response->assertOk();
+        $response->assertExactJson([
+            'data' => $this->makeJsonOrders($orders),
+        ]);
+        $response->assertJsonFragment(['can_click' => true]);
+        $response->assertJsonFragment(['can_cancel' => true]);
+        $response->assertJsonFragment(['can_pay' => false]);
+    }
+
+    public function test_an_order_index_with_shipping_is_pickup_and_status_is_ready_to_issue_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $createdProduct = Product::factory()->create([
+            'price'     => 100,
+            'old_price' => 120,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $product = Product::find($createdProduct->id);
         $shipping = $this->makePickupShipping();
         $payment = $this->makeBalancePayment();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-            'payment_id'  => $payment->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
+        $orders = $this->makeOrders([
+            'cart'           => [['id' => $product->id, 'qty' => 1]],
+            'user'           => $user,
+            'shipping'       => $shipping,
+            'payment'        => $payment,
+            'status'         => 'ready_to_issue',
+            'payment_status' => 'paid',
+        ]);
+        $response = $this->actingAs($user)->get($this->getIndexUri());
         $response->assertOk();
         $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
+            'data' => $this->makeJsonOrders($orders),
         ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['payment' => $payment->id]);
+        $response->assertJsonFragment(['can_click' => false]);
+        $response->assertJsonFragment(['can_cancel' => true]);
+        $response->assertJsonFragment(['can_pay' => false]);
     }
 
-    public function test_an_order_index_with_not_available_payment_can_be_viewed(): void
+    public function test_an_order_index_with_payment_is_balance_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
+        $user = User::factory()->create(['balance' => 1000]);
+        $createdProduct = Product::factory()->create([
             'price'     => 100,
             'old_price' => 120,
             'count'     => 5,
             'active'    => true,
         ]);
+        $product = Product::find($createdProduct->id);
         $shipping = $this->makePickupShipping();
-        $payment = Payment::factory()->create(['code' => 'test_payment']);
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-            'payment_id'  => $payment->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
+        $payment = $this->makeBalancePayment();
+        $orders = $this->makeOrders([
+            'cart'           => [['id' => $product->id, 'qty' => 1]],
+            'user'           => $user,
+            'shipping'       => $shipping,
+            'payment'        => $payment,
+            'status'         => 'created',
+            'payment_status' => 'not_paid',
+        ]);
+        $response = $this->actingAs($user)->get($this->getIndexUri());
         $response->assertOk();
         $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
+            'data' => $this->makeJsonOrders($orders),
         ]);
-        $response->assertJsonFragment(['shipping' => $shipping->id]);
-        $response->assertJsonFragment(['payment' => null]);
+        $response->assertJsonFragment(['can_click' => false]);
+        $response->assertJsonFragment(['can_cancel' => true]);
+        $response->assertJsonFragment(['can_pay' => true]);
     }
 
-    public function test_an_order_index_with_not_valid_payment_and_empty_cart_can_be_viewed(): void
+    public function test_an_order_index_with_payment_is_balance_and_total_is_expensive_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();
+        $user = User::factory()->create(['balance' => 1000]);
+        $createdProduct = Product::factory()->create([
+            'price'     => 2000,
+            'old_price' => 2000,
+            'count'     => 5,
+            'active'    => true,
+        ]);
+        $product = Product::find($createdProduct->id);
         $shipping = $this->makePickupShipping();
-        $payment = $this->makeCodPayment();
-        $data = [
-            'cart'        => [['id' => 10, 'qty' => 0]],
-            'shipping_id' => $shipping->id,
-            'payment_id'  => $payment->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
+        $payment = $this->makeBalancePayment();
+        $orders = $this->makeOrders([
+            'cart'           => [['id' => $product->id, 'qty' => 1]],
+            'user'           => $user,
+            'shipping'       => $shipping,
+            'payment'        => $payment,
+            'status'         => 'created',
+            'payment_status' => 'not_paid',
+        ]);
+        $response = $this->actingAs($user)->get($this->getIndexUri());
         $response->assertOk();
         $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
+            'data' => $this->makeJsonOrders($orders),
         ]);
-        $response->assertJsonFragment(['shipping' => null]);
-        $response->assertJsonFragment(['payment' => null]);
-    }
-
-    public function test_an_order_index_with_not_valid_payment_and_empty_shipping_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
-            'price'     => 100,
-            'old_price' => 120,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $this->makePickupShipping();
-        $payment = $this->makeCodPayment();
-        $data = [
-            'cart'       => [['id' => $product->id, 'qty' => 1]],
-            'payment_id' => $payment->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['shipping' => null]);
-        $response->assertJsonFragment(['payment' => null]);
-    }
-
-    public function test_an_order_index_with_not_valid_payment_and_not_available_shipping_can_be_viewed(): void
-    {
-        $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
-            'price'     => 100,
-            'old_price' => 120,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $shipping = Shipping::factory()->create(['code' => 'test_shipping']);
-        $payment = $this->makeCodPayment();
-        $data = [
-            'cart'        => [['id' => $product->id, 'qty' => 1]],
-            'shipping_id' => $shipping->id,
-            'payment_id'  => $payment->id,
-        ];
-        $response = $this->postJson($this->getIndexUri(), $data);
-        $response->assertOk();
-        $response->assertExactJson([
-            'data' => $this->makeJsonCart($data),
-        ]);
-        $response->assertJsonFragment(['shipping' => null]);
-        $response->assertJsonFragment(['payment' => null]);
+        $response->assertJsonFragment(['can_click' => false]);
+        $response->assertJsonFragment(['can_cancel' => true]);
+        $response->assertJsonFragment(['can_pay' => false]);
     }
 
     public function test_an_order_index_can_be_cached(): void
     {
         $this->withoutExceptionHandling();
+        $user = User::factory()->create();
         $product = Product::factory()->create([
             'price'     => 100,
             'old_price' => 120,
@@ -663,50 +493,40 @@ class IndexTest extends TestCase
             'active'    => true,
         ]);
         $product2 = Product::factory()->create([
-            'price'     => 200,
-            'old_price' => 2500,
+            'price'     => 100,
+            'old_price' => 120,
             'count'     => 5,
             'active'    => true,
         ]);
-        $shippings = $this->makeShippings();
-        $payments = $this->makePayments();
-        $shipping = $shippings->where('code', 'pickup')->first();
-        $payment = $payments->where('code', 'cod')->first();
-        $cart = [
-            ['id' => $product->id,  'qty' => 1],
-            ['id' => $product2->id, 'qty' => 2],
-        ];
-        $data = [
-            'cart'        => $cart,
-            'shipping_id' => $shipping->id,
-            'payment_id'  => $payment->id,
-        ];
+        $shipping = $this->makePickupShipping();
+        $payment = $this->makeCodPayment();
+        $this->makeOrders([
+            'cart'     => [
+                ['id' => $product->id,  'qty' => 1],
+                ['id' => $product2->id, 'qty' => 2],
+            ],
+            'user'     => $user,
+            'shipping' => $shipping,
+            'payment'  => $payment,
+        ]);
         $productShowByIdCacheKey = $this->getProductShowByIdCacheKey($product->id);
         $product2ShowByIdCacheKey = $this->getProductShowByIdCacheKey($product2->id);
-        $shippingIndexCacheKey = $this->getShippingIndexCacheKey();
         $shippingShowCacheKey = $this->getShippingShowCacheKey($shipping->id);
-        $paymentIndexCacheKey = $this->getPaymentIndexCacheKey();
         $paymentShowCacheKey = $this->getPaymentShowCacheKey($payment->id);
         $this->assertEmpty(Cache::get($productShowByIdCacheKey));
         $this->assertEmpty(Cache::get($product2ShowByIdCacheKey));
-        $this->assertEmpty(Cache::get($shippingIndexCacheKey));
         $this->assertEmpty(Cache::get($shippingShowCacheKey));
-        $this->assertEmpty(Cache::get($paymentIndexCacheKey));
         $this->assertEmpty(Cache::get($paymentShowCacheKey));
-        $response = $this->postJson($this->getIndexUri(), $data);
+        $response = $this->actingAs($user)->getJson($this->getIndexUri());
         $response->assertOk();
         $this->assertNotEmpty(Cache::get($productShowByIdCacheKey));
         $this->assertNotEmpty(Cache::get($product2ShowByIdCacheKey));
-        $this->assertNotEmpty(Cache::get($shippingIndexCacheKey));
         $this->assertNotEmpty(Cache::get($shippingShowCacheKey));
-        $this->assertNotEmpty(Cache::get($paymentIndexCacheKey));
         $this->assertNotEmpty(Cache::get($paymentShowCacheKey));
         $this->travel(1)->day();
         $this->assertEmpty(Cache::get($productShowByIdCacheKey));
         $this->assertEmpty(Cache::get($product2ShowByIdCacheKey));
-        $this->assertEmpty(Cache::get($shippingIndexCacheKey));
         $this->assertEmpty(Cache::get($shippingShowCacheKey));
-        $this->assertEmpty(Cache::get($paymentIndexCacheKey));
         $this->assertEmpty(Cache::get($paymentShowCacheKey));
-    }*/
+    }
 }

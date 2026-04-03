@@ -4,6 +4,7 @@ namespace Tests\Feature\API;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Shipping;
 use Tests\TestCase as BaseTestCase;
 
 class TestCase extends BaseTestCase
@@ -62,5 +63,14 @@ class TestCase extends BaseTestCase
             'count_reviews'   => count($product->getActiveProductReviews()),
             'average_rating'  => $product->getAverageRating(),
         ]) : null;
+    }
+
+    protected function getDelivery(Shipping $shipping, float $cartTotal): float
+    {
+        return match ($shipping->code) {
+            'courier' => $cartTotal < 5000 ? 100 : 0,
+            'click'   => max(100, $cartTotal * 5 / 100),
+            default   => 0,
+        };
     }
 }

@@ -3,7 +3,12 @@
 namespace Tests\Feature\API\Order;
 
 use App\Models\Order;
+use App\Models\OrderContact;
 use App\Models\OrderProduct;
+use App\Models\Payment;
+use App\Models\Product;
+use App\Models\Shipping;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Tests\Feature\API\TestCase as ApiTestCase;
 
@@ -16,9 +21,7 @@ class TestCase extends ApiTestCase
     protected const UPDATE_STATUS_CANCEL_URI_TEMPLATE = '/api/orders/{id}/cancel';
     protected const UPDATE_PAYMENT_STATUS_PAY_URI_TEMPLATE = '/api/orders/{id}/pay';
     protected const PRODUCT_SHOW_BY_ID_CACHE_KEY_TEMPLATE = 'product:show_by_id:{id}';
-    protected const SHIPPING_INDEX_CACHE_KEY = 'shipping:index';
     protected const SHIPPING_SHOW_CACHE_KEY_TEMPLATE = 'shipping:show:{id}';
-    protected const PAYMENT_INDEX_CACHE_KEY = 'payment:index';
     protected const PAYMENT_SHOW_CACHE_KEY_TEMPLATE = 'payment:show:{id}';
 
     protected function getIndexUri(): string
@@ -51,24 +54,21 @@ class TestCase extends ApiTestCase
         return str_replace('{id}', $id, self::PRODUCT_SHOW_BY_ID_CACHE_KEY_TEMPLATE);
     }
 
-    protected function getShippingIndexCacheKey(): string
-    {
-        return self::SHIPPING_INDEX_CACHE_KEY;
-    }
-
     protected function getShippingShowCacheKey(int $id): string
     {
         return str_replace('{id}', $id, self::SHIPPING_SHOW_CACHE_KEY_TEMPLATE);
     }
 
-    protected function getPaymentIndexCacheKey(): string
-    {
-        return self::PAYMENT_INDEX_CACHE_KEY;
-    }
-
     protected function getPaymentShowCacheKey(int $id): string
     {
         return str_replace('{id}', $id, self::PAYMENT_SHOW_CACHE_KEY_TEMPLATE);
+    }
+
+    protected function makeJsonOrders(Collection $orders): array
+    {
+        return $orders->map(
+            fn (Order $order) => $this->makeJsonOrder($order)
+        )->toArray();
     }
 
     protected function makeJsonOrder(?Order $order): ?array
@@ -113,5 +113,80 @@ class TestCase extends ApiTestCase
             'discount'  => $orderProduct->discount,
             'total'     => $orderProduct->total,
         ] : null;
+    }
+
+    protected function makeOrders(array $data, int $count = 1): Collection
+    {
+        $orderIds = [];
+        for ($i = 0; $i < $count; ++$i) {
+            $order = $this->makeOrder($data);
+            $orderIds[] = $order->id;
+        }
+        return Order::query()->whereIn('id', $orderIds)->get();
+    }
+
+    protected function makeOrder(array $data): Order
+    {
+        $cart = $data['cart'];
+        $user = $data['user'];
+        $shipping = $data['shipping'];
+        $payment = $data['payment'];
+        $order = Order::factory()->create([
+            'user_id'        => $user->id,
+            'shipping_id'    => $shipping->id,
+            'payment_id'     => $payment->id,
+            'status'         => $data['status'] ?? 'created',
+            'payment_status' => $data['payment_status'] ?? 'not_paid',
+        ]);
+        OrderContact::factory()->create(['order_id' => $order->id]);
+        $orderProducts = $this->makeOrderProducts($order, $cart);
+        $subTotal = 0;
+        $discount = 0;
+        $cartTotal = 0;
+        foreach ($orderProducts as $orderProduct) {
+            $subTotal += $orderProduct->sub_total;
+            $discount += $orderProduct->discount;
+            $cartTotal += $orderProduct->total;
+        }
+        $delivery = $this->getDelivery($shipping, $cartTotal);
+        $total = $cartTotal + $delivery;
+        $order->update([
+            'sub_total' => $subTotal,
+            'discount'  => $discount,
+            'delivery'  => $discount,
+            'total'     => $total,
+        ]);
+        return $order->fresh();
+    }
+
+    protected function makeOrderProducts(Order $order, array $cart): Collection
+    {
+        foreach ($cart as $cartItem) {
+            if (empty($cartItem['id']) || empty($cartItem['qty'])) {
+                continue;
+            }
+            $product = Product::find($cartItem['id']);
+            if (empty($product)) {
+                continue;
+            }
+            $quantity = min($cartItem['qty'], $product->count);
+            $subTotal = max($product->old_price, $product->price) * $quantity;
+            $total = $product->price * $quantity;
+            $discount = $subTotal - $total;
+            OrderProduct::factory()->create([
+                'order_id'      => $order->id,
+                'product_id'    => $product->id,
+                'title'         => $product->title,
+                'sku'           => $product->sku,
+                'preview_image' => $product->preview_image,
+                'price'         => $product->price,
+                'old_price'     => $product->old_price,
+                'quantity'      => $quantity,
+                'sub_total'     => $subTotal,
+                'discount'      => $discount,
+                'total'         => $subTotal - $discount,
+            ]);
+        }
+        return OrderProduct::query()->where('order_id', $order->id)->get();
     }
 }

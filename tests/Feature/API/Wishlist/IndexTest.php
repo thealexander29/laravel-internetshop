@@ -132,7 +132,7 @@ class IndexTest extends TestCase
     {
         $this->withoutExceptionHandling();
         $data = [
-            'wishlist' => [['id' => 10, 'qty' => 1]],
+            'wishlist' => [['id' => 10]],
         ];
         $response = $this->postJson($this->getIndexUri(), $data);
         $response->assertOk();
@@ -146,7 +146,7 @@ class IndexTest extends TestCase
         $this->withoutExceptionHandling();
         $product = Product::factory()->create(['active' => false]);
         $data = [
-            'wishlist' => [['id' => $product->id, 'qty' => 1]],
+            'wishlist' => [['id' => $product->id]],
         ];
         $response = $this->postJson($this->getIndexUri(), $data);
         $response->assertOk();
@@ -158,21 +158,11 @@ class IndexTest extends TestCase
     public function test_a_wishlist_index_can_be_cached(): void
     {
         $this->withoutExceptionHandling();
-        $product = Product::factory()->create([
-            'price'     => 100,
-            'old_price' => 120,
-            'count'     => 5,
-            'active'    => true,
-        ]);
-        $product2 = Product::factory()->create([
-            'price'     => 200,
-            'old_price' => 2500,
-            'count'     => 5,
-            'active'    => true,
-        ]);
+        $product = Product::factory()->create(['active' => true]);
+        $product2 = Product::factory()->create(['active' => true]);
         $wishlist = [
-            ['id' => $product->id,  'qty' => 1],
-            ['id' => $product2->id, 'qty' => 2],
+            ['id' => $product->id],
+            ['id' => $product2->id],
         ];
         $data = [
             'wishlist' => $wishlist,

@@ -151,16 +151,6 @@ abstract class TestCase extends BaseTestCase
         return Shipping::all();
     }
 
-    protected function makeRandomShipping(): Shipping
-    {
-        $shippings = [
-            $this->makePickupShipping(),
-            $this->makeCourierShipping(),
-            $this->makeClickShipping(),
-        ];
-        return fake()->randomElement($shippings);
-    }
-
     protected function makeCodPayment(): Payment
     {
         return Payment::query()->firstOrcreate([
@@ -186,61 +176,5 @@ abstract class TestCase extends BaseTestCase
         $this->makeCodPayment();
         $this->makeBalancePayment();
         return Payment::all();
-    }
-
-    protected function makeRandomPayment(): Payment
-    {
-        $payments = [
-            $this->makeCodPayment(),
-            $this->makeBalancePayment(),
-        ];
-        return fake()->randomElement($payments);
-    }
-
-    protected function makeOrder(): Order
-    {
-        $user = User::factory()->create();
-        $shipping = $this->makeRandomShipping();
-        $payment = $this->makeRandomPayment();
-        $order = Order::factory()->create([
-            'user_id'        => $user->id,
-            'shipping_id'    => $shipping->id,
-            'payment_id'     => $payment->id,
-            'status'         => 'created',
-            'payment_status' => 'not_paid',
-        ]);
-        OrderContact::factory()->create([
-            'order_id' => $order->id,
-        ]);
-        $products = Product::factory(2)->create();
-        foreach ($products as $product) {
-            OrderProduct::factory()->create([
-                'order_id'   => $order->id,
-                'product_id' => $product->id,
-            ]);
-        }
-        $orderProducts = OrderProduct::query()->where('order_id', $order->id)->get();
-        $subTotal = 0;
-        $discount = 0;
-        foreach ($orderProducts as $orderProduct) {
-            $subTotal += $orderProduct->sub_total;
-            $discount += $orderProduct->discount;
-        }
-        $order->update([
-            'sub_total' => $subTotal,
-            'discount'  => $discount,
-            'total'     => $subTotal + $order->delivery - $discount,
-        ]);
-        return $order->fresh();
-    }
-
-    protected function makeOrders(int $count = 1): Collection
-    {
-        $orderIds = [];
-        for ($i = 0; $i < $count; ++$i) {
-            $order = $this->makeOrder();
-            $orderIds[] = $order->id;
-        }
-        return Order::query()->whereIn('id', $orderIds)->get();
     }
 }
