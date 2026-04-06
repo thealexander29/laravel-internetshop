@@ -24,7 +24,7 @@ class CartResource extends JsonResource
         $delivery = $this->getDelivery();
         $total = $this->getTotal();
         return [
-            'cart'         => $this->getCartService()->getCart(),
+            'cart'         => CartItemResource::collection($this->getCartService()->getCart()),
             'shippings'    => ShippingResource::collection($this->getValidShippings()),
             'shipping'     => $this->getShippingService()?->getShipping()->id,
             'payments'     => PaymentResource::collection($this->getValidPayments()),

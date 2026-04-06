@@ -298,12 +298,12 @@ class OrderService extends BaseService implements OrderServiceInterface
             $product = $item['product'];
             OrderProduct::query()->create([
                 'order_id'      => $this->getOrder()->id,
-                'product_id'    => $product['id'],
-                'title'         => $product['title'],
-                'sku'           => $product['sku'],
-                'preview_image' => $product['preview_image'],
-                'price'         => $product['price'],
-                'old_price'     => $product['old_price'],
+                'product_id'    => $product->id,
+                'title'         => $product->title,
+                'sku'           => $product->sku,
+                'preview_image' => $product->preview_image,
+                'price'         => $product->price,
+                'old_price'     => $product->old_price,
                 'quantity'      => $item['quantity'],
                 'sub_total'     => $item['sub_total'],
                 'discount'      => $item['discount'],

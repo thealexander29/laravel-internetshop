@@ -17,7 +17,7 @@ class WishlistResource extends JsonResource
     {
         /** @var WishlistService $this */
         return [
-            'wishlist' => $this->getWishlist(),
+            'wishlist' => WishlistItemResource::collection($this->getWishlist()),
         ];
     }
 }
