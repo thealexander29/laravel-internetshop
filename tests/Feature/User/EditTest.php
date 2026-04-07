@@ -37,7 +37,7 @@ class EditTest extends TestCase
         $response->assertSeeHtml($user->email);
         $response->assertSeeHtml($user->age);
         $response->assertSeeHtml($user->genderTitle);
-        $response->assertSeeHtml($user->address);
+        $response->assertSeeHtml(htmlspecialchars($user->address));
         $response->assertSeeHtml($user->role);
         $response->assertSeeHtml($user->balance);
     }
@@ -100,7 +100,7 @@ class EditTest extends TestCase
         $response->assertSeeHtml($user->email);
         $response->assertSeeHtml($user->age);
         $response->assertSeeHtml($user->genderTitle);
-        $response->assertSeeHtml($user->address);
+        $response->assertSeeHtml(htmlspecialchars($user->address));
     }
 
     public function test_a_user_with_auth_can_be_edited_by_admin(): void
@@ -133,7 +133,7 @@ class EditTest extends TestCase
         $response->assertSeeHtml($user->email);
         $response->assertSeeHtml($user->age);
         $response->assertSeeHtml($user->genderTitle);
-        $response->assertSeeHtml($user->address);
+        $response->assertSeeHtml(htmlspecialchars($user->address));
     }
 
     public function test_a_user_with_invalid_type_of_id_cannot_be_edited(): void

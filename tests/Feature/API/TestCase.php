@@ -9,6 +9,13 @@ use Tests\TestCase as BaseTestCase;
 
 class TestCase extends BaseTestCase
 {
+    protected const MAIN_URI = '/';
+
+    protected function getMainUri(): string
+    {
+        return self::MAIN_URI;
+    }
+
     protected function makeJsonCategory(?Category $category): ?array
     {
         return $category ? [

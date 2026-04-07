@@ -115,8 +115,10 @@ class StoreTest extends TestCase
     public function test_a_user_with_empty_data_cannot_be_stored(): void
     {
         $response = $this->actingAsSuperAdmin()->post($this->getStoreUri());
-        $response->assertRedirectBackWithErrors('name');
+        $response->assertRedirectBackWithErrors(['name', 'email', 'password']);
         $response->assertInvalid('name');
+        $response->assertInvalid('email');
+        $response->assertInvalid('password');
         $this->assertDatabaseCount(self::DATABASE, 1);
     }
 

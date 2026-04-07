@@ -24,7 +24,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($user->email);
         $response->assertSeeText($user->age);
         $response->assertSeeText($user->genderTitle);
-        $response->assertSeeText($user->address);
+        $response->assertSeeHtml(htmlspecialchars($user->address));
         $response->assertSeeText($user->role);
         $response->assertSeeText($user->balance);
         $response->assertSeeText($user->subscriptionTitles);
@@ -69,7 +69,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($user->email);
         $response->assertSeeText($user->age);
         $response->assertSeeText($user->genderTitle);
-        $response->assertSeeText($user->address);
+        $response->assertSeeHtml(htmlspecialchars($user->address));
         $response->assertSeeText($user->role);
         $response->assertSeeText($user->balance);
         $response->assertSeeText($user->subscriptionTitles);
@@ -97,7 +97,7 @@ class ShowTest extends TestCase
         $response->assertSeeText($user->email);
         $response->assertSeeText($user->age);
         $response->assertSeeText($user->genderTitle);
-        $response->assertSeeText($user->address);
+        $response->assertSeeHtml(htmlspecialchars($user->address));
         $response->assertSeeText($user->role);
         $response->assertSeeText($user->balance);
         $response->assertSeeText($user->subscriptionTitles);

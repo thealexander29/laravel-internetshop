@@ -21,7 +21,7 @@ class LoginController extends BaseController
                 return $this->sendErrorResponse(
                     self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
                     'Неверный email или пароль',
-                    'password'
+                    'email'
                 );
             }
             $authService = new AuthService(new UserDataService($data));

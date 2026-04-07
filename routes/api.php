@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 
 Route::group(['middleware' => 'auth:sanctum'], function () {
+    Route::group(['prefix' => 'auth'], function () {
+        Route::post('/logout', \App\Http\Controllers\API\Auth\LogoutController::class);
+    });
     Route::group(['prefix' => 'email'], function () {
         Route::get(
             '/verify',
@@ -18,9 +21,6 @@ Route::group(['middleware' => 'auth:sanctum'], function () {
         )->middleware(['throttle:6,1'])->name('verification.send');
     });
     Route::group(['middleware' => 'verified'], function () {
-        Route::group(['prefix' => 'auth'], function () {
-            Route::post('/logout', \App\Http\Controllers\API\Auth\LogoutController::class);
-        });
         Route::group(['prefix' => 'orders'], function () {
             Route::get('/', \App\Http\Controllers\API\Order\IndexController::class);
             Route::post('/', \App\Http\Controllers\API\Order\StoreController::class);
