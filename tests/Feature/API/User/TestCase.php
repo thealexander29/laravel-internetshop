@@ -13,7 +13,7 @@ class TestCase extends ApiTestCase
     protected const UPDATE_URI = '/api/personal';
     protected const UPDATE_PASSWORD_URI = '/api/personal/password';
     protected const SUBSCRIPTION_TYPE_INDEX_CACHE_KEY = 'subscription_type:index';
-    protected const SUBSCRIPTION_TYPE_SHOW_CACHE_KEY_TEMPLATE = 'subscription_type:show:{id}';
+    protected const SUBSCRIPTION_TYPE_SHOW_BY_ID_CACHE_KEY_TEMPLATE = 'subscription_type:show_by_id:{id}';
 
     protected function getShowUri(): string
     {
@@ -35,9 +35,9 @@ class TestCase extends ApiTestCase
         return self::SUBSCRIPTION_TYPE_INDEX_CACHE_KEY;
     }
 
-    protected function getSubscriptionTypeShowCacheKey(int $id): string
+    protected function getSubscriptionTypeShowByIdCacheKey(int $id): string
     {
-        return str_replace('{id}', $id, self::SUBSCRIPTION_TYPE_SHOW_CACHE_KEY_TEMPLATE);
+        return str_replace('{id}', $id, self::SUBSCRIPTION_TYPE_SHOW_BY_ID_CACHE_KEY_TEMPLATE);
     }
 
     protected function makeJsonUser(?User $user): ?array

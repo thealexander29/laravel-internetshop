@@ -15,8 +15,10 @@ class TestCase extends BaseTestCase
     protected const UPDATE_URI_TEMPLATE = '/admin/subscription_types/{id}';
     protected const DELETE_URI_TEMPLATE = '/admin/subscription_types/{id}';
     protected const API_PERSONAL_URI = '/api/personal';
+    protected const API_SUBSCRIPTION_STORE_URI = '/api/subscriptions';
     protected const INDEX_CACHE_KEY = 'subscription_type:index';
-    protected const SHOW_CACHE_KEY_TEMPLATE = 'subscription_type:show:{id}';
+    protected const SHOW_BY_ID_CACHE_KEY_TEMPLATE = 'subscription_type:show_by_id:{id}';
+    protected const SHOW_BY_CODE_CACHE_KEY_TEMPLATE = 'subscription_type:show_by_code:{code}';
 
     protected function getIndexUri(): string
     {
@@ -58,13 +60,23 @@ class TestCase extends BaseTestCase
         return self::API_PERSONAL_URI;
     }
 
+    protected function getApiSubscriptionStoreUri(): string
+    {
+        return self::API_SUBSCRIPTION_STORE_URI;
+    }
+
     protected function getIndexCacheKey(): string
     {
         return self::INDEX_CACHE_KEY;
     }
 
-    protected function getShowCacheKey(int $id): string
+    protected function getShowByIdCacheKey(int $id): string
     {
-        return str_replace('{id}', $id, self::SHOW_CACHE_KEY_TEMPLATE);
+        return str_replace('{id}', $id, self::SHOW_BY_ID_CACHE_KEY_TEMPLATE);
+    }
+
+    protected function getShowByCodeCacheKey(string $code): string
+    {
+        return str_replace('{code}', $code, self::SHOW_BY_CODE_CACHE_KEY_TEMPLATE);
     }
 }

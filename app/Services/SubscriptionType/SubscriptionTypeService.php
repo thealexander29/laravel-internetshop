@@ -37,9 +37,14 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         return self::REDIS_KEY . ":index";
     }
 
-    private function getShowCacheKey(int $id): string
+    private function getShowByIdCacheKey(int $id): string
     {
-        return self::REDIS_KEY . ":show:{$id}";
+        return self::REDIS_KEY . ":show_by_id:{$id}";
+    }
+
+    private function getShowByCodeCacheKey(string $code): string
+    {
+        return self::REDIS_KEY . ":show_by_code:{$code}";
     }
 
     protected function refreshIndex(): void
@@ -50,11 +55,17 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
     protected function refreshShow(SubscriptionType $subscriptionType): void
     {
         $this->refreshShowById($subscriptionType->id);
+        $this->refreshShowByCode($subscriptionType->code);
     }
 
     private function refreshShowById(int $id): void
     {
-        Cache::forget($this->getShowCacheKey($id));
+        Cache::forget($this->getShowByIdCacheKey($id));
+    }
+
+    private function refreshShowByCode(string $code): void
+    {
+        Cache::forget($this->getShowByCodeCacheKey($code));
     }
 
     public function storeSubscriptionType(array $data): SubscriptionType|false
@@ -72,11 +83,13 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         }
         $this->refreshIndex();
         $this->refreshShowById($subscriptionType->id);
+        $this->refreshShowByCode($subscriptionType->code);
         return $subscriptionType;
     }
 
     public function updateSubscriptionType(SubscriptionType $subscriptionType, array $data): bool
     {
+        $codeBefore = $subscriptionType->code;
         try {
             DB::beginTransaction();
             if ($subscriptionType->update($data) === false) {
@@ -89,12 +102,16 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         }
         $this->refreshIndex();
         $this->refreshShowById($subscriptionType->id);
+        $this->refreshShowByCode($codeBefore);
+        $subscriptionType = $subscriptionType->fresh();
+        $this->refreshShowByCode($subscriptionType->code);
         return true;
     }
 
     public function deleteSubscriptionType(SubscriptionType $subscriptionType): bool
     {
         $idBefore = $subscriptionType->id;
+        $codeBefore = $subscriptionType->code;
         try {
             DB::beginTransaction();
             if ($subscriptionType->delete() === false) {
@@ -107,6 +124,7 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         }
         $this->refreshIndex();
         $this->refreshShowById($idBefore);
+        $this->refreshShowByCode($codeBefore);
         return true;
     }
 
@@ -120,7 +138,7 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
     public function getSubscriptionTypeById(int $id): ?SubscriptionType
     {
         return Cache::remember(
-            $this->getShowCacheKey($id),
+            $this->getShowByIdCacheKey($id),
             $this->getDefaultTtl(),
             function () use ($id) {
                 return $this->loadSubscriptionTypeById($id);
@@ -128,16 +146,27 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         );
     }
 
+    protected function loadSubscriptionTypeById(int $id): ?SubscriptionType
+    {
+        return SubscriptionType::query()->find($id);
+    }
+
     public function getSubscriptionTypeByCode(string $code): ?SubscriptionType
+    {
+        return Cache::remember(
+            $this->getShowByCodeCacheKey($code),
+            $this->getDefaultTtl(),
+            function () use ($code) {
+                return $this->loadSubscriptionTypeByCode($code);
+            }
+        );
+    }
+
+    protected function loadSubscriptionTypeByCode(string $code): ?SubscriptionType
     {
         return SubscriptionType::query()->where([
             'code' => $code,
         ])->first();
-    }
-
-    private function loadSubscriptionTypeById(int $id): ?SubscriptionType
-    {
-        return SubscriptionType::query()->find($id);
     }
 
     public function getSubscriptionTypeBySubscription(Subscription $subscription): ?SubscriptionType

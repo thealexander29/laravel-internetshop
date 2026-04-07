@@ -168,7 +168,7 @@ class UpdateTest extends TestCase
         $this->assertFalse(Cache::has($indexCacheKey));
     }
 
-    public function test_a_subscription_type_show_can_be_refreshed_after_update(): void
+    public function test_a_subscription_type_show_by_id_can_be_refreshed_after_update(): void
     {
         $this->withoutExceptionHandling();
         $user = User::factory()->create();
@@ -177,11 +177,11 @@ class UpdateTest extends TestCase
             'email'                => $user->email,
             'subscription_type_id' => $subscriptionType->id,
         ]);
-        $showCacheKey = $this->getShowCacheKey($subscriptionType->id);
-        $this->assertFalse(Cache::has($showCacheKey));
+        $showByIdCacheKey = $this->getShowByIdCacheKey($subscriptionType->id);
+        $this->assertFalse(Cache::has($showByIdCacheKey));
         $responseApi = $this->actingAs($user)->getJson($this->getApiPersonalUri());
         $responseApi->assertOk();
-        $this->assertTrue(Cache::has($showCacheKey));
+        $this->assertTrue(Cache::has($showByIdCacheKey));
         $data = [
             'subscription_type_id' => $subscriptionType->id,
             'title'                => 'Test subscription type',
@@ -189,6 +189,62 @@ class UpdateTest extends TestCase
         ];
         $response = $this->actingAsAdmin()->patch($this->getUpdateUri($subscriptionType->id), $data);
         $response->assertRedirect($this->getShowUri($subscriptionType->id));
-        $this->assertFalse(Cache::has($showCacheKey));
+        $this->assertFalse(Cache::has($showByIdCacheKey));
+    }
+
+    public function test_a_subscription_type_show_by_code_can_be_refreshed_after_update(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $subscriptionType = SubscriptionType::factory()->create();
+        Subscription::factory()->create([
+            'email'                => $user->email,
+            'subscription_type_id' => $subscriptionType->id,
+        ]);
+        $showByCodeCacheKey = $this->getShowByCodeCacheKey($subscriptionType->code);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $dataApi = [
+            'email' => 'test_email@test.ru',
+            'type'  => $subscriptionType->code,
+        ];
+        $responseApi = $this->actingAs($user)->postJson($this->getApiSubscriptionStoreUri(), $dataApi);
+        $responseApi->assertCreated();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $data = [
+            'subscription_type_id' => $subscriptionType->id,
+            'title'                => 'Test subscription type',
+            'code'                 => $subscriptionType->code,
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($subscriptionType->id), $data);
+        $response->assertRedirect($this->getShowUri($subscriptionType->id));
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+    }
+
+    public function test_a_subscription_type_show_by_code_can_be_refreshed_after_update_code(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $subscriptionType = SubscriptionType::factory()->create(['code' => 'test_subscription_type_before']);
+        Subscription::factory()->create([
+            'email'                => $user->email,
+            'subscription_type_id' => $subscriptionType->id,
+        ]);
+        $showByCodeCacheKey = $this->getShowByCodeCacheKey($subscriptionType->code);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $dataApi = [
+            'email' => 'test_email@test.ru',
+            'type'  => $subscriptionType->code,
+        ];
+        $responseApi = $this->actingAs($user)->postJson($this->getApiSubscriptionStoreUri(), $dataApi);
+        $responseApi->assertCreated();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $data = [
+            'subscription_type_id' => $subscriptionType->id,
+            'title'                => 'Test subscription type',
+            'code'                 => 'test_subscription_type_after',
+        ];
+        $response = $this->actingAsAdmin()->patch($this->getUpdateUri($subscriptionType->id), $data);
+        $response->assertRedirect($this->getShowUri($subscriptionType->id));
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
     }
 }

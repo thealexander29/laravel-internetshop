@@ -91,15 +91,15 @@ class ShowTest extends TestCase
             'subscription_type_id' => $subscriptionType->id,
         ]);
         $subscriptionTypeIndexCacheKey = $this->getSubscriptionTypeIndexCacheKey();
-        $subscriptionTypeShowCacheKey = $this->getSubscriptionTypeShowCacheKey($subscriptionType->id);
+        $subscriptionTypeShowByIdCacheKey = $this->getSubscriptionTypeShowByIdCacheKey($subscriptionType->id);
         $this->assertEmpty(Cache::get($subscriptionTypeIndexCacheKey));
-        $this->assertEmpty(Cache::get($subscriptionTypeShowCacheKey));
+        $this->assertEmpty(Cache::get($subscriptionTypeShowByIdCacheKey));
         $response = $this->actingAs($user)->getJson($this->getShowUri());
         $response->assertOk();
         $this->assertNotEmpty(Cache::get($subscriptionTypeIndexCacheKey));
-        $this->assertNotEmpty(Cache::get($subscriptionTypeShowCacheKey));
+        $this->assertNotEmpty(Cache::get($subscriptionTypeShowByIdCacheKey));
         $this->travel(1)->day();
         $this->assertEmpty(Cache::get($subscriptionTypeIndexCacheKey));
-        $this->assertEmpty(Cache::get($subscriptionTypeShowCacheKey));
+        $this->assertEmpty(Cache::get($subscriptionTypeShowByIdCacheKey));
     }
 }

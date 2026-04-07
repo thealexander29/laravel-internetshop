@@ -48,9 +48,13 @@ class SubscriptionService extends BaseService implements SubscriptionServiceInte
         if (empty($typeCode)) {
             throw new Exception('Не указан тип подписки');
         }
+        $subscriptionTypeId = $this->getSubscriptionTypeIdByTypeCode($typeCode);
+        if (empty($subscriptionTypeId)) {
+            throw new Exception('Неверный тип подписки');
+        }
         unset($data['type']);
         return array_merge($data, [
-            'subscription_type_id' => $this->getSubscriptionTypeIdByTypeCode($typeCode),
+            'subscription_type_id' => $subscriptionTypeId,
         ]);
     }
 

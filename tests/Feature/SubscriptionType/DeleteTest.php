@@ -87,7 +87,7 @@ class DeleteTest extends TestCase
         $this->assertFalse(Cache::has($indexCacheKey));
     }
 
-    public function test_a_subscription_type_show_can_be_refreshed_after_delete(): void
+    public function test_a_subscription_type_show_by_id_can_be_refreshed_after_delete(): void
     {
         $this->withoutExceptionHandling();
         $user = User::factory()->create();
@@ -96,14 +96,35 @@ class DeleteTest extends TestCase
             'email'                => $user->email,
             'subscription_type_id' => $subscriptionType->id,
         ]);
-        $showCacheKey = $this->getShowCacheKey($subscriptionType->id);
-        $this->assertFalse(Cache::has($showCacheKey));
+        $showByIdCacheKey = $this->getShowByIdCacheKey($subscriptionType->id);
+        $this->assertFalse(Cache::has($showByIdCacheKey));
         $responseApi = $this->actingAs($user)->getJson($this->getApiPersonalUri());
         $responseApi->assertOk();
-        $this->assertTrue(Cache::has($showCacheKey));
+        $this->assertTrue(Cache::has($showByIdCacheKey));
         $subscription->delete();
         $response = $this->actingAsAdmin()->delete($this->getDeleteUri($subscriptionType->id));
         $response->assertRedirect($this->getIndexUri());
-        $this->assertFalse(Cache::has($showCacheKey));
+        $this->assertFalse(Cache::has($showByIdCacheKey));
+    }
+
+    public function test_a_subscription_type_show_by_code_can_be_refreshed_after_delete(): void
+    {
+        $this->withoutExceptionHandling();
+        $user = User::factory()->create();
+        $subscriptionType = SubscriptionType::factory()->create();
+        $showByCodeCacheKey = $this->getShowByCodeCacheKey($subscriptionType->code);
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
+        $dataApi = [
+            'email' => 'test_email@test.ru',
+            'type'  => $subscriptionType->code,
+        ];
+        $responseApi = $this->actingAs($user)->postJson($this->getApiSubscriptionStoreUri(), $dataApi);
+        $responseApi->assertCreated();
+        $this->assertTrue(Cache::has($showByCodeCacheKey));
+        $subscription = Subscription::query()->first();
+        $subscription->delete();
+        $response = $this->actingAsAdmin()->delete($this->getDeleteUri($subscriptionType->id));
+        $response->assertRedirect($this->getIndexUri());
+        $this->assertFalse(Cache::has($showByCodeCacheKey));
     }
 }
