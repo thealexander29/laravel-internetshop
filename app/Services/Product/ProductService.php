@@ -194,11 +194,6 @@ class ProductService extends BaseService implements ProductServiceInterface
         return self::REDIS_KEY . ":reviews:{$id}";
     }
 
-    private function getBannersCacheKey(int $id): string
-    {
-        return self::REDIS_KEY . ":banners:{$id}";
-    }
-
     protected function refreshIndex(): void
     {
         $this->unregisterDataCacheKey();
@@ -220,7 +215,6 @@ class ProductService extends BaseService implements ProductServiceInterface
         Cache::forget($this->getGroupCacheKey($id));
         Cache::forget($this->getImagesCacheKey($id));
         Cache::forget($this->getReviewsCacheKey($id));
-        Cache::forget($this->getBannersCacheKey($id));
     }
 
     private function refreshShowBySku(string $sku): void

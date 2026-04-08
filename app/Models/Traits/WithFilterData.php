@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Config;
 
 trait WithFilterData
 {
-    const PAGINATION_CONFIG_NAME = 'base';
-    const DEFAULT_PAGE = 1;
-    const DEFAULT_PAGE_SIZE = 10;
-    const DEFAULT_SORT = 'id';
-    const DEFAULT_ORDER = 'asc';
+    private const PAGINATION_CONFIG_NAME = 'base';
+    private const DEFAULT_PAGE = 1;
+    private const DEFAULT_PAGE_SIZE = 10;
+    private const DEFAULT_SORT = 'id';
+    private const DEFAULT_ORDER = 'asc';
 
     public function scopeFilter(Builder $builder, FilterInterface $filter): Builder
     {

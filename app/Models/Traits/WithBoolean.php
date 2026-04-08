@@ -4,8 +4,8 @@ namespace App\Models\Traits;
 
 trait WithBoolean
 {
-    const YES_TITLE = 'Да';
-    const NO_TITLE = 'Нет';
+    public const YES_TITLE = 'Да';
+    public const NO_TITLE = 'Нет';
 
     public function getBooleanTitle(bool $value): string
     {

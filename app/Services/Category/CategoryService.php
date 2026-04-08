@@ -113,11 +113,6 @@ class CategoryService extends BaseService implements CategoryServiceInterface
         return self::REDIS_KEY . ":products:{$id}";
     }
 
-    private function getBannersCacheKey(int $id): string
-    {
-        return self::REDIS_KEY . ":banners:{$id}";
-    }
-
     private function getParentCacheKey(int $id): string
     {
         return self::REDIS_KEY . ":parent:{$id}";
@@ -144,7 +139,6 @@ class CategoryService extends BaseService implements CategoryServiceInterface
     {
         Cache::forget($this->getShowByIdCacheKey($id));
         Cache::forget($this->getProductsCacheKey($id));
-        Cache::forget($this->getBannersCacheKey($id));
         Cache::forget($this->getParentCacheKey($id));
         Cache::forget($this->getChildrenCacheKey($id));
     }

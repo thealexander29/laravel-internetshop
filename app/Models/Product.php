@@ -103,11 +103,7 @@ class Product extends Model
 
     public function getTagIds(): array
     {
-        $tagIds = [];
-        foreach ($this->getTags() as $tag) {
-            $tagIds[] = $tag->id;
-        }
-        return $tagIds;
+        return $this->getTags()->pluck('id')->toArray();
     }
 
     public function colors(): BelongsToMany
@@ -123,16 +119,7 @@ class Product extends Model
 
     public function getColorIds(): array
     {
-        $colorIds = [];
-        foreach ($this->getColors() as $color) {
-            $colorIds[] = $color->id;
-        }
-        return $colorIds;
-    }
-
-    public function getImageUrlAttribute(): string
-    {
-        return $this->getService()->getImageUrl($this->preview_image);
+        return $this->getColors()->pluck('id')->toArray();
     }
 
     public function group(): BelongsTo
@@ -179,6 +166,16 @@ class Product extends Model
         return $service->getActiveProductReviews($this);
     }
 
+    public function banners(): HasMany
+    {
+        return $this->hasMany(Banner::class);
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        return $this->getService()->getImageUrl($this->preview_image);
+    }
+
     public function getAverageRating(): float
     {
         $ratingSum = 0;
@@ -223,10 +220,5 @@ class Product extends Model
     public function getShowUrlAttribute(): ?string
     {
         return $this->getService()->getShowUrl();
-    }
-
-    public function banners(): HasMany
-    {
-        return $this->hasMany(Banner::class);
     }
 }

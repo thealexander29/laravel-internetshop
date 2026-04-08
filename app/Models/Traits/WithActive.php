@@ -4,8 +4,8 @@ namespace App\Models\Traits;
 
 trait WithActive
 {
-    const ACTIVE_TITLE = 'Активен';
-    const INACTIVE_TITLE = 'Не активен';
+    public const ACTIVE_TITLE = 'Активен';
+    public const INACTIVE_TITLE = 'Не активен';
 
     public function getActiveTitleAttribute(): string
     {
