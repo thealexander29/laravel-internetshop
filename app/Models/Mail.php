@@ -28,7 +28,7 @@ class Mail extends Model
     protected $guarded = false;
     private ?MailService $mailService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->mailService = new MailService($this);
     }

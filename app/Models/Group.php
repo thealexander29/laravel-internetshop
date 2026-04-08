@@ -26,7 +26,7 @@ class Group extends Model
     private ?GroupService $groupService = null;
     private ?GroupService $emptyGroupService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->groupService = new GroupService($this);
     }
@@ -39,7 +39,7 @@ class Group extends Model
         return $this->groupService;
     }
 
-    public function initEmptyService(): void
+    private function initEmptyService(): void
     {
         $this->emptyGroupService = new GroupService();
     }

@@ -35,7 +35,7 @@ class Category extends Model
     private ?CategoryService $categoryService = null;
     private ?CategoryService $emptyCategoryService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->categoryService = new CategoryService($this);
     }
@@ -48,7 +48,7 @@ class Category extends Model
         return $this->categoryService;
     }
 
-    public function initEmptyService(): void
+    private function initEmptyService(): void
     {
         $this->emptyCategoryService = new CategoryService();
     }

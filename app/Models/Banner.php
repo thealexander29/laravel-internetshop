@@ -40,7 +40,7 @@ class Banner extends Model
     private ?BannerService $bannerService = null;
     private ?BannerService $emptyBannerService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->bannerService = new BannerService($this);
     }
@@ -53,7 +53,7 @@ class Banner extends Model
         return $this->bannerService;
     }
 
-    public function initEmptyService(): void
+    private function initEmptyService(): void
     {
         $this->emptyBannerService = new BannerService();
     }

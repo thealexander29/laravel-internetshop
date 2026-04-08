@@ -48,7 +48,7 @@ class Product extends Model
     private ?ProductService $productService = null;
     private ?ProductService $emptyProductService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->productService = new ProductService($this);
     }
@@ -61,7 +61,7 @@ class Product extends Model
         return $this->productService;
     }
 
-    public function initEmptyService(): void
+    private function initEmptyService(): void
     {
         $this->emptyProductService = new ProductService();
     }

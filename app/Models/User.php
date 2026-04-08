@@ -48,7 +48,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $guarded = false;
     private ?UserService $userService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->userService = new UserService($this);
     }

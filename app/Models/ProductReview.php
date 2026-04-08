@@ -32,7 +32,7 @@ class ProductReview extends Model
     private ?ProductReviewService $productReviewService = null;
     private ?ProductReviewService $emptyProductReviewService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->productReviewService = new ProductReviewService($this);
     }
@@ -45,7 +45,7 @@ class ProductReview extends Model
         return $this->productReviewService;
     }
 
-    public function initEmptyService(): void
+    private function initEmptyService(): void
     {
         $this->emptyProductReviewService = new ProductReviewService();
     }

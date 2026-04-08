@@ -29,7 +29,7 @@ class Page extends Model
     private ?PageService $pageService = null;
     private ?PageService $emptyPageService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->pageService = new PageService($this);
     }
@@ -42,7 +42,7 @@ class Page extends Model
         return $this->pageService;
     }
 
-    public function initEmptyService(): void
+    private function initEmptyService(): void
     {
         $this->emptyPageService = new PageService();
     }

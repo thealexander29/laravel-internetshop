@@ -39,7 +39,7 @@ class Menu extends Model
     private ?MenuService $menuService = null;
     private ?MenuService $emptyMenuService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->menuService = new MenuService($this);
     }
@@ -52,7 +52,7 @@ class Menu extends Model
         return $this->menuService;
     }
 
-    public function initEmptyService(): void
+    private function initEmptyService(): void
     {
         $this->emptyMenuService = new MenuService();
     }

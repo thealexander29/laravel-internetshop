@@ -27,7 +27,7 @@ class Subscription extends Model
     protected $guarded = false;
     private ?SubscriptionService $subscriptionService = null;
 
-    public function initService(): void
+    private function initService(): void
     {
         $this->subscriptionService = new SubscriptionService($this);
     }
