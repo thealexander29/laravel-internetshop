@@ -14,8 +14,8 @@ class Group extends Model
     use HasFactory;
     use WithFilterData;
 
-    const ENTITY_NAME = 'group';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'group';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'created_at',

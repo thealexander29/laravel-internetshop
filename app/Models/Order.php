@@ -22,8 +22,8 @@ class Order extends Model
     use HasFactory;
     use WithFilterData;
 
-    const ENTITY_NAME = 'order';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'order';
+    private const AVAILABLE_SORTS = [
         'id',
         'shipping_id',
         'payment_id',
@@ -37,7 +37,7 @@ class Order extends Model
     protected $guarded = false;
     private ?OrderService $orderService = null;
 
-    public function initOrderService(): void
+    private function initOrderService(): void
     {
         $this->orderService = new OrderService($this);
     }
@@ -82,22 +82,12 @@ class Order extends Model
 
     public static function getShippings(): array
     {
-        $shippings = [];
-        $configShippings = Config::get('shipping') ?? [];
-        foreach ($configShippings as $key => $params) {
-            $shippings[$key] = $params;
-        }
-        return $shippings;
+        return Config::get('shipping') ?? [];
     }
 
     public static function getPayments(): array
     {
-        $payments = [];
-        $configPayments = Config::get('payment') ?? [];
-        foreach ($configPayments as $key => $params) {
-            $payments[$key] = $params;
-        }
-        return $payments;
+        return Config::get('payment') ?? [];
     }
 
     public static function getStatuses(): array
@@ -159,7 +149,8 @@ class Order extends Model
 
     public function isAuthUser(): bool
     {
-        return $this->user->id === auth()->user()->id;
+        $authUser = auth()->user();
+        return $authUser && $this->user->id === $authUser->id;
     }
 
     public function getShipping(): ?Shipping

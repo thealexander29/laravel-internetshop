@@ -21,8 +21,8 @@ class Product extends Model
     use WithBoolean;
     use WithFilterData;
 
-    const ENTITY_NAME = 'product';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'product';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'sku',

@@ -16,8 +16,8 @@ class ProductReview extends Model
     use WithActive;
     use WithFilterData;
 
-    const ENTITY_NAME = 'product_review';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'product_review';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'product_id',

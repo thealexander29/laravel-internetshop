@@ -22,8 +22,8 @@ class User extends Authenticatable implements MustVerifyEmail
     use Notifiable;
     use WithFilterData;
 
-    const ENTITY_NAME = 'user';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'user';
+    private const AVAILABLE_SORTS = [
         'id',
         'name',
         'surname',
@@ -35,12 +35,12 @@ class User extends Authenticatable implements MustVerifyEmail
         'updated_at',
         'email_verified_at',
     ];
-    const GENDER_MALE = 1;
-    const GENDER_FEMALE = 2;
-    const ROLE_USER = 'user';
-    const ROLE_MANAGER = 'manager';
-    const ROLE_ADMIN = 'admin';
-    const ROLE_SUPERADMIN = 'superadmin';
+    public const GENDER_MALE = 1;
+    public const GENDER_FEMALE = 2;
+    public const ROLE_USER = 'user';
+    public const ROLE_MANAGER = 'manager';
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_SUPERADMIN = 'superadmin';
     protected $hidden = [
         'password',
         'remember_token',

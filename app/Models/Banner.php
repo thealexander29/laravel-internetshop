@@ -16,8 +16,8 @@ class Banner extends Model
     use WithActive;
     use WithFilterData;
 
-    const ENTITY_NAME = 'banner';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'banner';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'product_id',

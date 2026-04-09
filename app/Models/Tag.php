@@ -12,8 +12,8 @@ class Tag extends Model
     use HasFactory;
     use WithFilterData;
 
-    const ENTITY_NAME = 'tag';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'tag';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'created_at',

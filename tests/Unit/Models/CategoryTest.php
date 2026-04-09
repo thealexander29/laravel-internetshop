@@ -43,8 +43,7 @@ class CategoryTest extends TestCase
 
     public function test_a_model_category_can_get_filter(): void
     {
-        $category = Category::factory()->create();
-        $categoryFilter = $category->getFilter([
+        $categoryFilter = Category::getFilter([
             'page'     => 1,
             'per_page' => 10,
             'sort'     => 'id',

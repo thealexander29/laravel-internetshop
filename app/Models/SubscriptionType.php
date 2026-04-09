@@ -12,8 +12,8 @@ class SubscriptionType extends Model
     use HasFactory;
     use WithFilterData;
 
-    const ENTITY_NAME = 'subscription_type';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'subscription_type';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'code',

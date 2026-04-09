@@ -19,8 +19,8 @@ class Category extends Model
     use WithFilterData;
     use WithTree;
 
-    const ENTITY_NAME = 'category';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'category';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'code',

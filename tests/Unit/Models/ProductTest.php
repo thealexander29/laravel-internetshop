@@ -1,6 +1,6 @@
 <?php
 
-namespace Models;
+namespace Tests\Unit\Models;
 
 use App\Http\Filters\ProductFilter;
 use App\Models\Banner;
@@ -74,8 +74,7 @@ class ProductTest extends TestCase
 
     public function test_a_model_product_can_get_filter(): void
     {
-        $product = Product::factory()->create();
-        $productFilter = $product->getFilter([
+        $productFilter = Product::getFilter([
             'page'     => 1,
             'per_page' => 10,
             'sort'     => 'id',

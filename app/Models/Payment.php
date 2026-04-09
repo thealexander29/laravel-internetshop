@@ -12,8 +12,8 @@ class Payment extends Model
     use HasFactory;
     use WithFilterData;
 
-    const ENTITY_NAME = 'payment';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'payment';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'code',

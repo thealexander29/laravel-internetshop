@@ -12,8 +12,8 @@ class Shipping extends Model
     use HasFactory;
     use WithFilterData;
 
-    const ENTITY_NAME = 'shipping';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'shipping';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'code',

@@ -12,8 +12,8 @@ class Color extends Model
     use HasFactory;
     use WithFilterData;
 
-    const ENTITY_NAME = 'color';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'color';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'rgb_value',

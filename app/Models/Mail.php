@@ -14,8 +14,8 @@ class Mail extends Model
     use HasFactory;
     use WithFilterData;
 
-    const ENTITY_NAME = 'mail';
-    const AVAILABLE_SORTS = [
+    private const ENTITY_NAME = 'mail';
+    private const AVAILABLE_SORTS = [
         'id',
         'title',
         'subscription_type_id',
