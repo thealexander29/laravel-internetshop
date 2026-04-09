@@ -29,10 +29,10 @@ class Menu extends Model
         'created_at',
         'updated_at',
     ];
-    const TYPE_CATALOG = 'catalog';
-    const TYPE_HEADER = 'header';
-    const TYPE_FOOTER_USEFUL = 'footer_useful';
-    const TYPE_FOOTER_INFORMATION = 'footer_information';
+    public const TYPE_CATALOG = 'catalog';
+    public const TYPE_HEADER = 'header';
+    public const TYPE_FOOTER_USEFUL = 'footer_useful';
+    public const TYPE_FOOTER_INFORMATION = 'footer_information';
 
     protected $table = 'menus';
     protected $guarded = false;

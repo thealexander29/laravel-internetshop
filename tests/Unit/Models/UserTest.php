@@ -1,6 +1,6 @@
 <?php
 
-namespace Models;
+namespace Tests\Unit\Models;
 
 use App\Http\Filters\UserFilter;
 use App\Models\Order;

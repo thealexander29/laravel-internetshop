@@ -28,12 +28,12 @@ class Banner extends Model
         'created_at',
         'updated_at',
     ];
-    const TYPE_MAIN = 'main';
-    const TYPE_TILE = 'tile';
-    const TYPE_SECTION = 'section';
-    const TYPE_NEW_ITEM = 'new_item';
-    const TYPE_AUTHOR = 'author';
-    const TYPE_CATALOG = 'catalog';
+    public const TYPE_MAIN = 'main';
+    public const TYPE_TILE = 'tile';
+    public const TYPE_SECTION = 'section';
+    public const TYPE_NEW_ITEM = 'new_item';
+    public const TYPE_AUTHOR = 'author';
+    public const TYPE_CATALOG = 'catalog';
 
     protected $table = 'banners';
     protected $guarded = false;

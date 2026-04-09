@@ -14,7 +14,7 @@ class OrderProduct extends Model
     private ?ProductService $productService = null;
     private ?ProductService $emptyProductService = null;
 
-    public function initProductService(): void
+    private function initProductService(): void
     {
         $this->productService = new ProductService($this->getProduct());
     }
@@ -27,7 +27,7 @@ class OrderProduct extends Model
         return $this->productService;
     }
 
-    public function initEmptyProductService(): void
+    private function initEmptyProductService(): void
     {
         $this->emptyProductService = new ProductService();
     }
