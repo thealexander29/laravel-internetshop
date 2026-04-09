@@ -48,6 +48,19 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $guarded = false;
     private ?UserService $userService = null;
 
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password'          => 'hashed',
+        ];
+    }
+
     private function initService(): void
     {
         $this->userService = new UserService($this);
@@ -121,19 +134,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return in_array($this->role, [self::ROLE_MANAGER, self::ROLE_ADMIN, self::ROLE_SUPERADMIN], true) !== false;
     }
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
-    }
-
     public function increaseBalance(int $balance): bool
     {
         return $this->update([
@@ -161,8 +161,12 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getSubscriptionTitlesAttribute(): string
     {
         $subscriptionTitles = [];
-        foreach ($this->getSubscriptions() as $subscription) {
-            $subscriptionTitles[] = $subscription->title;
+        $subscriptions = $this->getSubscriptions()->toArray();
+        $subscriptionTypes = $this->getSubscriptionTypes()->toArray();
+        foreach ($subscriptionTypes as $code => $title) {
+            if (empty($subscriptions[$code]) === false) {
+                $subscriptionTitles[] = $title;
+            }
         }
         return implode(', ', $subscriptionTitles);
     }
