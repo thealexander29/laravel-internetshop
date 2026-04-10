@@ -144,9 +144,10 @@ class MenuService extends BaseService implements MenuServiceInterface
         try {
             DB::beginTransaction();
             $menu = Menu::query()->create($this->getMenuFormData());
-            if ($menu) {
-                $this->setMenu($menu);
+            if (empty($menu)) {
+                throw new Exception('Не удалось выполнить store');
             }
+            $this->setMenu($menu);
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -165,7 +166,9 @@ class MenuService extends BaseService implements MenuServiceInterface
         $relationsBefore = $this->getRelations($menu);
         try {
             DB::beginTransaction();
-            $menu->update($this->getMenuFormData());
+            if ($menu->update($this->getMenuFormData()) === false) {
+                throw new Exception('Не удалось выполнить update');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -187,7 +190,9 @@ class MenuService extends BaseService implements MenuServiceInterface
         $idBefore = $menu->id;
         try {
             DB::beginTransaction();
-            $menu->delete();
+            if ($menu->delete() === false) {
+                throw new Exception('Не удалось выполнить delete');
+            }
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();

@@ -523,7 +523,15 @@ class ProductService extends BaseService implements ProductServiceInterface
         $categoryService = new CategoryService();
         $category = $categoryService->getCategoryById($categoryId);
         if (empty($category)) {
-            return [];
+            return [
+                'categories' => [],
+                'colors'     => [],
+                'tags'       => [],
+                'price'      => [
+                    'max' => $this->getDefaultMaxPrice(),
+                    'min' => $this->getDefaultMinPrice(),
+                ],
+            ];
         }
         $products = $category->getAllActiveProducts();
         $prices = $this->getProductAttributeValues($products, 'price');

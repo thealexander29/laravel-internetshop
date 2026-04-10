@@ -8,7 +8,6 @@ use App\Services\User\AuthService;
 use App\Services\User\UserDataService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 class RegisterController extends BaseController
 {
@@ -21,12 +20,6 @@ class RegisterController extends BaseController
             return $this->sendSuccessResponse(
                 self::HTTP_STATUS_CREATED,
                 data: $authService->makeTokenData()
-            );
-        } catch (ValidationException $exception) {
-            return $this->sendErrorResponse(
-                self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
-                'Не заполнены обязательные поля',
-                errors: $exception->errors()
             );
         } catch (\Exception $exception) {
             Log::error('Ошибка при регистрации: ' . $exception->getMessage());

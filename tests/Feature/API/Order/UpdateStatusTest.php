@@ -47,7 +47,11 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals('sent_courier', $updatedOrder->status);
         Mail::assertSent(function (UpdateStatusMail $updateStatusMail) use ($updatedOrder) {
             return $updateStatusMail->hasTo($updatedOrder->contact->email)
-                && $updateStatusMail->hasSubject('Изменение статуса заказа');
+                && $updateStatusMail->hasSubject('Изменение статуса заказа')
+                && $updateStatusMail->assertSeeInText("Заказ #{$updatedOrder->id} обновлен.")
+                && $updateStatusMail->assertSeeInText($updatedOrder->statusTitle)
+                && $updateStatusMail->assertSeeInText($updatedOrder->paymentStatusTitle)
+                && $updateStatusMail->assertSeeInHtml('/personal');
         });
     }
 
@@ -191,7 +195,11 @@ class UpdateStatusTest extends TestCase
         $this->assertEquals('not_paid', $updatedOrder->payment_status);
         Mail::assertSent(function (UpdateStatusMail $updateStatusMail) use ($updatedOrder) {
             return $updateStatusMail->hasTo($updatedOrder->contact->email)
-                && $updateStatusMail->hasSubject('Изменение статуса заказа');
+                && $updateStatusMail->hasSubject('Изменение статуса заказа')
+                && $updateStatusMail->assertSeeInText("Заказ #{$updatedOrder->id} обновлен.")
+                && $updateStatusMail->assertSeeInText($updatedOrder->statusTitle)
+                && $updateStatusMail->assertSeeInText($updatedOrder->paymentStatusTitle)
+                && $updateStatusMail->assertSeeInHtml('/personal');
         });
     }
 

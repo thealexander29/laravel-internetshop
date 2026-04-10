@@ -18,10 +18,6 @@ class LogoutController extends BaseController
                 $authService->deleteTokens();
                 return $this->sendSuccessResponse();
             }
-            return $this->sendErrorResponse(
-                self::HTTP_STATUS_UNAUTHORIZED,
-                'Пользователь не авторизован'
-            );
         } catch (\Exception $e) {
             Log::error('Ошибка выхода из авторизации: ' . $e->getMessage());
             return $this->sendErrorResponse(

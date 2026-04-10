@@ -227,7 +227,9 @@ class RegisterTest extends TestCase
         app()->call([new RegisterJob($user), 'handle']);
         Mail::assertSent(function (RegisterMail $registerMail) use ($email) {
             return $registerMail->hasTo($email)
-                && $registerMail->hasSubject('Благодарим за регистрацию!');
+                && $registerMail->hasSubject('Благодарим за регистрацию!')
+                && $registerMail->assertSeeInText('Вы были зарегистрированы на нашем сайте.')
+                && $registerMail->assertSeeInHtml(config('app.url'));
         });
     }
 }

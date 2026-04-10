@@ -364,7 +364,11 @@ class ProductTest extends TestCase
     public function test_a_product_can_get_image_url_attribute(): void
     {
         $product = Product::factory()->create();
+        $product2 = Product::factory()->create([
+            'preview_image' => null,
+        ]);
         $this->assertEquals(url("storage/{$product->preview_image}"), $product->imageUrl);
+        $this->assertEquals(url('assets/images/no_image.jpg'), $product2->imageUrl);
     }
 
     public function test_a_product_can_get_average_rating(): void

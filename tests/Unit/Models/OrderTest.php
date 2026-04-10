@@ -455,11 +455,32 @@ class OrderTest extends TestCase
     public function test_an_order_can_check_is_valid_attribute(): void
     {
         User::factory()->create();
-        $shipping = Shipping::factory()->create(['code' => 'pickup']);
-        $payment = Payment::factory()->create(['code' => 'cod']);
+        $shippingPickup = Shipping::factory()->create(['code' => 'pickup']);
+        $shippingClick = Shipping::factory()->create(['code' => 'click']);
+        $shippingTest = Shipping::factory()->create(['code' => 'test_shipping']);
+        $paymentCod = Payment::factory()->create(['code' => 'cod']);
+        $paymentTest = Payment::factory()->create(['code' => 'test_payment']);
         $order = Order::factory()->create([
-            'shipping_id'    => $shipping->id,
-            'payment_id'     => $payment->id,
+            'shipping_id'    => $shippingPickup->id,
+            'payment_id'     => $paymentCod->id,
+            'status'         => 'created',
+            'payment_status' => 'not_paid',
+        ]);
+        $orderWithInvalidPayment = Order::factory()->create([
+            'shipping_id'    => $shippingClick->id,
+            'payment_id'     => $paymentCod->id,
+            'status'         => 'created',
+            'payment_status' => 'not_paid',
+        ]);
+        $orderWithInvalidCart = Order::factory()->create([
+            'shipping_id'    => $shippingPickup->id,
+            'payment_id'     => $paymentCod->id,
+            'status'         => 'created',
+            'payment_status' => 'not_paid',
+        ]);
+        $orderWithInvalidShippingAndPayment = Order::factory()->create([
+            'shipping_id'    => $shippingTest->id,
+            'payment_id'     => $paymentTest->id,
             'status'         => 'created',
             'payment_status' => 'not_paid',
         ]);
@@ -470,18 +491,23 @@ class OrderTest extends TestCase
                 'order_id'   => $order->id,
                 'product_id' => $productId,
             ]);
+            OrderProduct::factory()->create([
+                'order_id'   => $orderWithInvalidPayment->id,
+                'product_id' => $productId,
+            ]);
+            OrderProduct::factory()->create([
+                'order_id'   => $orderWithInvalidShippingAndPayment->id,
+                'product_id' => $productId,
+            ]);
         }
         OrderContact::factory()->create(['order_id' => $order->id]);
-        $shipping2 = Shipping::factory()->create(['code' => 'test_shipping']);
-        $payment2 = Payment::factory()->create(['code' => 'test_payment']);
-        $order2 = Order::factory()->create([
-            'shipping_id'    => $shipping2->id,
-            'payment_id'     => $payment2->id,
-            'status'         => 'created',
-            'payment_status' => 'not_paid',
-        ]);
+        OrderContact::factory()->create(['order_id' => $orderWithInvalidPayment->id]);
+        OrderContact::factory()->create(['order_id' => $orderWithInvalidCart->id]);
+        OrderContact::factory()->create(['order_id' => $orderWithInvalidShippingAndPayment->id]);
         $this->assertTrue($order->isValid);
-        $this->assertFalse($order2->isValid);
+        $this->assertFalse($orderWithInvalidPayment->isValid);
+        $this->assertFalse($orderWithInvalidCart->isValid);
+        $this->assertFalse($orderWithInvalidShippingAndPayment->isValid);
     }
 
     public function test_an_order_can_get_error_attribute(): void

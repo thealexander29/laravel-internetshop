@@ -76,6 +76,7 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
             if (empty($subscriptionType)) {
                 throw new Exception('Не удалось выполнить store');
             }
+            $this->setSubscriptionType($subscriptionType);
             DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
@@ -87,8 +88,9 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         return $subscriptionType;
     }
 
-    public function updateSubscriptionType(SubscriptionType $subscriptionType, array $data): bool
+    public function updateSubscriptionType(array $data): bool
     {
+        $subscriptionType = $this->getSubscriptionType();
         $codeBefore = $subscriptionType->code;
         try {
             DB::beginTransaction();
@@ -108,8 +110,9 @@ class SubscriptionTypeService extends BaseService implements SubscriptionTypeSer
         return true;
     }
 
-    public function deleteSubscriptionType(SubscriptionType $subscriptionType): bool
+    public function deleteSubscriptionType(): bool
     {
+        $subscriptionType = $this->getSubscriptionType();
         $idBefore = $subscriptionType->id;
         $codeBefore = $subscriptionType->code;
         try {

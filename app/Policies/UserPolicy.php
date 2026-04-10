@@ -46,22 +46,6 @@ class UserPolicy
         return $user->isSuperAdmin() || $this->isAuthorizedUser($user, $model);
     }
 
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, User $model): bool
-    {
-        return $user->isSuperAdmin() || $this->isAuthorizedUser($user, $model);
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, User $model): bool
-    {
-        return $user->isSuperAdmin() || $this->isAuthorizedUser($user, $model);
-    }
-
     public function canSetRole(User $user): bool
     {
         return $user->isSuperAdmin();

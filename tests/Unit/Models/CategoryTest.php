@@ -120,13 +120,28 @@ class CategoryTest extends TestCase
     public function test_a_category_can_get_image_url_attribute(): void
     {
         $category = Category::factory()->create();
+        $category2 = Category::factory()->create([
+            'parent_id'     => null,
+            'preview_image' => null,
+        ]);
         $this->assertEquals(url("storage/{$category->preview_image}"), $category->imageUrl);
+        $this->assertEquals(url('assets/images/no_image.jpg'), $category2->imageUrl);
     }
 
     public function test_a_category_can_get_background_image_url_attribute(): void
     {
         $category = Category::factory()->create();
+        $childCategory = Category::factory()->create([
+            'parent_id'        => $category->id,
+            'background_image' => null,
+        ]);
+        $category2 = Category::factory()->create([
+            'parent_id'        => null,
+            'background_image' => null,
+        ]);
         $this->assertEquals(url("storage/{$category->background_image}"), $category->backgroundImageUrl);
+        $this->assertEquals(url("storage/{$category->background_image}"), $childCategory->backgroundImageUrl);
+        $this->assertEquals(url('assets/images/no_background_image.png'), $category2->backgroundImageUrl);
     }
 
     public function test_a_category_has_banners(): void

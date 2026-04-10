@@ -11,6 +11,7 @@ use App\Services\Traits\WithErrors;
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail as FacadeMail;
 
 class MailService extends BaseService implements MailServiceInterface
 {
@@ -123,12 +124,8 @@ class MailService extends BaseService implements MailServiceInterface
 
     private function sendMail(Mail $mail, Subscription $subscription, SubscriptionType $subscriptionType): bool
     {
-        $email = $subscription->email;
-        if (empty($email)) {
-            return false;
-        }
         $sendMail = new SendMail($mail, $subscription, $subscriptionType);
-        \Illuminate\Support\Facades\Mail::to($email)->send($sendMail);
+        FacadeMail::to($subscription->email)->send($sendMail);
         return true;
     }
 

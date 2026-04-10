@@ -36,9 +36,6 @@ class ProductFilter extends EntityFilter
 
     protected function keyword(Builder $builder, string $value): void
     {
-        if (empty($value)) {
-            return;
-        }
         $builder->whereAny([
             'title',
             'description',

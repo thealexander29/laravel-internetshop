@@ -3,7 +3,6 @@
 namespace App\Http\Filters\API;
 
 use App\Http\Filters\AbstractFilter;
-use App\Models\Category;
 use App\Services\Category\CategoryService;
 use App\Services\Product\ProductService;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,9 +32,6 @@ class ProductFilter extends AbstractFilter
 
     protected function keyword(Builder $builder, string $value): void
     {
-        if (empty($value)) {
-            return;
-        }
         $builder->whereAny([
             'title',
             'description',
@@ -55,7 +51,7 @@ class ProductFilter extends AbstractFilter
         $categoryService = new CategoryService();
         foreach ($values as $value) {
             $categoryId = (int)$value;
-            if (empty($categoryId)) {
+            if (empty($categoryId) || $categoryId < 0) {
                 continue;
             }
             $category = $categoryService->getCategoryById($categoryId);

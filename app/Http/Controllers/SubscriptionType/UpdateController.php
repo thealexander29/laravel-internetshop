@@ -13,8 +13,8 @@ class UpdateController extends Controller
     public function __invoke(UpdateRequest $request, SubscriptionType $subscriptionType): RedirectResponse
     {
         $data = $request->validated();
-        $allSubscriptionTypesService = new SubscriptionTypeService();
-        $allSubscriptionTypesService->updateSubscriptionType($subscriptionType, $data);
+        $allSubscriptionTypesService = new SubscriptionTypeService($subscriptionType);
+        $allSubscriptionTypesService->updateSubscriptionType($data);
         return redirect()->route('subscription_type.show', compact('subscriptionType'));
     }
 }

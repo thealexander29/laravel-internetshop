@@ -333,6 +333,35 @@ class IndexTest extends TestCase
         $response->assertJsonValidationErrors('categories');
     }
 
+    public function test_a_product_index_with_not_available_categories_cannot_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create(['title' => 'Test category', 'parent_id' => null, 'active' => true]);
+        $anotherCategory = Category::factory()->create([
+            'title' => 'Test another category',
+            'parent_id' => null,
+            'active' => false,
+        ]);
+        $product = Product::factory()->create([
+            'title'       => 'Test product',
+            'category_id' => $category->id,
+            'active'      => true,
+        ]);
+        $anotherProduct = Product::factory()->create([
+            'title'       => 'Test another product',
+            'category_id' => $anotherCategory->id,
+            'active'      => true,
+        ]);
+        $this->assertNotEquals($product->category_id, $anotherProduct->category_id);
+        $data = [
+            'categories' => [0, -1, 10, $anotherCategory->id],
+        ];
+        $response = $this->postJson($this->getIndexUri(), $data);
+        $response->assertOk();
+        $response->assertJsonMissing(['title' => $product->title]);
+        $response->assertJsonMissing(['title' => $anotherProduct->title]);
+    }
+
     public function test_a_product_index_with_tags_can_be_viewed(): void
     {
         $this->withoutExceptionHandling();

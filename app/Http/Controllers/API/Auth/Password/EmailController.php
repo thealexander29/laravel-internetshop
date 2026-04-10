@@ -17,10 +17,6 @@ class EmailController extends BaseController
             if (Password::sendResetLink($request->only('email'))) {
                 return $this->sendSuccessResponse(message: 'Письмо для сброса пароля успешно отправлено');
             }
-            return $this->sendErrorResponse(
-                self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
-                'Неверный Email.'
-            );
         } catch (\Exception $exception) {
             Log::error('Ошибка при отправке письма для сброса пароля: ' . $exception->getMessage());
             return $this->sendErrorResponse(

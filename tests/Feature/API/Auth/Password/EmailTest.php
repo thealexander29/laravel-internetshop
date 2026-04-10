@@ -3,8 +3,11 @@
 namespace Tests\Feature\API\Auth\Password;
 
 use App\Models\User;
+use App\Services\BaseService;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 class EmailTest extends TestCase
@@ -25,7 +28,14 @@ class EmailTest extends TestCase
             $data
         );
         $response->assertOk();
-        Notification::assertSentTo([$user], ResetPassword::class);
+        Notification::assertSentTo([$user], function (ResetPassword $notification) use ($user) {
+            Mail::fake();
+            $mail = $notification->toMail($user);
+            $baseService = new BaseService();
+            $url = "{$baseService->getResetPasswordSiteUrl()}/{$notification->token}?email={$user->email}";
+            $this->assertEquals($url, $mail->actionUrl);
+            return true;
+        });
     }
 
     public function test_an_auth_password_cannot_be_sent_by_auth_user(): void

@@ -15,15 +15,11 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
 {
     private const REDIS_KEY = 'product_review';
     private ?ProductReview $productReview = null;
-    private ?Product $product = null;
 
-    public function __construct(?ProductReview $productReview = null, Product $product = null)
+    public function __construct(?ProductReview $productReview = null)
     {
         if ($productReview) {
             $this->setProductReview($productReview);
-        }
-        if ($product) {
-            $this->setProduct($product);
         }
     }
 
@@ -35,16 +31,6 @@ class ProductReviewService extends BaseService implements ProductReviewServiceIn
     private function setProductReview(ProductReview $productReview): void
     {
         $this->productReview = $productReview;
-    }
-
-    private function getProduct(): ?Product
-    {
-        return $this->product;
-    }
-
-    private function setProduct(Product $product): void
-    {
-        $this->product = $product;
     }
 
     private function getIndexCacheKey(): string

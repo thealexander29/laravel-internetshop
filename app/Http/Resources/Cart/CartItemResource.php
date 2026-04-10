@@ -16,14 +16,8 @@ class CartItemResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $result = [];
-        if (isset($this['order_product'])) {
-            $result['order_product'] = new OrderProductResource($this['order_product']);
-        }
-        if (isset($this['product'])) {
-            $result['product'] = new ShowProductResource($this['product']);
-        }
-        return array_merge($result, [
+        return [
+            'product'         => isset($this['product']) ? new ShowProductResource($this['product']) : null,
             'quantity'        => $this['quantity'] ?? null,
             'sub_total'       => $this['sub_total'] ?? null,
             'discount'        => $this['discount'] ?? null,
@@ -31,6 +25,6 @@ class CartItemResource extends JsonResource
             'print_sub_total' => $this['print_sub_total'] ?? null,
             'print_discount'  => $this['print_discount'] ?? null,
             'print_total'     => $this['print_total'] ?? null,
-        ]);
+        ];
     }
 }

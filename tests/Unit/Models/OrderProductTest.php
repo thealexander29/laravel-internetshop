@@ -110,12 +110,20 @@ class OrderProductTest extends TestCase
             'payment_status' => 'not_paid',
         ]);
         $createdProduct = Product::factory()->create();
+        $createdProduct2 = Product::factory()->create();
         $product = Product::find($createdProduct->id);
+        $product2 = Product::find($createdProduct2->id);
         $orderProduct = OrderProduct::factory()->create([
             'order_id'   => $order->id,
             'product_id' => $product->id,
         ]);
+        $orderProduct2 = OrderProduct::factory()->create([
+            'order_id'      => $order->id,
+            'product_id'    => $product2->id,
+            'preview_image' => null,
+        ]);
         $this->assertEquals(url("storage/{$orderProduct->preview_image}"), $orderProduct->imageUrl);
+        $this->assertEquals(url('assets/images/no_image.jpg'), $orderProduct2->imageUrl);
     }
 
     public function test_an_order_product_can_get_show_url_attribute(): void

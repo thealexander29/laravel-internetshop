@@ -9,7 +9,6 @@ use App\Services\User\UserDataService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 class LoginController extends BaseController
 {
@@ -27,12 +26,6 @@ class LoginController extends BaseController
             $authService = new AuthService(new UserDataService($data));
             return $this->sendSuccessResponse(
                 data: $authService->makeTokenData()
-            );
-        } catch (ValidationException $exception) {
-            return $this->sendErrorResponse(
-                self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
-                'Не заполнены обязательные поля',
-                errors: $exception->errors()
             );
         } catch (\Exception $exception) {
             Log::error('Ошибка при авторизации: ' . $exception->getMessage());

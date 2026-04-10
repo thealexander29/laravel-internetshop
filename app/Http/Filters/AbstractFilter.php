@@ -22,17 +22,11 @@ abstract class AbstractFilter implements FilterInterface
 
     protected function string(Builder $builder, string $value, string $key): void
     {
-        if (empty($value)) {
-            return;
-        }
         $builder->where($key, $value);
     }
 
     protected function stringLike(Builder $builder, string $value, string $key): void
     {
-        if (empty($value)) {
-            return;
-        }
         $builder->where($key, 'like', "%{$value}%");
     }
 

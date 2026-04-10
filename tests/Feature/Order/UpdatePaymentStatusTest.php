@@ -200,7 +200,11 @@ class UpdatePaymentStatusTest extends TestCase
         $this->assertEquals($balance - $total, $updatedUser->balance);
         Mail::assertSent(function (UpdateStatusMail $updateStatusMail) use ($updatedOrder) {
             return $updateStatusMail->hasTo($updatedOrder->contact->email)
-                && $updateStatusMail->hasSubject('Изменение статуса заказа');
+                && $updateStatusMail->hasSubject('Изменение статуса заказа')
+                && $updateStatusMail->assertSeeInText("Заказ #{$updatedOrder->id} обновлен.")
+                && $updateStatusMail->assertSeeInText($updatedOrder->statusTitle)
+                && $updateStatusMail->assertSeeInText($updatedOrder->paymentStatusTitle)
+                && $updateStatusMail->assertSeeInHtml('/personal');
         });
     }
 

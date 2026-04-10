@@ -41,11 +41,7 @@ interface BaseServiceInterface
 
     public function prepareSiteVerifyUrl(string $url): string;
 
-    public function getResetPasswordApiUrl(): string;
-
     public function getResetPasswordSiteUrl(): string;
-
-    public function prepareSiteResetPasswordUrl(string $url): string;
 
     public function getPrintPrice(float $price): string;
 

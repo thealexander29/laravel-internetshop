@@ -61,9 +61,4 @@ class WishlistService implements WishlistServiceInterface
     {
         return $this->wishlist;
     }
-
-    public function isValid(): bool
-    {
-        return empty($this->wishlist) === false;
-    }
 }

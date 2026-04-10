@@ -4,7 +4,7 @@ namespace App\Http\Filters;
 
 use Illuminate\Database\Eloquent\Builder;
 
-class EntityFilter extends AbstractFilter
+abstract class EntityFilter extends AbstractFilter
 {
     const FILTER_CALLBACK_NAMES = [
         'id',
@@ -14,15 +14,6 @@ class EntityFilter extends AbstractFilter
         'created_at',
         'updated_at',
     ];
-
-    protected function getCallbacks(): array
-    {
-        $callbacks = [];
-        foreach (self::FILTER_CALLBACK_NAMES as $callbackName) {
-            $callbacks[$callbackName] = [$this, $callbackName];
-        }
-        return $callbacks;
-    }
 
     protected function id(Builder $builder, string $value): void
     {

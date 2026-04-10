@@ -132,19 +132,9 @@ class BaseService implements BaseServiceInterface
         return str_replace($this->getVerifyApiUrl(), $this->getVerifySiteUrl(), $url);
     }
 
-    public function getResetPasswordApiUrl(): string
-    {
-        return $this->getAdminUrl() . $this->getConfig()['reset_password_api_path'] ?? '';
-    }
-
     public function getResetPasswordSiteUrl(): string
     {
         return $this->getSiteUrl() . $this->getConfig()['reset_password_site_path'] ?? '';
-    }
-
-    public function prepareSiteResetPasswordUrl(string $url): string
-    {
-        return str_replace($this->getResetPasswordApiUrl(), $this->getResetPasswordSiteUrl(), $url);
     }
 
     public function getPrintPrice(float $price): string
@@ -198,9 +188,6 @@ class BaseService implements BaseServiceInterface
     protected function refreshModels(array $relation): void
     {
         foreach ($relation['models'] as $model) {
-            if (empty($model)) {
-                continue;
-            }
             $this->refreshModel($relation, $model);
         }
     }

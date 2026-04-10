@@ -95,6 +95,66 @@ class FilterListTest extends TestCase
         ]);
     }
 
+    public function test_a_product_filter_list_with_empty_category_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create(['parent_id' => null, 'active' => true]);
+        $data = [
+            'category_id' => $category->id,
+        ];
+        $response = $this->postJson($this->getFilterListUri(), $data);
+        $response->assertOk();
+        $response->assertExactJson([
+            'categories' => [],
+            'colors'     => [],
+            'tags'       => [],
+            'price'      => [
+                'max' => 99999,
+                'min' => 0,
+            ],
+        ]);
+    }
+
+    public function test_a_product_filter_list_with_invalid_type_of_category_cannot_be_viewed(): void
+    {
+        $data = [
+            'category_id' => 'test',
+        ];
+        $response = $this->postJson($this->getFilterListUri(), $data);
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('category_id');
+    }
+
+    public function test_a_product_filter_list_with_invalid_value_of_category_cannot_be_viewed(): void
+    {
+        $data = [
+            'category_id' => 10,
+        ];
+        $response = $this->postJson($this->getFilterListUri(), $data);
+        $response->assertUnprocessable();
+        $response->assertJsonValidationErrors('category_id');
+    }
+
+    public function test_a_product_filter_list_with_not_available_category_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $category = Category::factory()->create(['parent_id' => null, 'active' => false]);
+        $data = [
+            'category_id' => $category->id,
+        ];
+        $response = $this->postJson($this->getFilterListUri(), $data);
+        $response->assertOk();
+        $response->assertExactJson([
+            'categories' => [],
+            'colors'     => [],
+            'tags'       => [],
+            'price'      => [
+                'max' => 99999,
+                'min' => 0,
+            ],
+        ]);
+    }
+
     public function test_a_product_filter_list_can_be_cached(): void
     {
         $this->withoutExceptionHandling();

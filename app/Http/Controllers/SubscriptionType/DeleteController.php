@@ -11,8 +11,8 @@ class DeleteController extends Controller
 {
     public function __invoke(SubscriptionType $subscriptionType): RedirectResponse
     {
-        $allSubscriptionTypesService = new SubscriptionTypeService();
-        $allSubscriptionTypesService->deleteSubscriptionType($subscriptionType);
+        $allSubscriptionTypesService = new SubscriptionTypeService($subscriptionType);
+        $allSubscriptionTypesService->deleteSubscriptionType();
         return redirect()->route('subscription_type.index');
     }
 }

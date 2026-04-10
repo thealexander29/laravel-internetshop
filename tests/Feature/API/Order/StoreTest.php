@@ -1126,9 +1126,11 @@ class StoreTest extends TestCase
         $order = Order::query()->first();
         Queue::assertPushed(StoreJob::class, 1);
         app()->call([new StoreJob($order, $contactEmail), 'handle']);
-        Mail::assertSent(function (StoreMail $storeMail) use ($contactEmail) {
+        Mail::assertSent(function (StoreMail $storeMail) use ($contactEmail, $order) {
             return $storeMail->hasTo($contactEmail)
-                && $storeMail->hasSubject('Оформление заказа');
+                && $storeMail->hasSubject('Оформление заказа')
+                && $storeMail->assertSeeInText("Заказ #{$order->id} успешно оформлен!")
+                && $storeMail->assertSeeInHtml('/personal');
         });
     }
 }
