@@ -3,7 +3,26 @@
 namespace App\Http\Requests\API\Product;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "ProductTabsRequest",
+    title: "Фильтрация табов продуктов",
+    required: ["types"],
+    properties: [
+        new OA\Property(
+            property: "tabs",
+            description: "Табы",
+            type: "array",
+            items: new OA\Items(type: "string"),
+            example: [
+                "new",
+                "hit",
+                "sale",
+            ]
+        ),
+    ]
+)]
 class TabsRequest extends FormRequest
 {
     /**

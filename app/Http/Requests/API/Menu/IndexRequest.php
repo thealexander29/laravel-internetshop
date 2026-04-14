@@ -3,7 +3,27 @@
 namespace App\Http\Requests\API\Menu;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "MenuIndexRequest",
+    title: "Фильтрация списка меню",
+    required: ["types"],
+    properties: [
+        new OA\Property(
+            property: "types",
+            description: "Типы меню",
+            type: "array",
+            items: new OA\Items(type: "string"),
+            example: [
+                "catalog",
+                "header",
+                "footer_useful",
+                "footer_information",
+            ]
+        ),
+    ]
+)]
 class IndexRequest extends FormRequest
 {
     /**

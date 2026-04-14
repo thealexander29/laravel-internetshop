@@ -3,7 +3,15 @@
 namespace App\Http\Requests\API\Product;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "ProductFilterRequest",
+    title: "Выборка параметров для фильтрации продуктов",
+    properties: [
+        new OA\Property(property: "category_id", description: "ID категории", type: "integer", example: 2),
+    ]
+)]
 class FilterRequest extends FormRequest
 {
     /**

@@ -1,0 +1,1867 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Documentation",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/banners": {
+            "post": {
+                "tags": [
+                    "Banner"
+                ],
+                "summary": "Получить список баннеров",
+                "operationId": "ed559d7f5ce85c3f9596f9a3f60de253",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/BannerIndexRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/BannerResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity"
+                    }
+                }
+            }
+        },
+        "/api/categories": {
+            "get": {
+                "tags": [
+                    "Category"
+                ],
+                "summary": "Получить дерево категорий",
+                "operationId": "de8d0b29e72a67c37427b380c82d416a",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TreeCategoryResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/categories/{code}": {
+            "get": {
+                "tags": [
+                    "Category"
+                ],
+                "summary": "Получить дерево категории",
+                "operationId": "49e171faabcdd059c3fd1c30776ee601",
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "description": "Код категории",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TreeCategoryResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    }
+                }
+            }
+        },
+        "/api/menus/catalog": {
+            "post": {
+                "tags": [
+                    "Menu"
+                ],
+                "summary": "Получить дерево меню категорий",
+                "operationId": "07b66a89c19dfbbb9e7140a2b732b8cb",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TreeCatalogResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/menus": {
+            "post": {
+                "tags": [
+                    "Menu"
+                ],
+                "summary": "Получить дерево пунктов меню",
+                "operationId": "1da1149798647e5554e565de873da4ae",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MenuIndexRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TreeMenuResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity"
+                    }
+                }
+            }
+        },
+        "/api/pages/{code}": {
+            "get": {
+                "tags": [
+                    "Page"
+                ],
+                "summary": "Получить информацию по странице сайта",
+                "operationId": "3769dac0045e633ee0f6242a0365c38e",
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "description": "Код страницы",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PageResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    }
+                }
+            }
+        },
+        "/api/products/filters": {
+            "post": {
+                "tags": [
+                    "Product"
+                ],
+                "summary": "Получить список значений для фильтрации продуктов",
+                "operationId": "5db281f781c04ea6dd0531a862b08313",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductFilterRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FilterListResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity"
+                    }
+                }
+            }
+        },
+        "/api/products": {
+            "post": {
+                "tags": [
+                    "Product"
+                ],
+                "summary": "Получить список продуктов",
+                "operationId": "76bae8ba8998c6c767bd416e299513da",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductIndexRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/IndexProductResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "example": 4
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "example": 10
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "example": 40
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "links": {
+                                            "properties": {
+                                                "first": {
+                                                    "type": "string",
+                                                    "example": "http://laravel-internetshop/api/products?page=1"
+                                                },
+                                                "last": {
+                                                    "type": "string",
+                                                    "example": "http://laravel-internetshop/api/products?page=4"
+                                                },
+                                                "prev": {
+                                                    "type": "string",
+                                                    "example": "http://laravel-internetshop/api/products?page=1",
+                                                    "nullable": true
+                                                },
+                                                "next": {
+                                                    "type": "string",
+                                                    "example": "http://laravel-internetshop/api/products?page=3"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity"
+                    }
+                }
+            }
+        },
+        "/api/products/{sku}": {
+            "get": {
+                "tags": [
+                    "Product"
+                ],
+                "summary": "Получить карточку продукта",
+                "operationId": "557d157190d5f1e2714860adae43805f",
+                "parameters": [
+                    {
+                        "name": "sku",
+                        "in": "path",
+                        "description": "SKU продукта",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ShowProductResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    }
+                }
+            }
+        },
+        "/api/products/sorts": {
+            "get": {
+                "tags": [
+                    "Product"
+                ],
+                "summary": "Получить список значений для сортировки продуктов",
+                "operationId": "48c2a560eba7d9fef5c420724d4da40d",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "sort-asc": {
+                                            "type": "string",
+                                            "example": "По популярности"
+                                        },
+                                        "title-asc": {
+                                            "type": "string",
+                                            "example": "По алфавиту"
+                                        },
+                                        "price-asc": {
+                                            "type": "string",
+                                            "example": "По возрастанию цены"
+                                        },
+                                        "price-desc": {
+                                            "type": "string",
+                                            "example": "По убыванию цены"
+                                        },
+                                        "id-desc": {
+                                            "type": "string",
+                                            "example": "По новизне"
+                                        },
+                                        "count-desc": {
+                                            "type": "string",
+                                            "example": "По количеству на складе"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/products/tabs": {
+            "post": {
+                "tags": [
+                    "Product"
+                ],
+                "summary": "Получить список табов продуктов",
+                "operationId": "7a14380f23c039978d4143f6c12e76d9",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductTabsRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TabsResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "BannerIndexRequest": {
+                "title": "Фильтрация списка баннеров",
+                "required": [
+                    "types"
+                ],
+                "properties": {
+                    "types": {
+                        "description": "Типы баннеров",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "main",
+                            "tile",
+                            "section",
+                            "new_item",
+                            "author",
+                            "catalog"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "MenuIndexRequest": {
+                "title": "Фильтрация списка меню",
+                "required": [
+                    "types"
+                ],
+                "properties": {
+                    "types": {
+                        "description": "Типы меню",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "catalog",
+                            "header",
+                            "footer_useful",
+                            "footer_information"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "ProductFilterRequest": {
+                "title": "Выборка параметров для фильтрации продуктов",
+                "properties": {
+                    "category_id": {
+                        "description": "ID категории",
+                        "type": "integer",
+                        "example": 2
+                    }
+                },
+                "type": "object"
+            },
+            "ProductIndexRequest": {
+                "title": "Фильтрация списка продуктов",
+                "properties": {
+                    "keyword": {
+                        "description": "Поиск",
+                        "type": "string",
+                        "example": "Синие"
+                    },
+                    "categories": {
+                        "description": "Категории",
+                        "type": "array",
+                        "items": {
+                            "type": "int"
+                        },
+                        "example": [
+                            1,
+                            2
+                        ]
+                    },
+                    "colors": {
+                        "description": "Цвета",
+                        "type": "array",
+                        "items": {
+                            "type": "int"
+                        },
+                        "example": [
+                            1,
+                            2
+                        ]
+                    },
+                    "tags": {
+                        "description": "Теги",
+                        "type": "array",
+                        "items": {
+                            "type": "int"
+                        },
+                        "example": [
+                            1,
+                            2
+                        ]
+                    },
+                    "prices": {
+                        "description": "Диапазон цен",
+                        "type": "array",
+                        "items": {
+                            "type": "int"
+                        },
+                        "example": [
+                            100,
+                            1000
+                        ]
+                    },
+                    "new": {
+                        "description": "Новинка",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "hit": {
+                        "description": "Хит",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "sale": {
+                        "description": "Со скидкой",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "available": {
+                        "description": "В наличии",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "sort": {
+                        "description": "Сортировка",
+                        "type": "string",
+                        "example": "price-asc"
+                    },
+                    "page": {
+                        "description": "Страница",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "page_size": {
+                        "description": "Размер страницы",
+                        "type": "integer",
+                        "example": 10
+                    }
+                },
+                "type": "object"
+            },
+            "ProductTabsRequest": {
+                "title": "Фильтрация табов продуктов",
+                "required": [
+                    "types"
+                ],
+                "properties": {
+                    "tabs": {
+                        "description": "Табы",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "new",
+                            "hit",
+                            "sale"
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "BannerResource": {
+                "title": "Баннер",
+                "description": "Ресурс баннера",
+                "required": [
+                    "id",
+                    "title",
+                    "image_url"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Добро пожаловать в Магазинчик!"
+                    },
+                    "image_url": {
+                        "description": "Изображение",
+                        "type": "string",
+                        "example": "images/5aJ8UVCtkZnlMUoyCZ4APejmKjT5z3iASlrDO4lX.jpg"
+                    },
+                    "content": {
+                        "description": "Контент",
+                        "type": "string",
+                        "example": "Это новый интернет магазин на <span>Laravel</span>"
+                    },
+                    "button_text": {
+                        "description": "Текст на кнопке",
+                        "type": "string",
+                        "example": "Перейти в каталог"
+                    },
+                    "button_url": {
+                        "description": "Ссылка на кнопке",
+                        "type": "string",
+                        "example": "/catalog"
+                    },
+                    "product": {
+                        "$ref": "#/components/schemas/ShowProductResource"
+                    },
+                    "category": {
+                        "$ref": "#/components/schemas/CategoryResource"
+                    },
+                    "type": {
+                        "description": "Тип",
+                        "type": "string",
+                        "example": "main"
+                    },
+                    "active": {
+                        "description": "Активность",
+                        "type": "boolean",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "CategoryResource": {
+                "title": "Категория",
+                "description": "Ресурс категории",
+                "required": [
+                    "id",
+                    "title",
+                    "code"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 18
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Мужчинам"
+                    },
+                    "code": {
+                        "description": "Код",
+                        "type": "string",
+                        "example": "men"
+                    },
+                    "image_url": {
+                        "description": "Изображение",
+                        "type": "string",
+                        "example": "http://laravel-internetshop/storage/images/golTEPnTyAg7U9cNKerPGteL6oBoKFwIFGpHvk7u.webp"
+                    },
+                    "background_image_url": {
+                        "description": "Фоновое изображение",
+                        "type": "string",
+                        "example": "http://laravel-internetshop/storage/images/WkSFBhyyFTzU6DXXSgW0XF0LIR4bdgEemHEwR9B7.webp"
+                    },
+                    "active": {
+                        "description": "Активность",
+                        "type": "boolean",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ChildrenCategoryResource": {
+                "title": "Дочерняя категория",
+                "description": "Ресурс дочерней категории",
+                "required": [
+                    "id",
+                    "title",
+                    "code"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CategoryResource"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "ID",
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "title": {
+                                "description": "Заголовок",
+                                "type": "string",
+                                "example": "Мужские футболки"
+                            },
+                            "code": {
+                                "description": "Код",
+                                "type": "string",
+                                "example": "men_t-shirts"
+                            },
+                            "image_url": {
+                                "description": "Изображение",
+                                "type": "string",
+                                "example": "http://laravel-internetshop/storage/images/golTEPnTyAg7U9cNKerPGteL6oBoKFwIFGpHvk7u.webp"
+                            },
+                            "background_image_url": {
+                                "description": "Фоновое изображение",
+                                "type": "string",
+                                "example": "http://laravel-internetshop/storage/images/WkSFBhyyFTzU6DXXSgW0XF0LIR4bdgEemHEwR9B7.webp"
+                            },
+                            "active": {
+                                "description": "Активность",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "children": {
+                                "description": "Дочерние категории",
+                                "type": "array",
+                                "items": {
+                                    "type": "object"
+                                },
+                                "example": []
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "TreeCategoryResource": {
+                "title": "Дерево категории",
+                "description": "Ресурс дерева категории",
+                "required": [
+                    "id",
+                    "title",
+                    "code"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CategoryResource"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "ID",
+                                "type": "integer",
+                                "example": 7
+                            },
+                            "title": {
+                                "description": "Заголовок",
+                                "type": "string",
+                                "example": "Мужская одежда"
+                            },
+                            "code": {
+                                "description": "Код",
+                                "type": "string",
+                                "example": "men_clotles"
+                            },
+                            "image_url": {
+                                "description": "Изображение",
+                                "type": "string",
+                                "example": "http://laravel-internetshop/storage/images/HyVIpMOfmLAEzFAJzD1886pqc8MtfGubI9095OlV.jpg"
+                            },
+                            "background_image_url": {
+                                "description": "Фоновое изображение",
+                                "type": "string",
+                                "example": "http://laravel-internetshop/storage/images/x85zMU19nQHFJxWRVQ3iEJMd5DdWtfn5SfEnwjfH.webp"
+                            },
+                            "active": {
+                                "description": "Активность",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "parent": {
+                                "$ref": "#/components/schemas/CategoryResource"
+                            },
+                            "children": {
+                                "description": "Дочерние категории",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ChildrenCategoryResource"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ColorResource": {
+                "title": "Цвет",
+                "description": "Ресурс цвета",
+                "required": [
+                    "id",
+                    "title",
+                    "rgb_value"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Желтый"
+                    },
+                    "rgb_value": {
+                        "description": "Значение RGB",
+                        "type": "string",
+                        "example": "ffff00"
+                    }
+                },
+                "type": "object"
+            },
+            "CatalogResource": {
+                "title": "Пункт меню каталога",
+                "description": "Ресурс пункта меню",
+                "required": [
+                    "id",
+                    "title",
+                    "url",
+                    "type"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 7
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Мужская одежда"
+                    },
+                    "url": {
+                        "description": "Ссылка",
+                        "type": "string"
+                    },
+                    "code": {
+                        "description": "Код",
+                        "type": "string",
+                        "example": "men_clotles"
+                    },
+                    "type": {
+                        "description": "Тип",
+                        "type": "string",
+                        "example": "catalog"
+                    },
+                    "active": {
+                        "description": "Активность",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "entity": {
+                        "description": "Сущность",
+                        "type": "string",
+                        "example": "category"
+                    }
+                },
+                "type": "object"
+            },
+            "ChildrenCatalogResource": {
+                "title": "Дочерний пункт меню каталога",
+                "description": "Ресурс дочерних пунктов меню каталога",
+                "required": [
+                    "id",
+                    "title",
+                    "url",
+                    "type"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CatalogResource"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "ID",
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "title": {
+                                "description": "Заголовок",
+                                "type": "string",
+                                "example": "Мужские шорты"
+                            },
+                            "url": {
+                                "description": "Ссылка",
+                                "type": "string"
+                            },
+                            "code": {
+                                "description": "Код",
+                                "type": "string",
+                                "example": "men_shorts"
+                            },
+                            "type": {
+                                "description": "Тип",
+                                "type": "string",
+                                "example": "catalog"
+                            },
+                            "active": {
+                                "description": "Активность",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "entity": {
+                                "description": "Сущность",
+                                "type": "string",
+                                "example": "category"
+                            },
+                            "children": {
+                                "description": "Дочерние пункты меню",
+                                "type": "array",
+                                "items": {
+                                    "type": "object"
+                                },
+                                "example": []
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ChildrenMenuResource": {
+                "title": "Дочерний пункт меню",
+                "description": "Ресурс дочернего пункта меню",
+                "required": [
+                    "id",
+                    "title",
+                    "url",
+                    "type"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/MenuResource"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "ID",
+                                "type": "integer",
+                                "example": 10
+                            },
+                            "title": {
+                                "description": "Заголовок",
+                                "type": "string",
+                                "example": "Редактировать профиль"
+                            },
+                            "url": {
+                                "description": "Ссылка",
+                                "type": "string",
+                                "example": "/personal/edit"
+                            },
+                            "code": {
+                                "description": "Код",
+                                "type": "string"
+                            },
+                            "type": {
+                                "description": "Тип",
+                                "type": "string",
+                                "example": "footer_information"
+                            },
+                            "active": {
+                                "description": "Активность",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "entity": {
+                                "description": "Сущность",
+                                "type": "string",
+                                "example": "menu"
+                            },
+                            "children": {
+                                "description": "Дочерние пункты меню",
+                                "type": "array",
+                                "items": {
+                                    "type": "object"
+                                },
+                                "example": []
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "MenuResource": {
+                "title": "Пункт меню",
+                "description": "Ресурс пункта меню",
+                "required": [
+                    "id",
+                    "title",
+                    "url",
+                    "type"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Главная"
+                    },
+                    "url": {
+                        "description": "Ссылка",
+                        "type": "string",
+                        "example": "/"
+                    },
+                    "code": {
+                        "description": "Код",
+                        "type": "string"
+                    },
+                    "type": {
+                        "description": "Тип",
+                        "type": "string",
+                        "example": "footer_useful"
+                    },
+                    "active": {
+                        "description": "Активность",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "entity": {
+                        "description": "Сущность",
+                        "type": "string",
+                        "example": "menu"
+                    }
+                },
+                "type": "object"
+            },
+            "TreeCatalogResource": {
+                "title": "Дерево меню каталога",
+                "description": "Ресурс дерева меню каталога",
+                "required": [
+                    "id",
+                    "title",
+                    "url",
+                    "type"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CatalogResource"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "ID",
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "title": {
+                                "description": "Заголовок",
+                                "type": "string",
+                                "example": "Мужские футболки"
+                            },
+                            "url": {
+                                "description": "Ссылка",
+                                "type": "string"
+                            },
+                            "code": {
+                                "description": "Код",
+                                "type": "string",
+                                "example": "men_t-shirts"
+                            },
+                            "type": {
+                                "description": "Тип",
+                                "type": "string",
+                                "example": "catalog"
+                            },
+                            "active": {
+                                "description": "Активность",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "entity": {
+                                "description": "Сущность",
+                                "type": "string",
+                                "example": "category"
+                            },
+                            "parent": {
+                                "$ref": "#/components/schemas/CatalogResource"
+                            },
+                            "children": {
+                                "description": "Дочерние категории",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ChildrenCatalogResource"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "TreeMenuResource": {
+                "title": "Дерево пункта меню",
+                "description": "Ресурс дерева пункта меню",
+                "required": [
+                    "id",
+                    "title",
+                    "url",
+                    "type"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/MenuResource"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "ID",
+                                "type": "integer",
+                                "example": 5
+                            },
+                            "title": {
+                                "description": "Заголовок",
+                                "type": "string",
+                                "example": "Личный кабинет"
+                            },
+                            "url": {
+                                "description": "Ссылка",
+                                "type": "string",
+                                "example": "/personal"
+                            },
+                            "code": {
+                                "description": "Код",
+                                "type": "string"
+                            },
+                            "type": {
+                                "description": "Тип",
+                                "type": "string",
+                                "example": "footer_information"
+                            },
+                            "active": {
+                                "description": "Активность",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "entity": {
+                                "description": "Сущность",
+                                "type": "string",
+                                "example": "menu"
+                            },
+                            "parent": {
+                                "$ref": "#/components/schemas/MenuResource"
+                            },
+                            "children": {
+                                "description": "Дочерние пункты меню",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ChildrenMenuResource"
+                                }
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "PageResource": {
+                "title": "Страница сайта",
+                "description": "Ресурс страницы сайта",
+                "required": [
+                    "id",
+                    "title",
+                    "code"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Каталог"
+                    },
+                    "code": {
+                        "description": "Код",
+                        "type": "string",
+                        "example": "category.index"
+                    },
+                    "background_image_url": {
+                        "description": "Фоновое изображение",
+                        "type": "string",
+                        "example": "http://laravel-internetshop/storage/images/TRTWBg7hVqgFGnXbKZyF0nsbGGUxbgCGbptlAwkW.jpg"
+                    },
+                    "parent": {
+                        "description": "Родительская страница сайта",
+                        "type": "object",
+                        "example": null
+                    },
+                    "content": {
+                        "description": "Контент",
+                        "type": "string",
+                        "example": "Контент страницы"
+                    }
+                },
+                "type": "object"
+            },
+            "ProductReviewResource": {
+                "title": "Отзыв на продукт",
+                "description": "Ресурс отзыва на продукт",
+                "required": [
+                    "id",
+                    "product_id",
+                    "product",
+                    "user_name",
+                    "rating",
+                    "title",
+                    "review",
+                    "date_added"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "product_id": {
+                        "description": "ID продукта",
+                        "type": "integer",
+                        "example": 8
+                    },
+                    "product": {
+                        "$ref": "#/components/schemas/IndexProductResource"
+                    },
+                    "user_name": {
+                        "description": "Имя автора",
+                        "type": "string",
+                        "example": "Администратор магазина"
+                    },
+                    "rating": {
+                        "description": "Рейтинг",
+                        "type": "integer",
+                        "example": 4
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Хороший товар"
+                    },
+                    "review": {
+                        "description": "Отзыв",
+                        "type": "string",
+                        "example": "Полезный и удобный товар, рекомендую"
+                    },
+                    "date_added": {
+                        "description": "Дата создания",
+                        "type": "string",
+                        "example": "23.09.2025"
+                    }
+                },
+                "type": "object"
+            },
+            "FilterListResource": {
+                "title": "Параметры для фильтрации продуктов",
+                "description": "Ресурс параметров для фильтрации продуктов",
+                "properties": {
+                    "categories": {
+                        "description": "Категории",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CategoryResource"
+                        }
+                    },
+                    "colors": {
+                        "description": "Цвета",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ColorResource"
+                        }
+                    },
+                    "tags": {
+                        "description": "Теги",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TagResource"
+                        }
+                    },
+                    "price": {
+                        "description": "Цена",
+                        "properties": {
+                            "max": {
+                                "type": "integer",
+                                "example": 5000
+                            },
+                            "min": {
+                                "type": "integer",
+                                "example": 150
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "IndexProductResource": {
+                "title": "Элемент списка продукта",
+                "description": "Ресурс продукта в списке продуктов",
+                "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "content",
+                    "sku"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ProductResource"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "ID",
+                                "type": "integer",
+                                "example": 8
+                            },
+                            "title": {
+                                "description": "Заголовок",
+                                "type": "string",
+                                "example": "Футболка розовая"
+                            },
+                            "description": {
+                                "description": "Описание",
+                                "type": "string",
+                                "example": "Футболка розового цвета"
+                            },
+                            "content": {
+                                "description": "Контент",
+                                "type": "string",
+                                "example": "Футболка розового цвета!"
+                            },
+                            "sku": {
+                                "description": "SKU",
+                                "type": "string",
+                                "example": "pink_t-shirt"
+                            },
+                            "image_url": {
+                                "description": "Изображение",
+                                "type": "string",
+                                "example": "http://laravel-internetshop/storage/images/3KYqF907no2dGt4geQRo5kUql8wY7WFQt8UKCfLT.jpg"
+                            },
+                            "price": {
+                                "description": "Цена",
+                                "type": "integer",
+                                "example": 500
+                            },
+                            "print_price": {
+                                "description": "Цена для отображения",
+                                "type": "string",
+                                "example": "$500"
+                            },
+                            "old_price": {
+                                "description": "Старая цена",
+                                "type": "integer",
+                                "example": 600
+                            },
+                            "print_old_price": {
+                                "description": "Старая цена для отображения",
+                                "type": "string",
+                                "example": "$600"
+                            },
+                            "count": {
+                                "description": "Количество",
+                                "type": "integer",
+                                "example": 10
+                            },
+                            "new": {
+                                "description": "Новинка",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "hit": {
+                                "description": "Хит",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "sale": {
+                                "description": "Со скидкой",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "print_sale": {
+                                "description": "Размер скидки",
+                                "type": "string",
+                                "example": "-16%"
+                            },
+                            "active": {
+                                "description": "Активность",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "category": {
+                                "$ref": "#/components/schemas/CategoryResource"
+                            },
+                            "count_reviews": {
+                                "description": "Количество отзывов",
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "average_rating": {
+                                "description": "Средний рейтинг",
+                                "type": "number",
+                                "format": "float",
+                                "example": 4.67
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ProductGroupResource": {
+                "title": "Группа продукта",
+                "description": "Ресурс группы продукта",
+                "required": [
+                    "id",
+                    "sku",
+                    "colors"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 14
+                    },
+                    "sku": {
+                        "description": "SKU",
+                        "type": "string",
+                        "example": "yellow_shorts"
+                    },
+                    "colors": {
+                        "description": "Цвета",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ColorResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ProductImageResource": {
+                "title": "Изображение продукта",
+                "description": "Ресурс изображения продукта",
+                "required": [
+                    "id",
+                    "product_id",
+                    "url"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "product_id": {
+                        "description": "ID продукта",
+                        "type": "integer",
+                        "example": 8
+                    },
+                    "url": {
+                        "description": "Ссылка на изображение",
+                        "type": "string",
+                        "example": "http://laravel-internetshop/storage/images/004jVwQcgQhHnheOS69HMyQGIM1Xfl1Ma0N1DYjI.webp"
+                    }
+                },
+                "type": "object"
+            },
+            "ProductResource": {
+                "title": "Продукт",
+                "description": "Основной ресурс продукта",
+                "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "content",
+                    "sku"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 8
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Футболка розовая"
+                    },
+                    "description": {
+                        "description": "Описание",
+                        "type": "string",
+                        "example": "Футболка розового цвета"
+                    },
+                    "content": {
+                        "description": "Контент",
+                        "type": "string",
+                        "example": "Футболка розового цвета!"
+                    },
+                    "sku": {
+                        "description": "SKU",
+                        "type": "string",
+                        "example": "pink_t-shirt"
+                    },
+                    "image_url": {
+                        "description": "Изображение",
+                        "type": "string",
+                        "example": "http://laravel-internetshop/storage/images/3KYqF907no2dGt4geQRo5kUql8wY7WFQt8UKCfLT.jpg"
+                    },
+                    "price": {
+                        "description": "Цена",
+                        "type": "integer",
+                        "example": 500
+                    },
+                    "print_price": {
+                        "description": "Цена для отображения",
+                        "type": "string",
+                        "example": "$500"
+                    },
+                    "old_price": {
+                        "description": "Старая цена",
+                        "type": "integer",
+                        "example": 600
+                    },
+                    "print_old_price": {
+                        "description": "Старая цена для отображения",
+                        "type": "string",
+                        "example": "$600"
+                    },
+                    "count": {
+                        "description": "Количество",
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "new": {
+                        "description": "Новинка",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "hit": {
+                        "description": "Хит",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "sale": {
+                        "description": "Со скидкой",
+                        "type": "boolean",
+                        "example": 1
+                    },
+                    "print_sale": {
+                        "description": "Размер скидки",
+                        "type": "string",
+                        "example": "-16%"
+                    },
+                    "active": {
+                        "description": "Активность",
+                        "type": "boolean",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ShowProductResource": {
+                "title": "Карточка продукта",
+                "description": "Ресурс карточки продукта",
+                "required": [
+                    "id",
+                    "title",
+                    "description",
+                    "content",
+                    "sku"
+                ],
+                "type": "object",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ProductResource"
+                    },
+                    {
+                        "properties": {
+                            "id": {
+                                "description": "ID",
+                                "type": "integer",
+                                "example": 8
+                            },
+                            "title": {
+                                "description": "Заголовок",
+                                "type": "string",
+                                "example": "Футболка розовая"
+                            },
+                            "description": {
+                                "description": "Описание",
+                                "type": "string",
+                                "example": "Футболка розового цвета"
+                            },
+                            "content": {
+                                "description": "Контент",
+                                "type": "string",
+                                "example": "Футболка розового цвета!"
+                            },
+                            "sku": {
+                                "description": "SKU",
+                                "type": "string",
+                                "example": "pink_t-shirt"
+                            },
+                            "image_url": {
+                                "description": "Изображение",
+                                "type": "string",
+                                "example": "http://laravel-internetshop/storage/images/3KYqF907no2dGt4geQRo5kUql8wY7WFQt8UKCfLT.jpg"
+                            },
+                            "price": {
+                                "description": "Цена",
+                                "type": "integer",
+                                "example": 500
+                            },
+                            "print_price": {
+                                "description": "Цена для отображения",
+                                "type": "string",
+                                "example": "$500"
+                            },
+                            "old_price": {
+                                "description": "Старая цена",
+                                "type": "integer",
+                                "example": 600
+                            },
+                            "print_old_price": {
+                                "description": "Старая цена для отображения",
+                                "type": "string",
+                                "example": "$600"
+                            },
+                            "count": {
+                                "description": "Количество",
+                                "type": "integer",
+                                "example": 10
+                            },
+                            "new": {
+                                "description": "Новинка",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "hit": {
+                                "description": "Хит",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "sale": {
+                                "description": "Со скидкой",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "print_sale": {
+                                "description": "Размер скидки",
+                                "type": "string",
+                                "example": "-16%"
+                            },
+                            "active": {
+                                "description": "Активность",
+                                "type": "boolean",
+                                "example": 1
+                            },
+                            "category": {
+                                "$ref": "#/components/schemas/CategoryResource"
+                            },
+                            "product_images": {
+                                "description": "Изображения",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ProductImageResource"
+                                }
+                            },
+                            "group_products": {
+                                "description": "Продукты группы",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ProductGroupResource"
+                                }
+                            },
+                            "tags": {
+                                "description": "Теги",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TagResource"
+                                }
+                            },
+                            "reviews": {
+                                "description": "Отзывы",
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/ProductReviewResource"
+                                }
+                            },
+                            "count_reviews": {
+                                "description": "Количество отзывов",
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "average_rating": {
+                                "description": "Средний рейтинг",
+                                "type": "number",
+                                "format": "float",
+                                "example": 4.67
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "TabsResource": {
+                "title": "Табы продуктов",
+                "description": "Ресурс табов продуктов",
+                "properties": {
+                    "new": {
+                        "description": "Новинки",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IndexProductResource"
+                        }
+                    },
+                    "hit": {
+                        "description": "Хиты",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IndexProductResource"
+                        }
+                    },
+                    "sale": {
+                        "description": "Со скидкой",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/IndexProductResource"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "TagResource": {
+                "title": "Тег",
+                "description": "Ресурс тега",
+                "required": [
+                    "id",
+                    "title"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Одежка"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Banner",
+            "description": "Banner"
+        },
+        {
+            "name": "Category",
+            "description": "Category"
+        },
+        {
+            "name": "Menu",
+            "description": "Menu"
+        },
+        {
+            "name": "Page",
+            "description": "Page"
+        },
+        {
+            "name": "Product",
+            "description": "Product"
+        }
+    ]
+}

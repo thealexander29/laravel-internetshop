@@ -3,7 +3,29 @@
 namespace App\Http\Requests\API\Banner;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "BannerIndexRequest",
+    title: "Фильтрация списка баннеров",
+    required: ["types"],
+    properties: [
+        new OA\Property(
+            property: "types",
+            description: "Типы баннеров",
+            type: "array",
+            items: new OA\Items(type: "string"),
+            example: [
+                "main",
+                "tile",
+                "section",
+                "new_item",
+                "author",
+                "catalog",
+            ]
+        ),
+    ]
+)]
 class IndexRequest extends FormRequest
 {
     /**
