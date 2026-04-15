@@ -63,7 +63,7 @@ class ShowTest extends TestCase
         ]);
     }
 
-    public function test_a_product_review_show_can_be_viewed_by_guest(): void
+    public function test_a_product_review_show_cannot_be_viewed_by_guest(): void
     {
         Product::factory()->create();
         User::factory()->create();
@@ -74,7 +74,7 @@ class ShowTest extends TestCase
         $response->assertUnauthorized();
     }
 
-    public function test_a_product_review_show_can_be_viewed_by_not_verified_user(): void
+    public function test_a_product_review_show_cannot_be_viewed_by_not_verified_user(): void
     {
         Product::factory()->create();
         $user = User::factory()->create([
@@ -86,6 +86,17 @@ class ShowTest extends TestCase
         ]);
         $response = $this->actingAs($user)->getJson($this->getShowUri($productReview->product_id));
         $response->assertForbidden();
+    }
+
+    public function test_a_product_review_show_with_empty_product_review_can_be_viewed(): void
+    {
+        $this->withoutExceptionHandling();
+        $product = Product::factory()->create();
+        $user = User::factory()->create();
+        $response = $this->actingAs($user)->getJson($this->getShowUri($product->id));
+        $response->assertOk();
+        $response->assertJsonFragment(['message' => 'Вы еще не оставляли отзыв на данный товар']);
+        $response->assertJsonFragment(['data' => []]);
     }
 
     public function test_a_product_review_show_with_relations_can_be_viewed(): void

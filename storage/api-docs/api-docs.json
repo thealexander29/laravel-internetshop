@@ -233,6 +233,166 @@
                 }
             }
         },
+        "/api/product_reviews": {
+            "get": {
+                "tags": [
+                    "ProductReview"
+                ],
+                "summary": "Получить список отзывов",
+                "operationId": "df46a5b66ba926d339ac85644381214a",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProductReviewResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "ProductReview"
+                ],
+                "summary": "Добавить или обновить отзыв на продукт",
+                "operationId": "20b2f674266db937b290dd2f9eab3a46",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProductReviewStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProductReviewResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "title": {
+                                                    "type": "string",
+                                                    "example": "The title field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/products/{id}/review": {
+            "get": {
+                "tags": [
+                    "ProductReview"
+                ],
+                "summary": "Получить отзыв на продукт",
+                "operationId": "e2e564ac00e65978bbcb926a217d9b0f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID продукта",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "description": "Отзыв на продукт, если он был оставлен пользователем",
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProductReviewResource"
+                                            }
+                                        },
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "description": "Информация об отсутствующем отзыве на продукт",
+                                            "type": "string",
+                                            "example": "Вы еще не оставляли отзыв на данный товар"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "Not Found"
+                    }
+                }
+            }
+        },
         "/api/products/filters": {
             "post": {
                 "tags": [
@@ -521,6 +681,49 @@
                             "footer_useful",
                             "footer_information"
                         ]
+                    }
+                },
+                "type": "object"
+            },
+            "ProductReviewStoreRequest": {
+                "title": "Параметры для создания или обновления отзыва на продукт",
+                "required": [
+                    "product_id",
+                    "user_name",
+                    "rating",
+                    "title",
+                    "review"
+                ],
+                "properties": {
+                    "product_review_id": {
+                        "description": "ID отзыва на продукт",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "product_id": {
+                        "description": "ID продукта",
+                        "type": "integer",
+                        "example": 8
+                    },
+                    "user_name": {
+                        "description": "Имя автора",
+                        "type": "string",
+                        "example": "Пользователь"
+                    },
+                    "rating": {
+                        "description": "Рейтинг",
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Отличный товар"
+                    },
+                    "review": {
+                        "description": "Текст отзыва",
+                        "type": "string",
+                        "example": "Рекомендую к покупке"
                     }
                 },
                 "type": "object"
@@ -1858,6 +2061,10 @@
         {
             "name": "Page",
             "description": "Page"
+        },
+        {
+            "name": "ProductReview",
+            "description": "ProductReview"
         },
         {
             "name": "Product",

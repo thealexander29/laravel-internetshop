@@ -25,7 +25,23 @@ use OpenApi\Attributes as OA;
         ),
         new OA\Response(
             response: self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
-            description: self::MESSAGE_PHRASES[self::HTTP_STATUS_UNPROCESSABLE_ENTITY]
+            description: self::MESSAGE_PHRASES[self::HTTP_STATUS_UNPROCESSABLE_ENTITY],
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "message", type: "string", example: "Error message"),
+                    new OA\Property(
+                        property: "errors",
+                        properties: [
+                            new OA\Property(
+                                property: "category_id",
+                                type: "string",
+                                example: "The selected category id is invalid."
+                            ),
+                        ],
+                        type: "object"
+                    )
+                ]
+            )
         )
     ]
 )]
