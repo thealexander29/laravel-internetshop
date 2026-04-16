@@ -10,6 +10,15 @@ use OpenApi\Attributes as OA;
     path: "/api/orders/{order}/pay",
     summary: "Оплатить заказ",
     tags: ["Order"],
+    parameters: [
+        new OA\Parameter(
+            name: "id",
+            description: "ID заказа",
+            in: "path",
+            required: true,
+            schema: new OA\Schema(type: "integer")
+        )
+    ],
     responses: [
         new OA\Response(
             response: self::HTTP_STATUS_OK,
