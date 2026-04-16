@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Services\Payment\AbstractPaymentService;
 use App\Services\Shipping\AbstractShippingService;
 use App\Services\Shipping\ClickShippingService;
+use Exception;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -282,30 +283,49 @@ class OrderStatusService implements OrderStatusServiceInterface
 
     public function cancel(bool $checkUser = false): bool
     {
-        if ($checkUser && $this->canUserCancel() === false || $this->canCancel() === false) {
-            return false;
-        }
-        DB::beginTransaction();
-        $changedStatus = $this->setOrderStatus($this->getCancelStatus());
-        $paymentStatusService = $this->getPaymentStatusService();
-        if ($changedStatus && $paymentStatusService->isPaid()) {
-            $changedStatus = $paymentStatusService->refund();
-        }
-        if ($changedStatus) {
+        try {
+            DB::beginTransaction();
+            if ($checkUser && $this->canUserCancel() === false) {
+                throw new Exception('Неверный пользователь, статус заказа или оплаты');
+            }
+            if ($checkUser === false && $this->canCancel() === false) {
+                throw new Exception('Неверный статус заказа или оплаты');
+            }
+            $changedStatus = $this->setOrderStatus($this->getCancelStatus());
+            $paymentStatusService = $this->getPaymentStatusService();
+            if ($changedStatus && $paymentStatusService->isPaid()) {
+                $changedStatus = $paymentStatusService->refund();
+            }
+            if ($changedStatus === false) {
+                throw new Exception('Не удалось отменить заказ');
+            }
             DB::commit();
             $this->sendUpdateStatusMail();
-        } else {
+            return true;
+        } catch (Exception $exception) {
             DB::rollBack();
-        }
-        return $changedStatus;
-    }
-
-    public function click(bool $checkUser = false): bool
-    {
-        if ($checkUser && $this->canUserClick() === false) {
+            $this->getOrderService()->addError('order_status', $exception->getMessage());
             return false;
         }
-        return $this->setNextStatus();
+    }
+
+    public function click(): bool
+    {
+        try {
+            DB::beginTransaction();
+            if ($this->canUserClick() === false) {
+                throw new Exception('Неверный пользователь, статус заказа или оплаты');
+            }
+            if ($this->setNextStatus() === false) {
+                throw new Exception('Не удалось отправить заказ на доставку по клику');
+            }
+            DB::commit();
+            return true;
+        } catch (Exception $exception) {
+            DB::rollBack();
+            $this->getOrderService()->addError('order_status', $exception->getMessage());
+            return false;
+        }
     }
 
     public function setNextStatus(): bool

@@ -42,7 +42,93 @@
                         }
                     },
                     "422": {
-                        "description": "Unprocessable Entity"
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "types": {
+                                                    "type": "string",
+                                                    "example": "The types field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/cart": {
+            "post": {
+                "tags": [
+                    "Cart"
+                ],
+                "summary": "Получить актуальную информацию по корзине",
+                "operationId": "bcc9beb0f1cb6bef89f1bd1648c184a6",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CartIndexRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CartResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "cart": {
+                                                    "type": "string",
+                                                    "example": "The cart field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -185,7 +271,360 @@
                         }
                     },
                     "422": {
-                        "description": "Unprocessable Entity"
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "types": {
+                                                    "type": "string",
+                                                    "example": "The types field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/orders": {
+            "get": {
+                "tags": [
+                    "Order"
+                ],
+                "summary": "Получить список заказов пользователя",
+                "operationId": "724ae8ec038fb614a43df3b975cb667c",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/OrderResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Order"
+                ],
+                "summary": "Оформить заказ",
+                "operationId": "eb1cc7cdb13f24d67a4f05707aabec5a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OrderStoreRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/OrderResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "cart": {
+                                                    "type": "string",
+                                                    "example": "The cart field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/orders/{order}/pay": {
+            "patch": {
+                "tags": [
+                    "Order"
+                ],
+                "summary": "Оплатить заказ",
+                "operationId": "9d27e41ca96fe5f2a912be323c1ea946",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "description": "Информация об успешно выполненной операции",
+                                            "type": "string",
+                                            "example": "Заказ оплачен"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 422
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "error"
+                                        },
+                                        "message": {
+                                            "description": "Информация о неуспешно выполненной операции",
+                                            "type": "string",
+                                            "example": "Неверный пользователь, статус заказа или оплаты"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "payment_status": {
+                                                    "type": "string",
+                                                    "example": "Неверный пользователь, статус заказа или оплаты"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/orders/{order}/click": {
+            "patch": {
+                "tags": [
+                    "Order"
+                ],
+                "summary": "Доставить заказ по клику",
+                "operationId": "ca422d6a0c5a22f9be97c865de3fdfa7",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "description": "Информация об успешно выполненной операции",
+                                            "type": "string",
+                                            "example": "Заказ скоро будет доставлен"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 422
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "error"
+                                        },
+                                        "message": {
+                                            "description": "Информация о неуспешно выполненной операции",
+                                            "type": "string",
+                                            "example": "Неверный пользователь, статус заказа или оплаты"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "order_status": {
+                                                    "type": "string",
+                                                    "example": "Неверный пользователь, статус заказа или оплаты"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/orders/{order}/cancel": {
+            "patch": {
+                "tags": [
+                    "Order"
+                ],
+                "summary": "Отменить заказ",
+                "operationId": "cd78eb7f7f69fa2aea5cc00bf27cd8a3",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "description": "Информация об успешно выполненной операции",
+                                            "type": "string",
+                                            "example": "Заказ отменен"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 422
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "error"
+                                        },
+                                        "message": {
+                                            "description": "Информация о неуспешно выполненной операции",
+                                            "type": "string",
+                                            "example": "Неверный пользователь, статус заказа или оплаты"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "order_status": {
+                                                    "type": "string",
+                                                    "example": "Неверный пользователь, статус заказа или оплаты"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -422,7 +861,29 @@
                         }
                     },
                     "422": {
-                        "description": "Unprocessable Entity"
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "category_id": {
+                                                    "type": "string",
+                                                    "example": "The selected category id is invalid."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -507,7 +968,29 @@
                         }
                     },
                     "422": {
-                        "description": "Unprocessable Entity"
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "keyword": {
+                                                    "type": "string",
+                                                    "example": "The keyword field must be a string."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -631,7 +1114,93 @@
                         }
                     },
                     "422": {
-                        "description": "Unprocessable Entity"
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "tabs": {
+                                                    "type": "string",
+                                                    "example": "The tabs field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/wishlist": {
+            "post": {
+                "tags": [
+                    "Wishlist"
+                ],
+                "summary": "Получить актуальную информацию по списку избранного",
+                "operationId": "85584e1150e4c7a623631c8693afd4a7",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WishlistIndexRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/WishlistResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "wishlist": {
+                                                    "type": "string",
+                                                    "example": "The wishlist field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -663,6 +1232,48 @@
                 },
                 "type": "object"
             },
+            "CartIndexRequest": {
+                "title": "Параметры корзины",
+                "required": [
+                    "cart"
+                ],
+                "properties": {
+                    "cart": {
+                        "description": "Продукты в корзине",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CartItemRequest"
+                        }
+                    },
+                    "shipping_id": {
+                        "description": "ID способа доставки",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "payment_id": {
+                        "description": "ID способа оплаты",
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "CartItemRequest": {
+                "title": "Продукт в корзине",
+                "properties": {
+                    "id": {
+                        "description": "ID продукта",
+                        "type": "integer",
+                        "example": 8
+                    },
+                    "qty": {
+                        "description": "Количество продукта",
+                        "type": "integer",
+                        "example": 2
+                    }
+                },
+                "type": "object"
+            },
             "MenuIndexRequest": {
                 "title": "Фильтрация списка меню",
                 "required": [
@@ -681,6 +1292,61 @@
                             "footer_useful",
                             "footer_information"
                         ]
+                    }
+                },
+                "type": "object"
+            },
+            "OrderStoreRequest": {
+                "title": "Параметры заказа",
+                "required": [
+                    "cart",
+                    "shipping_id",
+                    "payment_id",
+                    "contact_name",
+                    "contact_email"
+                ],
+                "properties": {
+                    "cart": {
+                        "description": "Продукты в корзине",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CartItemRequest"
+                        }
+                    },
+                    "shipping_id": {
+                        "description": "ID способа доставки",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "payment_id": {
+                        "description": "ID способа оплаты",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "contact_name": {
+                        "description": "Имя покупателя",
+                        "type": "string",
+                        "example": "Иван"
+                    },
+                    "contact_surname": {
+                        "description": "Фамилия покупателя",
+                        "type": "string",
+                        "example": "Иванов"
+                    },
+                    "contact_patronymic": {
+                        "description": "Отчество покупателя",
+                        "type": "string",
+                        "example": "Иванович"
+                    },
+                    "contact_email": {
+                        "description": "Email покупателя",
+                        "type": "string",
+                        "example": "test@test.com"
+                    },
+                    "contact_address": {
+                        "description": "Контактный адрес",
+                        "type": "string",
+                        "example": "Арбат, 1"
                     }
                 },
                 "type": "object"
@@ -850,6 +1516,33 @@
                 },
                 "type": "object"
             },
+            "WishlistIndexRequest": {
+                "title": "Параметры списка избранного",
+                "required": [
+                    "wishlist"
+                ],
+                "properties": {
+                    "wishlist": {
+                        "description": "Продукты в избранном",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WishlistItemRequest"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "WishlistItemRequest": {
+                "title": "Продукт в избранном",
+                "properties": {
+                    "id": {
+                        "description": "ID продукта",
+                        "type": "integer",
+                        "example": 8
+                    }
+                },
+                "type": "object"
+            },
             "BannerResource": {
                 "title": "Баннер",
                 "description": "Ресурс баннера",
@@ -904,6 +1597,158 @@
                         "description": "Активность",
                         "type": "boolean",
                         "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "CartItemResource": {
+                "title": "Продукты в корзине",
+                "description": "Ресурс продуктов в корзине",
+                "properties": {
+                    "product": {
+                        "$ref": "#/components/schemas/ShowProductResource"
+                    },
+                    "quantity": {
+                        "description": "Количество",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "sub_total": {
+                        "description": "Цена без скидки",
+                        "type": "number",
+                        "format": "float",
+                        "example": 1200
+                    },
+                    "discount": {
+                        "description": "Размер скидки",
+                        "type": "number",
+                        "format": "float",
+                        "example": 200
+                    },
+                    "total": {
+                        "description": "Итоговая цена",
+                        "type": "number",
+                        "format": "float",
+                        "example": 1000
+                    },
+                    "print_sub_total": {
+                        "description": "Цена без скидки для отображения",
+                        "type": "string",
+                        "example": "$1200"
+                    },
+                    "print_discount": {
+                        "description": "Размер скидки для отображения",
+                        "type": "string",
+                        "example": "-$200"
+                    },
+                    "print_total": {
+                        "description": "Итоговая цена для отображения",
+                        "type": "string",
+                        "example": "$1000"
+                    }
+                },
+                "type": "object"
+            },
+            "CartResource": {
+                "title": "Корзина",
+                "description": "Ресурс корзины",
+                "required": [
+                    "cart",
+                    "totals",
+                    "print_totals"
+                ],
+                "properties": {
+                    "cart": {
+                        "description": "Продукты в корзине",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CartItemResource"
+                        }
+                    },
+                    "shippings": {
+                        "description": "Доступные способы доставки",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ShippingResource"
+                        }
+                    },
+                    "shipping": {
+                        "description": "ID способа доставки",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "payments": {
+                        "description": "Доступные способы оплаты",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PaymentResource"
+                        }
+                    },
+                    "payment": {
+                        "description": "ID способа оплаты",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "need_address": {
+                        "description": "Обязательность ввода адреса",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "totals": {
+                        "description": "Стоимость заказа",
+                        "properties": {
+                            "sub_total": {
+                                "description": "Стоимость корзины",
+                                "type": "number",
+                                "format": "float",
+                                "example": 1200
+                            },
+                            "discount": {
+                                "description": "Размер скидки",
+                                "type": "number",
+                                "format": "float",
+                                "example": 200
+                            },
+                            "delivery": {
+                                "description": "Стоимость доставки",
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "total": {
+                                "description": "Итоговая стоимость заказа",
+                                "type": "number",
+                                "format": "float",
+                                "example": 1000
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "print_totals": {
+                        "description": "Стоимость заказа для отображения",
+                        "properties": {
+                            "sub_total": {
+                                "description": "Стоимость корзины для отображения",
+                                "type": "string",
+                                "example": "$1200"
+                            },
+                            "discount": {
+                                "description": "Размер скидки для отображения",
+                                "type": "string",
+                                "example": "$200"
+                            },
+                            "delivery": {
+                                "description": "Стоимость доставки для отображения",
+                                "type": "string",
+                                "example": "$0"
+                            },
+                            "total": {
+                                "description": "Итоговая стоимость заказа для отображения",
+                                "type": "string",
+                                "example": "$1000"
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
@@ -1445,6 +2290,169 @@
                     }
                 ]
             },
+            "OrderProductResource": {
+                "title": "Продукты заказа",
+                "description": "Ресурс продуктов заказа",
+                "properties": {
+                    "product": {
+                        "$ref": "#/components/schemas/ProductResource"
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Футболка розовая"
+                    },
+                    "sku": {
+                        "description": "SKU",
+                        "type": "string",
+                        "example": "pink_t-shirt"
+                    },
+                    "image_url": {
+                        "description": "Изображение",
+                        "type": "string",
+                        "example": "http://laravel-internetshop/storage/images/3KYqF907no2dGt4geQRo5kUql8wY7WFQt8UKCfLT.jpg"
+                    },
+                    "price": {
+                        "description": "Цена",
+                        "type": "integer",
+                        "example": 500
+                    },
+                    "old_price": {
+                        "description": "Старая цена",
+                        "type": "integer",
+                        "example": 600
+                    },
+                    "quantity": {
+                        "description": "Количество",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "sub_total": {
+                        "description": "Цена без скидки",
+                        "type": "number",
+                        "format": "float",
+                        "example": 1200
+                    },
+                    "discount": {
+                        "description": "Размер скидки",
+                        "type": "number",
+                        "format": "float",
+                        "example": 200
+                    },
+                    "total": {
+                        "description": "Итоговая цена",
+                        "type": "number",
+                        "format": "float",
+                        "example": 1000
+                    }
+                },
+                "type": "object"
+            },
+            "OrderResource": {
+                "title": "Заказ",
+                "description": "Ресурс заказа",
+                "required": [
+                    "id",
+                    "user_id",
+                    "shipping_title",
+                    "payment_title",
+                    "order_status",
+                    "payment_status",
+                    "sub_total",
+                    "discount",
+                    "delivery",
+                    "total",
+                    "products",
+                    "can_click",
+                    "can_cancel",
+                    "can_pay",
+                    "date_added"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "user_id": {
+                        "description": "ID пользователя",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "shipping_title": {
+                        "description": "Способ доставки",
+                        "type": "string",
+                        "example": "Самовывоз"
+                    },
+                    "payment_title": {
+                        "description": "Способ оплаты",
+                        "type": "string",
+                        "example": "Оплата при получении"
+                    },
+                    "order_status": {
+                        "description": "Статус заказа",
+                        "type": "string",
+                        "example": "Создан"
+                    },
+                    "payment_status": {
+                        "description": "Статус оплаты",
+                        "type": "string",
+                        "example": "Не оплачен"
+                    },
+                    "sub_total": {
+                        "description": "Стоимость корзины",
+                        "type": "number",
+                        "format": "float",
+                        "example": 1200
+                    },
+                    "discount": {
+                        "description": "Размер скидки",
+                        "type": "number",
+                        "format": "float",
+                        "example": 200
+                    },
+                    "delivery": {
+                        "description": "Стоимость доставки",
+                        "type": "number",
+                        "format": "float",
+                        "example": 0
+                    },
+                    "total": {
+                        "description": "Итоговая стоимость заказа",
+                        "type": "number",
+                        "format": "float",
+                        "example": 1000
+                    },
+                    "products": {
+                        "description": "Продукты заказа",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderProductResource"
+                        }
+                    },
+                    "can_click": {
+                        "description": "Флаг доступа к доставке кликом",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "can_cancel": {
+                        "description": "Флаг доступа к отмене заказа",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "can_pay": {
+                        "description": "Флаг доступа к оплате заказа",
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "date_added": {
+                        "description": "Дата создания",
+                        "type": "string",
+                        "example": "01.01.2025 12:00"
+                    }
+                },
+                "type": "object"
+            },
             "PageResource": {
                 "title": "Страница сайта",
                 "description": "Ресурс страницы сайта",
@@ -1483,6 +2491,33 @@
                         "description": "Контент",
                         "type": "string",
                         "example": "Контент страницы"
+                    }
+                },
+                "type": "object"
+            },
+            "PaymentResource": {
+                "title": "Способ оплаты",
+                "description": "Ресурс способа оплаты",
+                "required": [
+                    "id",
+                    "code",
+                    "title"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "code": {
+                        "description": "Код",
+                        "type": "string",
+                        "example": "cod"
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Оплата при получении"
                     }
                 },
                 "type": "object"
@@ -2022,6 +3057,33 @@
                 },
                 "type": "object"
             },
+            "ShippingResource": {
+                "title": "Способ доставки",
+                "description": "Ресурс способа доставки",
+                "required": [
+                    "id",
+                    "code",
+                    "title"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "code": {
+                        "description": "Код",
+                        "type": "string",
+                        "example": "pickup"
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Самовывоз"
+                    }
+                },
+                "type": "object"
+            },
             "TagResource": {
                 "title": "Тег",
                 "description": "Ресурс тега",
@@ -2042,6 +3104,33 @@
                     }
                 },
                 "type": "object"
+            },
+            "WishlistItemResource": {
+                "title": "Продукты в избранном",
+                "description": "Ресурс продуктов в избранном",
+                "properties": {
+                    "product": {
+                        "$ref": "#/components/schemas/ShowProductResource"
+                    }
+                },
+                "type": "object"
+            },
+            "WishlistResource": {
+                "title": "Избранное",
+                "description": "Ресурс избранного",
+                "required": [
+                    "wishlist"
+                ],
+                "properties": {
+                    "wishlist": {
+                        "description": "Продукты в избранном",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WishlistItemResource"
+                        }
+                    }
+                },
+                "type": "object"
             }
         }
     },
@@ -2051,12 +3140,20 @@
             "description": "Banner"
         },
         {
+            "name": "Cart",
+            "description": "Cart"
+        },
+        {
             "name": "Category",
             "description": "Category"
         },
         {
             "name": "Menu",
             "description": "Menu"
+        },
+        {
+            "name": "Order",
+            "description": "Order"
         },
         {
             "name": "Page",
@@ -2069,6 +3166,10 @@
         {
             "name": "Product",
             "description": "Product"
+        },
+        {
+            "name": "Wishlist",
+            "description": "Wishlist"
         }
     ]
 }

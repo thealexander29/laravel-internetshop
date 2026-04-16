@@ -38,7 +38,7 @@ interface OrderStatusServiceInterface
 
     public function cancel(bool $checkUser = false): bool;
 
-    public function click(bool $checkUser = false): bool;
+    public function click(): bool;
 
     public function setNextStatus(): bool;
 }

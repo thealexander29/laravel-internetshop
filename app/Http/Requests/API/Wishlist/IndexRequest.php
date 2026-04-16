@@ -3,7 +3,28 @@
 namespace App\Http\Requests\API\Wishlist;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "WishlistIndexRequest",
+    title: "Параметры списка избранного",
+    required: ["wishlist"],
+    properties: [
+        new OA\Property(
+            property: "wishlist",
+            description: "Продукты в избранном",
+            type: "array",
+            items: new OA\Items(ref: "#/components/schemas/WishlistItemRequest")
+        ),
+    ]
+)]
+#[OA\Schema(
+    schema: "WishlistItemRequest",
+    title: "Продукт в избранном",
+    properties: [
+        new OA\Property(property: "id", description: "ID продукта", type: "integer", example: 8),
+    ]
+)]
 class IndexRequest extends FormRequest
 {
     /**

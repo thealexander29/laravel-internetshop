@@ -138,14 +138,14 @@ class PaymentStatusService implements PaymentStatusServiceInterface
             if ($paymentService === null) {
                 throw new Exception('Неверный способ оплаты');
             }
-            if ($paymentService->preparePay() === false) {
-                throw new Exception('Невозможно оплатить заказ выбранным способом оплаты');
-            }
             if ($checkUser && $this->canUserPay() === false) {
                 throw new Exception('Неверный пользователь, статус заказа или оплаты');
             }
             if ($checkUser === false && $this->canPay() === false) {
                 throw new Exception('Неверный статус заказа или оплаты');
+            }
+            if ($paymentService->preparePay() === false) {
+                throw new Exception('Невозможно оплатить заказ выбранным способом оплаты');
             }
             if ($paymentService->pay() === false) {
                 throw new Exception('Не удалось осуществить оплату');
@@ -161,7 +161,7 @@ class PaymentStatusService implements PaymentStatusServiceInterface
             return true;
         } catch (Exception $exception) {
             DB::rollBack();
-            $this->getOrderService()->addError('payment_id', $exception->getMessage());
+            $this->getOrderService()->addError('payment_status', $exception->getMessage());
             return false;
         }
     }
