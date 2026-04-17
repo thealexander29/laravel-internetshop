@@ -58,6 +58,12 @@ class IndexTest extends TestCase
         $response->assertSeeHtml("data-route=\"subscription_type.index\"");
         $response->assertSeeHtml("data-route=\"tag.index\"");
         $response->assertSeeHtml("data-route=\"user.index\"");
+        $response->assertSeeText("Client");
+        $response->assertSeeText("Telescope");
+        $response->assertSeeText("Swagger");
+        $response->assertSeeText("GitHub");
+        $response->assertSeeHtml("/admin/telescope");
+        $response->assertSeeHtml("/api/documentation");
     }
 
     public function test_a_main_index_cannot_be_viewed_by_guest(): void
@@ -93,7 +99,7 @@ class IndexTest extends TestCase
         $response->assertSeeHtml($this->getAdminIndexUri());
         $response->assertSeeHtml("data-order=\"{$orderCount}\"");
         $response->assertSeeHtml("data-product=\"{$productCount}\"");
-        $response->assertDontSeeHtml("data-user=\"{$userCount}\"");
+        $response->assertSeeHtml("data-user=\"{$userCount}\"");
         $response->assertSeeHtml("data-product_review=\"{$productReviewCount}\"");
         $response->assertSeeHtml($user->name);
         $response->assertSeeHtml($this->getAdminProfileUri($user->id));
@@ -116,6 +122,12 @@ class IndexTest extends TestCase
         $response->assertSeeHtml("data-route=\"subscription_type.index\"");
         $response->assertSeeHtml("data-route=\"tag.index\"");
         $response->assertDontSeeHtml("data-route=\"user.index\"");
+        $response->assertSeeText("Client");
+        $response->assertSeeText("Telescope");
+        $response->assertSeeText("Swagger");
+        $response->assertSeeText("GitHub");
+        $response->assertSeeHtml("/admin/telescope");
+        $response->assertSeeHtml("/api/documentation");
     }
 
     public function test_a_main_index_with_empty_count_entities_can_be_viewed(): void

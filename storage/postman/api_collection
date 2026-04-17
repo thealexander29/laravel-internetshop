@@ -140,7 +140,7 @@
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"email\": \"user50@example.com\",\n    \"password\": \"sample_text\"\n}",
+                                    "raw": "{\n    \"email\": \"user25@example.com\",\n    \"password\": \"sample_text\"\n}",
                                     "options": []
                                 }
                             }
@@ -179,7 +179,7 @@
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"name\": \"sample_text\",\n    \"email\": \"user35@example.com\",\n    \"password\": \"sample_text\"\n}",
+                                    "raw": "{\n    \"name\": \"sample_text\",\n    \"email\": \"user44@example.com\",\n    \"password\": \"sample_text\"\n}",
                                     "options": []
                                 }
                             }
@@ -247,7 +247,7 @@
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"email\": \"user49@example.com\"\n}",
+                                    "raw": "{\n    \"email\": \"user6@example.com\"\n}",
                                     "options": []
                                 }
                             }
@@ -317,7 +317,7 @@
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"token\": \"sample_text\",\n    \"email\": \"user81@example.com\",\n    \"password\": \"sample_text\"\n}",
+                                    "raw": "{\n    \"token\": \"sample_text\",\n    \"email\": \"user72@example.com\",\n    \"password\": \"sample_text\"\n}",
                                     "options": []
                                 }
                             }
@@ -495,7 +495,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"cart\": [],\n    \"shipping_id\": 2,\n    \"payment_id\": 7,\n    \"contact_name\": \"sample_text\",\n    \"contact_surname\": \"sample_text\",\n    \"contact_patronymic\": \"sample_text\",\n    \"contact_email\": \"user16@example.com\",\n    \"contact_address\": \"sample_text\"\n}",
+                            "raw": "{\n    \"cart\": [],\n    \"shipping_id\": 1,\n    \"payment_id\": 0,\n    \"contact_name\": \"sample_text\",\n    \"contact_surname\": \"sample_text\",\n    \"contact_patronymic\": \"sample_text\",\n    \"contact_email\": \"user2@example.com\",\n    \"contact_address\": \"sample_text\"\n}",
                             "options": []
                         }
                     }
@@ -746,7 +746,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"product_review_id\": 6,\n    \"product_id\": 5,\n    \"user_name\": \"sample_text\",\n    \"rating\": 3,\n    \"title\": \"sample_text\",\n    \"review\": \"sample_text\"\n}",
+                            "raw": "{\n    \"product_review_id\": 7,\n    \"product_id\": 0,\n    \"user_name\": \"sample_text\",\n    \"rating\": 1,\n    \"title\": \"sample_text\",\n    \"review\": \"sample_text\"\n}",
                             "options": []
                         }
                     }
@@ -848,7 +848,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"keyword\": \"sample_text\",\n    \"categories\": [],\n    \"colors\": [],\n    \"tags\": [],\n    \"prices\": [],\n    \"new\": 0,\n    \"hit\": 0,\n    \"sale\": 0,\n    \"available\": 0,\n    \"sort\": \"sample_text\",\n    \"page\": 5,\n    \"page_size\": 6\n}",
+                            "raw": "{\n    \"keyword\": \"sample_text\",\n    \"categories\": [],\n    \"colors\": [],\n    \"tags\": [],\n    \"prices\": [],\n    \"new\": 1,\n    \"hit\": 1,\n    \"sale\": 1,\n    \"available\": 0,\n    \"sort\": \"sample_text\",\n    \"page\": 2,\n    \"page_size\": 3\n}",
                             "options": []
                         }
                     }
@@ -885,7 +885,7 @@
                                 },
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"category_id\": 1\n}",
+                                    "raw": "{\n    \"category_id\": 9\n}",
                                     "options": []
                                 }
                             }
@@ -1066,7 +1066,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"cart\": [],\n    \"shipping_id\": 2,\n    \"payment_id\": 10\n}",
+                            "raw": "{\n    \"cart\": [],\n    \"shipping_id\": 0,\n    \"payment_id\": 7\n}",
                             "options": []
                         }
                     }
@@ -1274,7 +1274,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"email\": \"user3@example.com\",\n    \"type\": \"sample_text\"\n}",
+                            "raw": "{\n    \"email\": \"user12@example.com\",\n    \"type\": \"sample_text\"\n}",
                             "options": []
                         }
                     }
