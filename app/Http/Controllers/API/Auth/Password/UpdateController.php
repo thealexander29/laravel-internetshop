@@ -7,7 +7,46 @@ use App\Http\Requests\API\Auth\Password\UpdateRequest;
 use App\Services\User\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
+use OpenApi\Attributes as OA;
 
+#[OA\Post(
+    path: "/api/auth/reset-password",
+    summary: "Сбросить пароль",
+    tags: ["Auth Password"],
+    requestBody: new OA\RequestBody(
+        required: true,
+        content: new OA\JsonContent(ref: "#/components/schemas/AuthPasswordUpdateRequest")
+    ),
+    responses: [
+        new OA\Response(
+            response: self::HTTP_STATUS_OK,
+            description: self::MESSAGE_PHRASES[self::HTTP_STATUS_OK],
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "response_code", type: "integer", example: self::HTTP_STATUS_OK),
+                    new OA\Property(property: "status", type: "string", example: self::STATUS_SUCCESS_PHRASE),
+                    new OA\Property(property: "message", type: "string", example: "Пароль успешно сброшен.")
+                ]
+            )
+        ),
+        new OA\Response(
+            response: self::HTTP_STATUS_UNPROCESSABLE_ENTITY,
+            description: self::MESSAGE_PHRASES[self::HTTP_STATUS_UNPROCESSABLE_ENTITY],
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "message", type: "string", example: "Error message"),
+                    new OA\Property(
+                        property: "errors",
+                        properties: [
+                            new OA\Property(property: "token", type: "string", example: "The token field is required."),
+                        ],
+                        type: "object"
+                    )
+                ]
+            )
+        )
+    ]
+)]
 class UpdateController extends BaseController
 {
     public function __invoke(UpdateRequest $request): JsonResponse

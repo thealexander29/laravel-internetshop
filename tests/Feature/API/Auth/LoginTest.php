@@ -131,24 +131,4 @@ class LoginTest extends TestCase
         $response->assertUnprocessable();
         $response->assertJsonValidationErrors('email');
     }
-
-    /*public function test_an_auth_logout_can_be_submitted_by_admin(): void
-    {
-        $this->withoutExceptionHandling();
-        $response = $this->actingAsAdmin()->postJson($this->getLogoutUri());
-        $response->assertRedirect($this->getIndexUri());
-    }
-
-    public function test_an_auth_logout_can_be_submitted_by_user(): void
-    {
-        $this->withoutExceptionHandling();
-        $response = $this->actingAsUser()->postJson($this->getLogoutUri());
-        $response->assertRedirect($this->getIndexUri());
-    }
-
-    public function test_an_auth_logout_cannot_be_submitted_by_guest(): void
-    {
-        $response = $this->postJson($this->getLogoutUri());
-        $response->assertRedirect($this->getAdminLoginUri());
-    }*/
 }

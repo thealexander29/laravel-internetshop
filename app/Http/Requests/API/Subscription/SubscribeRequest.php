@@ -3,7 +3,17 @@
 namespace App\Http\Requests\API\Subscription;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "SubscriptionSubscribeRequest",
+    title: "Параметры подписки",
+    required: ["email", "type"],
+    properties: [
+        new OA\Property(property: "email", description: "Email", type: "string", example: "test@test.com"),
+        new OA\Property(property: "type", description: "Тип", type: "string", example: "news"),
+    ]
+)]
 class SubscribeRequest extends FormRequest
 {
     /**

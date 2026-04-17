@@ -24,7 +24,7 @@ class RegisterTest extends TestCase
             'password_confirmation' => 'test_password',
         ];
         $response = $this->postJson($this->getRegisterUri(), $data);
-        $response->assertOk();
+        $response->assertCreated();
         $this->assertDatabaseCount(self::DATABASE, 1);
         $user = User::query()->first();
         $this->assertEquals($data['name'], $user->name);
@@ -220,7 +220,7 @@ class RegisterTest extends TestCase
             'password_confirmation' => 'test_password',
         ];
         $response = $this->postJson($this->getRegisterUri(), $data);
-        $response->assertOk();
+        $response->assertCreated();
         $this->assertDatabaseCount(self::DATABASE, 1);
         $user = User::query()->first();
         Queue::assertPushed(RegisterJob::class, 1);

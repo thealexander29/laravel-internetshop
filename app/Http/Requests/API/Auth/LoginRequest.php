@@ -3,7 +3,17 @@
 namespace App\Http\Requests\API\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "AuthLoginRequest",
+    title: "Параметры авторизации",
+    required: ["email", "password"],
+    properties: [
+        new OA\Property(property: "email", description: "Email", type: "string"),
+        new OA\Property(property: "password", description: "Пароль", type: "string"),
+    ]
+)]
 class LoginRequest extends FormRequest
 {
     /**

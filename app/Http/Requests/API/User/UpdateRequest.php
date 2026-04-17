@@ -4,7 +4,22 @@ namespace App\Http\Requests\API\User;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "UserUpdateRequest",
+    title: "Параметры пользователя",
+    required: ["name", "email"],
+    properties: [
+        new OA\Property(property: "name", description: "Имя", type: "string", example: "Иван"),
+        new OA\Property(property: "surname", description: "Фамилия", type: "string", example: "Иванов"),
+        new OA\Property(property: "patronymic", description: "Отчество", type: "string", example: "Иванович"),
+        new OA\Property(property: "email", description: "Email", type: "string", example: "test@test.com"),
+        new OA\Property(property: "age", description: "Возраст", type: "integer", example: 20),
+        new OA\Property(property: "gender", description: "Пол", type: "integer", example: 2),
+        new OA\Property(property: "address", description: "Контактный адрес", type: "string",example: "Арбат, 1"),
+    ]
+)]
 class UpdateRequest extends FormRequest
 {
     /**

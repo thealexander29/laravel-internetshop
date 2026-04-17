@@ -3,8 +3,18 @@
 namespace App\Http\Requests\API\User;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "UserUpdatePasswordRequest",
+    title: "Параметры пароля пользователя",
+    required: ["password", "password_confirmation", "old_password"],
+    properties: [
+        new OA\Property(property: "password", description: "Пароль", type: "string"),
+        new OA\Property(property: "password_confirmation", description: "Подтверждение пароля", type: "string"),
+        new OA\Property(property: "old_password", description: "Текущий пароль", type: "string"),
+    ]
+)]
 class UpdatePasswordRequest extends FormRequest
 {
     /**

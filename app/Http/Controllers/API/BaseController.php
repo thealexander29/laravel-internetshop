@@ -44,7 +44,7 @@ class BaseController extends Controller
             'response_code' => $status,
             'status'        => self::STATUS_SUCCESS_PHRASE,
             'message'       => $this->getMessagePhrase($status, $message),
-        ], $data));
+        ], $data), $status);
     }
 
     protected function sendErrorResponse(

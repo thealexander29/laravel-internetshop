@@ -3,7 +3,16 @@
 namespace App\Http\Requests\API\Auth\Password;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "AuthPasswordForgotRequest",
+    title: "Параметры отправки письма для сброса пароля",
+    required: ["email"],
+    properties: [
+        new OA\Property(property: "email", description: "Email", type: "string"),
+    ]
+)]
 class ForgotRequest extends FormRequest
 {
     /**

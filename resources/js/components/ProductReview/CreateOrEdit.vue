@@ -104,7 +104,7 @@
 
 <script>
 export default {
-  name: 'ProductReviewIndexComponent',
+  name: 'ProductReviewCreateOrEditComponent',
   mounted() {
     if (this.params.review) {
       this.setUserReview(this.params.review);

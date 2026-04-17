@@ -5,6 +5,457 @@
         "version": "1.0.0"
     },
     "paths": {
+        "/api/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Авторизоваться",
+                "operationId": "b14b967567c7791673038b612d78714c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AuthLoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "OK"
+                                        },
+                                        "token": {
+                                            "type": "string",
+                                            "example": "auth_token_value"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": "Bearer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "The email field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Выйти из авторизации",
+                "operationId": "d3375779b3e065574f23d238b4ea1efd",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "OK"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/auth/forgot-password": {
+            "post": {
+                "tags": [
+                    "Auth Password"
+                ],
+                "summary": "Отправить письмо для сброса пароля",
+                "operationId": "e376d761f8b4f2a77c406a3836c7757b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AuthPasswordForgotRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Письмо для сброса пароля успешно отправлено."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "The email field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/reset-password": {
+            "post": {
+                "tags": [
+                    "Auth Password"
+                ],
+                "summary": "Сбросить пароль",
+                "operationId": "d7e505cad6f0e8979c862c8a5aaef6bc",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AuthPasswordUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Пароль успешно сброшен."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string",
+                                                    "example": "The token field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Зарегистрироваться",
+                "operationId": "c01d4b81bc5bbc14ae9c757644fe0e2c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AuthRegisterRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 201
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Created"
+                                        },
+                                        "token": {
+                                            "type": "string",
+                                            "example": "auth_token_value"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "example": "Bearer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "The name field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/email/verification-notification": {
+            "get": {
+                "tags": [
+                    "Auth Verification"
+                ],
+                "summary": "Отправить письмо для верификации",
+                "operationId": "bd9e34f96d20def287df7ccd8c2d1bcb",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Письмо для верификации успешно отправлено."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/api/email/verify/{id}/{hash}": {
+            "get": {
+                "tags": [
+                    "Auth Verification"
+                ],
+                "summary": "Пройти верификацию",
+                "operationId": "62f346dc86c32584f19ac73e9cf251c7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID пользователя",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "hash",
+                        "in": "path",
+                        "description": "Хэш",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "expires",
+                        "in": "query",
+                        "description": "Штамп истечения хэша",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "signature",
+                        "in": "query",
+                        "description": "Сигнатура",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Верификация успешно пройдена."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
         "/api/banners": {
             "post": {
                 "tags": [
@@ -1174,6 +1625,320 @@
                 }
             }
         },
+        "/api/subscriptions/{code}": {
+            "delete": {
+                "tags": [
+                    "Subscription"
+                ],
+                "summary": "Отменить подписку",
+                "operationId": "7fbfa91190e121d06449579d5a7d5c9f",
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "description": "Код подписки",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "OK"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "code": {
+                                                    "type": "string",
+                                                    "example": "Неверный код."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/subscriptions": {
+            "post": {
+                "tags": [
+                    "Subscription"
+                ],
+                "summary": "Оформить подписку",
+                "operationId": "87766c605eee44ca11858c4399e38764",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubscriptionSubscribeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SubscriptionResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "The email field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/personal": {
+            "get": {
+                "tags": [
+                    "Personal"
+                ],
+                "summary": "Получить информацию об авторизованном пользователе",
+                "operationId": "64b13e6bdcfcdb4d8bc12fefe0f60297",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UserResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "Personal"
+                ],
+                "summary": "Обновить данные авторизованного пользователя",
+                "operationId": "3dcd3c80b9bd56116fdd6e110c2fded6",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UserResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "The name field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/personal/password": {
+            "patch": {
+                "tags": [
+                    "Personal"
+                ],
+                "summary": "Обновить пароль авторизованного пользователя",
+                "operationId": "764e8222b6fac95706875a50b2a1facd",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserUpdatePasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "response_code": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "OK"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Error message"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "password": {
+                                                    "type": "string",
+                                                    "example": "The password field is required."
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/wishlist": {
             "post": {
                 "tags": [
@@ -1241,6 +2006,93 @@
     },
     "components": {
         "schemas": {
+            "AuthLoginRequest": {
+                "title": "Параметры авторизации",
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "description": "Email",
+                        "type": "string"
+                    },
+                    "password": {
+                        "description": "Пароль",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "AuthPasswordForgotRequest": {
+                "title": "Параметры отправки письма для сброса пароля",
+                "required": [
+                    "email"
+                ],
+                "properties": {
+                    "email": {
+                        "description": "Email",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "AuthPasswordUpdateRequest": {
+                "title": "Параметры сброса пароля",
+                "required": [
+                    "token",
+                    "email",
+                    "password",
+                    "password_confirmation"
+                ],
+                "properties": {
+                    "token": {
+                        "description": "Токен сброса пароля",
+                        "type": "string"
+                    },
+                    "email": {
+                        "description": "Email",
+                        "type": "string"
+                    },
+                    "password": {
+                        "description": "Новый пароль",
+                        "type": "string"
+                    },
+                    "password_confirmation": {
+                        "description": "Подтверждение пароля",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "AuthRegisterRequest": {
+                "title": "Параметры регистрации",
+                "required": [
+                    "name",
+                    "email",
+                    "password",
+                    "password_confirmation"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Имя",
+                        "type": "string"
+                    },
+                    "email": {
+                        "description": "Email",
+                        "type": "string"
+                    },
+                    "password": {
+                        "description": "Пароль",
+                        "type": "string"
+                    },
+                    "password_confirmation": {
+                        "description": "Подтверждение пароля",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "BannerIndexRequest": {
                 "title": "Фильтрация списка баннеров",
                 "required": [
@@ -1545,6 +2397,94 @@
                             "hit",
                             "sale"
                         ]
+                    }
+                },
+                "type": "object"
+            },
+            "SubscriptionSubscribeRequest": {
+                "title": "Параметры подписки",
+                "required": [
+                    "email",
+                    "type"
+                ],
+                "properties": {
+                    "email": {
+                        "description": "Email",
+                        "type": "string",
+                        "example": "test@test.com"
+                    },
+                    "type": {
+                        "description": "Тип",
+                        "type": "string",
+                        "example": "news"
+                    }
+                },
+                "type": "object"
+            },
+            "UserUpdatePasswordRequest": {
+                "title": "Параметры пароля пользователя",
+                "required": [
+                    "password",
+                    "password_confirmation",
+                    "old_password"
+                ],
+                "properties": {
+                    "password": {
+                        "description": "Пароль",
+                        "type": "string"
+                    },
+                    "password_confirmation": {
+                        "description": "Подтверждение пароля",
+                        "type": "string"
+                    },
+                    "old_password": {
+                        "description": "Текущий пароль",
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "UserUpdateRequest": {
+                "title": "Параметры пользователя",
+                "required": [
+                    "name",
+                    "email"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Имя",
+                        "type": "string",
+                        "example": "Иван"
+                    },
+                    "surname": {
+                        "description": "Фамилия",
+                        "type": "string",
+                        "example": "Иванов"
+                    },
+                    "patronymic": {
+                        "description": "Отчество",
+                        "type": "string",
+                        "example": "Иванович"
+                    },
+                    "email": {
+                        "description": "Email",
+                        "type": "string",
+                        "example": "test@test.com"
+                    },
+                    "age": {
+                        "description": "Возраст",
+                        "type": "integer",
+                        "example": 20
+                    },
+                    "gender": {
+                        "description": "Пол",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "address": {
+                        "description": "Контактный адрес",
+                        "type": "string",
+                        "example": "Арбат, 1"
                     }
                 },
                 "type": "object"
@@ -3117,6 +4057,45 @@
                 },
                 "type": "object"
             },
+            "SubscriptionResource": {
+                "title": "Подписка",
+                "description": "Ресурс подписки",
+                "required": [
+                    "id",
+                    "email",
+                    "code",
+                    "type",
+                    "title"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "email": {
+                        "description": "Email",
+                        "type": "string",
+                        "example": "test@test.com"
+                    },
+                    "code": {
+                        "description": "Код",
+                        "type": "string",
+                        "example": "code_subscription_value"
+                    },
+                    "type": {
+                        "description": "Тип",
+                        "type": "string",
+                        "example": "news"
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Подписка на новости"
+                    }
+                },
+                "type": "object"
+            },
             "TagResource": {
                 "title": "Тег",
                 "description": "Ресурс тега",
@@ -3134,6 +4113,124 @@
                         "description": "Заголовок",
                         "type": "string",
                         "example": "Одежка"
+                    }
+                },
+                "type": "object"
+            },
+            "UserGenderResource": {
+                "title": "Пол",
+                "description": "Ресурс пола",
+                "required": [
+                    "id",
+                    "title"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "description": "Заголовок",
+                        "type": "string",
+                        "example": "Мужской"
+                    }
+                },
+                "type": "object"
+            },
+            "UserResource": {
+                "title": "Пользователь",
+                "description": "Ресурс пользователя",
+                "required": [
+                    "id",
+                    "name",
+                    "email"
+                ],
+                "properties": {
+                    "id": {
+                        "description": "ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "description": "Имя",
+                        "type": "string",
+                        "example": "Иван"
+                    },
+                    "surname": {
+                        "description": "Фамилия",
+                        "type": "string",
+                        "example": "Иванов"
+                    },
+                    "patronymic": {
+                        "description": "Отчество",
+                        "type": "string",
+                        "example": "Иванович"
+                    },
+                    "email": {
+                        "description": "Email",
+                        "type": "string",
+                        "example": "test@test.com"
+                    },
+                    "age": {
+                        "description": "Возраст",
+                        "type": "integer",
+                        "example": 30
+                    },
+                    "gender": {
+                        "description": "Пол",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "genderTitle": {
+                        "description": "Пол для отображения",
+                        "type": "string",
+                        "example": "Мужской"
+                    },
+                    "address": {
+                        "description": "Адрес",
+                        "type": "string",
+                        "example": "Арбат, 1"
+                    },
+                    "balance": {
+                        "description": "Баланс",
+                        "type": "integer",
+                        "example": 100
+                    },
+                    "genders": {
+                        "description": "Варианты пола",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UserGenderResource"
+                        }
+                    },
+                    "subscriptions": {
+                        "description": "Подписки",
+                        "properties": {
+                            "news": {
+                                "type": "string",
+                                "example": "code_subscription_news"
+                            },
+                            "products": {
+                                "type": "string",
+                                "example": "code_subscription_products"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "subscription_types": {
+                        "description": "Типы подписок",
+                        "properties": {
+                            "news": {
+                                "type": "string",
+                                "example": "Подписка на новости"
+                            },
+                            "products": {
+                                "type": "string",
+                                "example": "Подписка на продукты"
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
@@ -3169,6 +4266,18 @@
     },
     "tags": [
         {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Auth Password",
+            "description": "Auth Password"
+        },
+        {
+            "name": "Auth Verification",
+            "description": "Auth Verification"
+        },
+        {
             "name": "Banner",
             "description": "Banner"
         },
@@ -3199,6 +4308,14 @@
         {
             "name": "Product",
             "description": "Product"
+        },
+        {
+            "name": "Subscription",
+            "description": "Subscription"
+        },
+        {
+            "name": "Personal",
+            "description": "Personal"
         },
         {
             "name": "Wishlist",

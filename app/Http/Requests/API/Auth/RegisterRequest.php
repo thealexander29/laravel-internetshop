@@ -3,7 +3,19 @@
 namespace App\Http\Requests\API\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
+use OpenApi\Attributes as OA;
 
+#[OA\Schema(
+    schema: "AuthRegisterRequest",
+    title: "Параметры регистрации",
+    required: ["name", "email", "password", "password_confirmation"],
+    properties: [
+        new OA\Property(property: "name", description: "Имя", type: "string"),
+        new OA\Property(property: "email", description: "Email", type: "string"),
+        new OA\Property(property: "password", description: "Пароль", type: "string"),
+        new OA\Property(property: "password_confirmation", description: "Подтверждение пароля", type: "string"),
+    ]
+)]
 class RegisterRequest extends FormRequest
 {
     /**
