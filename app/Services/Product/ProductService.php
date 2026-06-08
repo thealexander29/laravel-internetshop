@@ -444,7 +444,6 @@ class ProductService extends BaseService implements ProductServiceInterface
         $skuBefore = $product->sku;
         try {
             DB::beginTransaction();
-            $product->delete();
             if ($product->delete() === false) {
                 throw new Exception('Не удалось выполнить delete');
             }
