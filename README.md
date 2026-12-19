@@ -1,61 +1,376 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Интернет-магазин (Internet Shop)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Полнофункциональный интернет-магазин с REST API, админ-панелью и современным фронтендом.
 
-## About Laravel
+## 📋 Содержание
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- [Технологии](#технологии)
+- [Архитектура](#архитектура)
+- [Функциональность](#функциональность)
+- [Требования](#требования)
+- [Установка](#установка)
+- [Структура проекта](#структура-проекта)
+- [API](#api)
+- [Разработка](#разработка)
+- [Конвенции](#конвенции)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🛠 Технологии
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Backend
+- **PHP 8.2+**
+- **Laravel 12.x** — фреймворк
+- **MySQL** — база данных
+- **Redis** — кэширование и очереди
+- **Laravel Sanctum** — аутентификация (API tokens)
+- **l5-swagger** — API документация (OpenAPI 3.0)
+- **predis** — Redis клиент
 
-## Learning Laravel
+### Frontend
+- **Vue 3.5+** — фронтенд фреймворк (Options API)
+- **vue-router 4.5+** — маршрутизация
+- **axios 1.8+** — HTTP клиент
+- **Vite 6.2+** — сборщик
+- **Tailwind CSS 4.0** — стилизация
+- **jQuery** — кросс-компонентная коммуникация
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 🏗 Архитектура
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Проект использует сервисную архитектуру с чётким разделением ответственности:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```
+┌─────────────────────────────────────────────────────┐
+│                    Frontend (Vue 3)                  │
+│  ┌──────────┐  ┌──────────┐  ┌──────────────────┐  │
+│  │  Views   │  │Components│  │  Router/Axios    │  │
+│  └──────────┘  └──────────┘  └──────────────────┘  │
+└─────────────────────────────────────────────────────┘
+                         │ REST API (JSON)
+┌─────────────────────────────────────────────────────┐
+│                    Backend (Laravel 12)              │
+│  ┌──────────┐  ┌──────────┐  ┌──────────────────┐  │
+│  │Controllers│ │ Services │  │  Models/Repositories│ │
+│  └──────────┘  └──────────┘  └──────────────────┘  │
+│  ┌──────────┐  ┌──────────┐  ┌──────────────────┐  │
+│  │  Filters │ │  Requests│  │  Resources/API    │  │
+│  └──────────┘  └──────────┘  └──────────────────┘  │
+└─────────────────────────────────────────────────────┘
+                         │
+┌─────────────────────────────────────────────────────┐
+│                  Infrastructure                      │
+│  ┌──────────┐  ┌──────────┐  ┌──────────────────┐  │
+│  │  MySQL   │ │  Redis   │  │   Queue/Jobs     │  │
+│  └──────────┘  └──────────┘  └──────────────────┘  │
+└─────────────────────────────────────────────────────┘
+```
 
-## Laravel Sponsors
+### Ключевые принципы
+- **Сервисная архитектура** — вся бизнес-логика в Services
+- **Тонкие контроллеры** — только HTTP concerns
+- **ФормRequest** — валидация в контроллерах
+- **API Resources** — трансформация ответов
+- **Фильтры запросов** — переиспользуемые query filters
+- **Кэширование с автоинвалидацией** — Redis cache keys management
+- **Очередные задачи** — фоновая обработка через Laravel Jobs
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## ✨ Функциональность
 
-### Premium Partners
+### Для покупателей
+- Каталог товаров с фильтрацией по категориям, цветам, тегам, цене
+- Поиск по названию и артикулу
+- Сортировка по различным параметрам
+- Карточки товаров с характеристиками
+- Корзина с управлением количеством
+- Избранное (Wishlist)
+- Оформление заказа с выбором доставки и оплаты
+- Личный кабинет с историей заказов
+- Отзывы и рейтинги товаров
+- Подписка на рассылку
+- Восстановление пароля
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development/)**
-- **[Active Logic](https://activelogic.com)**
+### Для администраторов
+- Полноценная админ-панель
+- CRUD для всех сущностей (товары, категории, бренды, цвета, заказы и т.д.)
+- Управление заказами (статусы, оплата, возвраты)
+- Управление баннерами и меню
+- Управление подписками
+- Управление тегами и группами товаров
+- Просмотр и редактирование продуктов
 
-## Contributing
+## 📦 Требования
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- **PHP** ≥ 8.2
+- **Composer** ≥ 2.0
+- **Node.js** ≥ 18
+- **npm** ≥ 9
+- **MySQL** ≥ 5.7 / **MariaDB** ≥ 10.3
+- **Redis** ≥ 6.0
 
-## Code of Conduct
+## 🚀 Установка
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 1. Клонирование репозитория
+```bash
+git clone <repository-url>
+cd laravel-internetshop
+```
 
-## Security Vulnerabilities
+### 2. Установка PHP зависимостей
+```bash
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 3. Установка JS зависимостей
+```bash
+npm install
+```
 
-## License
+### 4. Настройка окружения
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Отредактируйте `.env`:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_database
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+
+APP_URL=http://localhost
+```
+
+### 5. Инициализация базы данных
+```bash
+php artisan migrate --seed
+```
+
+### 6. Настройка хранилища
+```bash
+php artisan storage:link
+```
+
+### 7. Запуск разработки
+```bash
+# Backend + Queue
+php artisan serve
+php artisan queue:listen
+
+# Frontend
+npm run dev
+
+# Или все вместе
+npm run dev
+```
+
+## 📁 Структура проекта
+
+### Backend (`app/`)
+```
+app/
+├── Http/
+│   ├── Controllers/          # Web контроллеры (админка)
+│   │   └── {Entity}/         # Index, Create, Store, Edit, Show, Update, Delete
+│   ├── Controllers/API/      # API контроллеры
+│   │   └── {Entity}/         # Index, Show, Store и т.д.
+│   ├── Filters/              # Query фильтры
+│   │   ├── AbstractFilter.php
+│   │   └── {Entity}Filter.php
+│   ├── Requests/             # FormRequest (валидация)
+│   │   └── {Entity}/
+│   └── Resources/            # API Resources (трансформеры)
+│       └── {Entity}/
+├── Models/                   # Eloquent модели
+│   └── Traits/               # Traits моделей
+├── Services/                 # Слой бизнес-логики
+│   ├── BaseService.php       # Общие утилиты
+│   └── {Entity}/             # Service + Interface + DataService
+├── Jobs/                     # Очередные задачи
+├── Mail/                     # Mailable классы
+└── Policies/                 # Политики авторизации
+```
+
+### Frontend (`resources/js/`)
+```
+resources/js/
+├── app.js                    # Точка входа
+├── bootstrap.js              # Axios setup + interceptors
+├── App.vue                   # Корневой компонент
+├── router/                   # Vue Router
+├── views/                    # Страницы
+│   ├── auth/                 # Аутентификация
+│   ├── cart/                 # Корзина
+│   ├── category/             # Категории
+│   ├── personal/             # Личный кабинет
+│   ├── product/              # Продукты
+│   └── wishlist/             # Избранное
+└── components/               # Переиспользуемые компоненты
+    ├── Input/                # Инпуты форм
+    ├── Form/                 # Контейнеры форм
+    ├── Cart/                 # Корзина
+    ├── Product/              # Продукты
+    ├── Order/                # Заказы
+    ├── Layout/               # Лейауты
+    └── Pagination/           # Пагинация
+```
+
+## 🔌 API
+
+### Аутентификация
+Проект использует Laravel Sanctum для token-based аутентификации.
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "secret"
+}
+
+# Response
+{
+  "status": "success",
+  "message": "OK",
+  "token": "1|abc123..."
+}
+```
+
+### Общая структура ответа
+```json
+{
+  "response_code": 200,
+  "status": "success",
+  "message": "OK",
+  "data": { ... },
+  "meta": {
+    "current_page": 1,
+    "last_page": 5,
+    "per_page": 15,
+    "total": 73,
+    "links": [...]
+  }
+}
+```
+
+### Основные эндпоинты
+| Метод | Путь | Описание |
+|-------|------|----------|
+| `POST` | `/api/auth/login` | Вход |
+| `POST` | `/api/auth/register` | Регистрация |
+| `POST` | `/api/auth/forgot-password` | Запрос сброса пароля |
+| `POST` | `/api/auth/reset-password` | Сброс пароля |
+| `GET` | `/api/products` | Список продуктов |
+| `GET` | `/api/products/{sku}` | Детали продукта |
+| `POST` | `/api/products/filters` | Доступные фильтры |
+| `GET` | `/api/categories` | Категории |
+| `GET` | `/api/categories/{code}` | Категория по коду |
+| `POST` | `/api/cart` | Корзина |
+| `POST` | `/api/orders` | Создать заказ |
+| `GET` | `/api/personal` | Личный кабинет |
+| `POST` | `/api/subscriptions` | Подписаться |
+| `GET` | `/api/banners` | Баннеры |
+
+### Документация API
+```bash
+php artisan l5-swagger:generate
+```
+Доступно по адресу: `http://localhost/api/documentation`
+
+## 💻 Разработка
+
+### Генерация кода
+```bash
+# Модель + миграция + контроллер + ресурс + фабрика + сидер
+php artisan make:model Product -mcrfs
+
+# Контроллер для сущности
+php artisan make:controller Product/StoreController
+
+# FormRequest
+php artisan make:request Product/ProductStoreRequest
+
+# Фильтр
+php artisan make:filter ProductFilter
+
+# API Resource
+php artisan make:resource ProductResource
+
+# Job
+php artisan make:job Order/SendConfirmationMail
+
+# Mailable
+php artisan make:mail Order/OrderConfirmationMail
+
+# Policy
+php artisan make:policy OrderPolicy --model=Order
+```
+
+### Команды
+```bash
+# Разработка
+php artisan serve                  # Запуск сервера
+php artisan queue:listen          # Worker очереди
+php artisan pail                   # Логи
+npm run dev                       # Frontend dev server
+npm run build                     # Production build
+
+# БД
+php artisan migrate               # Миграции
+php artisan migrate:fresh --seed  # Сброс и сидирование
+php artisan db:seed               # Сидирование
+
+# Кэш
+php artisan cache:clear           # Очистка кэша
+php artisan config:clear          # Очистка конфига
+php artisan route:clear           # Очистка маршрутов
+php artisan view:clear            # Очистка view
+php artisan queue:clear           # Очистка очереди
+```
+
+## 📐 Конвенции
+
+### Именование компонентов (Vue)
+```
+InputTextComponent          — инпут формы
+CartIndexComponent          — страница корзины
+ProductPriceComponent       — цена продукта
+OrderCreateComponent        — оформление заказа
+```
+
+### Структура контроллеров (Laravel)
+```
+Product/
+├── IndexController.php     # Список
+├── CreateController.php    # Форма создания
+├── StoreController.php     # Создание
+├── EditController.php      # Форма редактирования
+├── ShowController.php      # Просмотр
+├── UpdateController.php    # Обновление
+└── DeleteController.php    # Удаление
+```
+
+### Паттерн сервиса
+```php
+interface ProductServiceInterface { ... }
+class ProductService extends BaseService implements ProductServiceInterface { ... }
+class ProductDataService { ... } // DTO
+```
+
+### Типы `type` в компонентах
+```
+popup    — popup/модальное окно
+show     — детальная страница продукта
+index    — список продуктов
+main     — главная страница
+cart     — корзина
+wishlist — избранное
+order    — заказ
+```
+
+---
